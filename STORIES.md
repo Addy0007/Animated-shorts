@@ -1,0 +1,18 @@
+# Stories
+
+Every short we have made or started. **Check this list before picking a topic** so nothing is made twice.
+`npm run new` adds a row, `npm run render` sets it to *rendered*, `npm run posted` fills the posted dates.
+
+Status: scripting → voice → picture → sound → rendered → posted
+
+| # | Date | Title | Category | Folder | Status | YouTube | Instagram |
+|---|---|---|---|---|---|---|---|
+| 1 | 2026-12-14 | The Army That Lost to Birds (Emu War, 1932) | history | `2026-12-14_emu-war` | rendered | - | - |
+<!-- new rows above this line -->
+
+## Idea backlog (not made yet)
+Categories: what-if · history · educational · science · psychology
+
+| Idea | Category | Hook | Notes |
+|---|---|---|---|
+| | | | |

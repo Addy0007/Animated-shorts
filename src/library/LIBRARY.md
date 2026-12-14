@@ -1,0 +1,45 @@
+# Library — everything reusable we have drawn, built or synthesized
+
+Check here **before** drawing anything new. Add every new item to this list (and to `LibrarySheet.tsx` CELLS for
+drawings), then re-render the sheet: `node tools/stills.mjs .work/sheet library-sheet 0 0.5` → save as `library-sheet.jpg`.
+
+![library sheet](library-sheet.jpg)
+
+## Characters — `characters/people.ts` (flat 2D, design space 600×1000, `bodyFront` / `bodySide`)
+| Outfit | Look | First used |
+|---|---|---|
+| `FARMER` | blue shirt, slouch hat, moustache | emu-war |
+| `GUNNER`, `GUNNER2` | WW1 Australian khaki, slouch hat (army) | emu-war |
+| `MAJOR` | khaki officer, peaked cap | emu-war |
+| `RIFLEMAN`, `OFFICER` | green 1800s infantry, shako (officer: sash, sword) | template |
+| `KID`, `PARENT` | townsfolk | template |
+
+Poses / props (FrontOpts/SideOpts): stand, walk, push, sit; props hips, beg, salute, notebook, wave …; expressions
+grin, stern, nervous, smug …
+
+## Animals — `characters/animals.ts`
+| Item | Notes | First used |
+|---|---|---|
+| `emuSide` / `emuFront` | poses walk, run, peck, stand, look; chew, hat, smug eye | emu-war |
+| `rabbit` | hopping, phase | emu-war |
+| `pigeon` | flapping, phase | emu-war |
+
+## Icons / effect cards
+- `people.ts`: `fxNote`, `fxBurst`, `fxSplash`, `fxPuff`, `fxStars`, `fxCreak`, `fxRing`, `fxSign`, `fxCloud`, `fxShadow`,
+  `fxContact`, `fxPlank`, `fxDrum`, `fxBlob`
+- `animals.ts`: `fxTick` (green check), `fxLetter`, `fxTally` (tally card), `fxDust`, `fxDirt`, `fxSpeed` (speed lines)
+
+## Environments / sets
+| Set | Where | Contents |
+|---|---|---|
+| Wheat farm, outback | `environments/farm/paint.ts` + `videos/2026-12-14_emu-war/scene/world.ts` | wheat rows (eatable), fence + wires, red dirt road, scrub, gum trees, homestead + windpump + tank, army camp + tent, army truck, fire engine, Lewis guns |
+| Generic | `src/engine/build.ts` | `house()`, `addVeg()` trees/bushes (round, fat, tall, cone, bush, hedge), boxes, `Batch` |
+
+When a second video reuses a set from a video's `world.ts`, move that part into `environments/<name>/`.
+
+## Sounds — synthesized in Python (numpy/scipy), no licences needed
+- `tools/audio/sfx_gen.py` (generic): creak, clink, rattle, boot, whoosh, wood crack, splash, water, voices (oof, whoa,
+  babble, hurrah), applause, birds, crickets, breeze, flag, hammer, steps …
+- `tools/audio/instruments.py` (music instruments) · `tools/audio/dsp.py` (filters, loudness, reverb)
+- `sounds/emu_gen.py`: Lewis gun, dirt hit, truck engine, brake, fire bell, pigeon coo/flap, emu step/boom/grunt, chew,
+  wheat rustle, post fall, wire twang, rabbit hop, tick pop, paper, pencil, tally, heel click, ratchet, tank clank

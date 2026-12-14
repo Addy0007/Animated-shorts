@@ -1,0 +1,14 @@
+TITLE (max ~60 chars, hook first):
+__TITLE__
+
+YOUTUBE DESCRIPTION:
+<one-line hook>
+<2-3 lines of the story / sources>
+#shorts #history
+
+INSTAGRAM CAPTION:
+<hook line>
+.
+<hashtags: 5-10, niche + broad>
+
+PINNED COMMENT / QUESTION FOR VIEWERS:

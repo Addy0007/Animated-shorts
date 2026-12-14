@@ -3,7 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "studio": "remotion studio src/index.ts"
+    "studio": "node tools/registry.mjs && remotion studio src/index.ts",
+    "new": "node tools/short.mjs new",
+    "voice": "tools/voice/voice.sh",
+    "mix": "tools/audio/mix.sh",
+    "still": "node tools/short.mjs still",
+    "draft": "node tools/short.mjs draft",
+    "render": "node tools/short.mjs render",
+    "recaption": "node tools/short.mjs recaption",
+    "posted": "node tools/short.mjs posted",
+    "clean": "node tools/short.mjs clean",
+    "typecheck": "node tools/registry.mjs && tsc -p ."
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",

@@ -1,0 +1,71 @@
+# Animated Shorts — guide for Claude
+
+Vertical cartoon shorts for YouTube Shorts + Instagram Reels: flat 2D characters in a colourful 3D toon world
+(three.js inside Remotion). Repo: https://github.com/Addy0007/Animated-shorts (branch `main`).
+Read this file instead of exploring the code. Only open engine files when a change truly needs it.
+
+## Rules (from the user)
+- Format: 9:16, 1080x1920 @ 30 fps; final export 1440x2560. **Length 30-60 s, never over 60 s.**
+- English only. Burned-in word-by-word captions: yes (engine/Captions.tsx).
+- Niches: what-if, history, educational, science, psychology. Jokes are researched, real facts. Story, characters and
+  voice are always our own; never copy or name the style-reference channel (../cartoon-3d-short/references).
+- **Check `STORIES.md` before picking a topic**: never make a story twice. Add ideas to its backlog.
+- **Reuse before you build**: check `src/library/LIBRARY.md`. Anything new that could be reused goes into the library
+  (and LIBRARY.md + LibrarySheet.tsx), not into the video folder.
+- **Do not refactor the engine for a single video.** Per-video work lives in `videos/<folder>/`. Change `src/engine/`
+  only for a real bug or a feature every video gets, and re-check the emu-war stills afterwards.
+- "Just do it" once the script is approved. Save (commit) after every step; push to GitHub when a video is done.
+- No branding yet (channel name not chosen). Voice: macOS Karen -r 190 for now; the user will upgrade audio later.
+
+## Layout
+```
+STORIES.md              every story made + idea backlog (status updated by the tools)
+src/engine/             FIXED: Renderer.tsx (3D picture + post chain), Captions.tsx, camera.ts (cuts, glides, pushK,
+                        dolly/zoom, kicks, DOF), timeline.ts (shots, crossfades), cards.ts (2D characters as lit cards),
+                        build.ts (geometry, houses, trees), look/ (shading, lights, painted textures), post/ (ink, lens
+                        blur, colour grade), format.ts (size, fps, safe zone, caption line), video.ts (VideoDef)
+src/library/            GROWS: characters/ (people.ts outfits + poses, animals.ts), environments/, sounds/, LIBRARY.md
+src/Root.tsx            registers every video automatically (videos/registry.ts is generated: never edit it)
+videos/_template/       copied by `npm run new`
+videos/<YYYY-MM-DD>_<slug>/
+  index.ts              VideoDef: slug, title, captions (emphasis words), cover frame, QA hints
+  script.md             facts + sources + script      upload.md   title / description / hashtags
+  notes.md              build log                     voice/      script.txt, voice.wav, words.json
+  scene/                story.ts (shots, cameras, DOF), world.ts (the set), cast.ts (who is where per frame), index.ts
+  audio/                timeline.py (events), music.py, sfx.py -> mix.wav + stems
+tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, short_qa.py, stills.mjs
+.work/                  ALL scratch (bundles, frames, drafts, stills). Deleted by the pipeline; never keep files here
+~/Desktop/Work/Vids/<YYYY-MM>/<folder>/   delivered: <folder>.mp4, thumbnail.jpg, upload.txt, extras/ (until posted)
+```
+
+## Commands (from my-shorts/)
+| Step | Command |
+|---|---|
+| New video folder + STORIES row | `npm run new -- <slug> "<Title>" <category>` |
+| Voice → word timings | write `voice/script.txt`, then `npm run voice -- <slug>` (uses an existing voice.wav, else macOS say) |
+| Soundtrack | `npm run mix -- <slug>` (runs the video's audio/mix.py) |
+| Test stills (with captions) | `npm run still -- <slug> 60,300,900 [scale]` → `.work/stills/<slug>/` |
+| Draft 540x960 with audio | `npm run draft -- <slug>` → `.work/drafts/` |
+| Final + deliver + clean | `npm run render -- <slug>` (QA runs; scratch is deleted afterwards) |
+| Fix captions only | `npm run recaption -- <slug>` (no 3D re-render) |
+| After posting | `npm run posted -- <slug> [yt\|ig\|both]` (fills STORIES.md, deletes extras/) |
+| Studio / typecheck / clean | `npm run studio` · `npm run typecheck` · `npm run clean` |
+
+## Making a video (pipeline)
+1. **Topic**: one surprising true story (or what-if / science idea) that is visual, with an everyday analogy.
+   Facts with sources at the top of script.md; mark anything unverified.
+2. **Script** ~2.5-3 words/s for 30-60 s. Beats: hook (absurd fact, first 2 s) → setting → escalation (3-4 beats) →
+   snap → deadpan "Luckily… / Unluckily…" → one idea via an analogy → consequence → callback twist that loops to the
+   start. Never narrate what the viewer already sees. Get the user's approval.
+3. **Voice** → `words.json`. Everything is timed to it (frame = word onset × 30; reactions land 0-3 f before the word).
+4. **Picture**: `scene/story.ts` shots + cameras, `world.ts` set (start from the closest existing world), `cast.ts`.
+   Keep faces and key action inside `SAFE` (format.ts) and above the caption line. Check with `npm run still`.
+5. **Sound**: copy the closest video's audio/ and adapt timeline.py, music.py, sfx.py. Standard mix: music +3 dB,
+   SFX -6 dB, voice unchanged; about -15 LUFS.
+6. **upload.md** (title, description, hashtags), then `npm run render`. Read `extras/qa_report.md`. Commit + push.
+
+## Mac notes
+- @react-three/postprocessing v3 renders blank frames under Remotion: Renderer.tsx builds its own EffectComposer. Keep it.
+- Word timings use whisper.cpp (`whisper-cli`, model `models/ggml-base.en.bin`); faster-whisper does not build on Python 3.15.
+- Python tools use `.venv/` (numpy, scipy, pillow). Final scale must be 1.3333333333333333 (1.3333 is rejected).
+- Renders use `gl: angle` (Metal); set `REMOTION_GL=swiftshader` if a render comes out blank.

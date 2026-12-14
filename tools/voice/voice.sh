@@ -1,0 +1,19 @@
+#!/bin/zsh
+# Voice -> word timings for one video.   usage: npm run voice -- <slug> [say-voice] [rate]
+#  - If videos/<folder>/voice/voice.wav exists (recorded or made in any TTS tool) it is used as is.
+#  - Otherwise it is made with the macOS voice (default Karen, 190 wpm) from voice/script.txt.
+#  - Then whisper.cpp finds the words and align.py snaps them to the exact script -> voice/words.json (captions + cues).
+set -e
+ROOT=${0:A:h:h:h}
+SLUG=$1; VOICE=${2:-Karen}; RATE=${3:-190}
+DIR=$(ls -d $ROOT/videos/*_$SLUG | tail -1)/voice
+[[ -f $DIR/script.txt ]] || { echo "write $DIR/script.txt first (the narration only, plain text)"; exit 1; }
+if [[ ! -f $DIR/voice.wav ]]; then
+  say -v $VOICE -r $RATE -o $DIR/_say.aiff -f $DIR/script.txt
+  ffmpeg -y -v error -i $DIR/_say.aiff -ar 48000 -ac 1 $DIR/voice.wav && rm $DIR/_say.aiff
+fi
+ffmpeg -y -v error -i $DIR/voice.wav -ar 16000 -ac 1 -c:a pcm_s16le $DIR/_16k.wav
+whisper-cli -m $ROOT/models/ggml-base.en.bin -f $DIR/_16k.wav -ml 1 -sow -oj -of $DIR/whisper_raw -np
+$ROOT/.venv/bin/python $ROOT/tools/voice/align.py $DIR
+rm -f $DIR/_16k.wav $DIR/whisper_raw.json
+printf "voice: %.2f s -> %s/words.json\n" $(ffprobe -v error -show_entries format=duration -of csv=p=0 $DIR/voice.wav) $DIR
