@@ -1,0 +1,17 @@
+# dependencies and local tools
+node_modules/
+.venv/
+models/
+# scratch: frames, bundles, test renders (deleted after each video)
+.work/
+out/
+# heavy media (finals live in ~/Desktop/Work/Vids, not in git)
+*.mp4
+*.mov
+*.wav
+*.aiff
+*.mp3
+*.npy
+_cache/
+__pycache__/
+.DS_Store
