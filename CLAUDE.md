@@ -6,7 +6,7 @@ Read this file instead of exploring the code. Only open engine files when a chan
 
 ## Rules (from the user)
 - Format: 9:16, 1080x1920 @ 30 fps; final export 1440x2560. **Length 30-60 s, never over 60 s.**
-- English only. Burned-in word-by-word captions: yes (engine/Captions.tsx).
+- English only. Burned-in word-by-word captions: yes (engine/Captions.tsx), small (58 px, ~37% smaller than the emu-war 92 px) and low (CAPTION_Y 1400).
 - Niches: what-if, history, educational, science, psychology. Jokes are researched, real facts. Story, characters and
   voice are always our own; never copy or name the style-reference channel (../cartoon-3d-short/references).
 - **Check `STORIES.md` before picking a topic**: never make a story twice. Add ideas to its backlog.

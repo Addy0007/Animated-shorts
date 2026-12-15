@@ -11,9 +11,9 @@ export type CaptionStyle = {
   /** words (lower case, no punctuation) that always get the emphasis colour */
   emphasis?: string[];
   maxWords?: number;      // per card (default 3)
-  maxChars?: number;      // per card (default 16)
+  maxChars?: number;      // per card (default 22)
   y?: number;             // centre line (default CAPTION_Y)
-  size?: number;          // font px at 1080 wide (default 92)
+  size?: number;          // font px at 1080 wide (default 58)
   color?: string; active?: string; emph?: string;
   uppercase?: boolean;    // default true
 };
@@ -21,7 +21,7 @@ const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
 
 /** split the words into caption cards: break on punctuation, pauses > 0.3 s, or when the card is full */
 export const toCards = (words: Word[], st: CaptionStyle = {}) => {
-  const maxW = st.maxWords ?? 3, maxC = st.maxChars ?? 16;
+  const maxW = st.maxWords ?? 3, maxC = st.maxChars ?? 22;
   const cards: Word[][] = [];
   let cur: Word[] = [];
   words.forEach((w, i) => {
@@ -46,7 +46,7 @@ export const Captions: React.FC<{ words: Word[]; style?: CaptionStyle }> = ({ wo
   }
   if (ci < 0) return null;
   const card = cards[ci];
-  const size = style.size ?? 92;
+  const size = style.size ?? 58;
   const pop = Math.min(1, (t - card[0].s) * FPS / 3); // 3-frame scale-in of the card
   return (
     <AbsoluteFill>

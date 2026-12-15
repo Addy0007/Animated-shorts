@@ -10,4 +10,4 @@ export const MAX_SECONDS = 60; // our rule: 30-60 s
  *  Keep faces, captions and key action inside SAFE. */
 export const SAFE = { top: 220, bottom: 1500, left: 60, right: 940 }; // bottom ~22% = title/caption/music bar, right = like/comment/share
 /** caption band: lower-middle, above the platform UI */
-export const CAPTION_Y = 1320; // centre line of the caption block
+export const CAPTION_Y = 1400; // centre line of the caption block
