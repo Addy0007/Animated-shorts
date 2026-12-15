@@ -5,7 +5,7 @@ Vertical cartoon shorts for YouTube Shorts + Instagram Reels: flat 2D characters
 Read this file instead of exploring the code. Only open engine files when a change truly needs it.
 
 ## Rules (from the user)
-- Format: 9:16, 1080x1920 @ 30 fps; final export 1440x2560. **Length 30-60 s, never over 60 s.**
+- Format: 9:16, 1080x1920 @ 30 fps; final export 1440x2560. **Target 30-45 s, hard max 60 s. If the story needs more, split it into Part 1 / Part 2 (each 30-45 s, Part 1 ends on a cliffhanger, Part 2 opens with a one-line recap); never squeeze or speed up the voice to fit.**
 - English only. Burned-in word-by-word captions: yes (engine/Captions.tsx), small (58 px, ~37% smaller than the emu-war 92 px) and low (CAPTION_Y 1400).
 - Niches: what-if, history, educational, science, psychology. Jokes are researched, real facts. Story, characters and
   voice are always our own; never copy or name the style-reference channel (../cartoon-3d-short/references).
@@ -15,7 +15,7 @@ Read this file instead of exploring the code. Only open engine files when a chan
 - **Do not refactor the engine for a single video.** Per-video work lives in `videos/<folder>/`. Change `src/engine/`
   only for a real bug or a feature every video gets, and re-check the emu-war stills afterwards.
 - "Just do it" once the script is approved. Save (commit) after every step; push to GitHub when a video is done.
-- No branding yet (channel name not chosen). Voice: macOS Karen -r 190 for now; the user will upgrade audio later.
+- No branding yet (channel name not chosen). Voice: calm, NOT rushed. Slower than before: macOS Karen -r 160 (was 190) until Kokoro is wired in (Kokoro speed ~0.9); a short pause before every punchline. The user will upgrade audio later.
 
 ## Layout
 ```
@@ -54,7 +54,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 ## Making a video (pipeline)
 1. **Topic**: one surprising true story (or what-if / science idea) that is visual, with an everyday analogy.
    Facts with sources at the top of script.md; mark anything unverified.
-2. **Script** ~2.5-3 words/s for 30-60 s. Beats: hook (absurd fact, first 2 s) → setting → escalation (3-4 beats) →
+2. **Script** ~2.3-2.5 words/s, so **~75-110 words for 30-45 s** (the emu-war script, 207 words at 3.2 words/s, was too long and too fast). Over ~110 words means two parts. Beats: hook (absurd fact, first 2 s) → setting → escalation (3-4 beats) →
    snap → deadpan "Luckily… / Unluckily…" → one idea via an analogy → consequence → callback twist that loops to the
    start. Never narrate what the viewer already sees. Get the user's approval.
 3. **Voice** → `words.json`. Everything is timed to it (frame = word onset × 30; reactions land 0-3 f before the word).

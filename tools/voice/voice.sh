@@ -1,11 +1,11 @@
 #!/bin/zsh
 # Voice -> word timings for one video.   usage: npm run voice -- <slug> [say-voice] [rate]
 #  - If videos/<folder>/voice/voice.wav exists (recorded or made in any TTS tool) it is used as is.
-#  - Otherwise it is made with the macOS voice (default Karen, 190 wpm) from voice/script.txt.
+#  - Otherwise it is made with the macOS voice (default Karen, 160 wpm) from voice/script.txt.
 #  - Then whisper.cpp finds the words and align.py snaps them to the exact script -> voice/words.json (captions + cues).
 set -e
 ROOT=${0:A:h:h:h}
-SLUG=$1; VOICE=${2:-Karen}; RATE=${3:-190}
+SLUG=$1; VOICE=${2:-Karen}; RATE=${3:-160}
 DIR=$(ls -d $ROOT/videos/*_$SLUG | tail -1)/voice
 [[ -f $DIR/script.txt ]] || { echo "write $DIR/script.txt first (the narration only, plain text)"; exit 1; }
 if [[ ! -f $DIR/voice.wav ]]; then
