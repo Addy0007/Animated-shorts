@@ -69,6 +69,11 @@ def horn():
 murmur = G.babble(3.6, rng(5), 150, 1.0, 5.0, 0.9)
 ev(0.0, fades(murmur, 0.1, 0.6), -17, -0.3)
 ev(0.1, fades(G.babble(3.4, rng(6), 210, 1.1, 4.4, 0.9), 0.1, 0.6), -19, 0.3)
+for a, b, lu in ((0.25, 1.25, -8), (1.9, 3.25, -5)):  # opening leaps: take off, land
+    ev(a, G.whoosh(0.7, rng(20), 0.35, 250, 2400), lu - 5)
+    ev(b, thud(0.9), lu)
+    for i in range(16):
+        ev(b + r.uniform(0, 0.1), G.boot(rng(300 + i), 0.8), lu - 12, r.uniform(-0.8, 0.8))
 ev(3.75, G.whoosh(0.9, rng(10)), -12)
 ev(7.75, G.whoosh(1.1, rng(11)), -12)
 ev(36.0, fades(G.babble(3.0, rng(9), 170, 1.0, 4.6, 0.9), 0.3, 0.6), -18)

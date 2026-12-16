@@ -1,7 +1,7 @@
 // Who stands where per frame: pure function of shot id + time.
 import { Pen, Expr, FrontOpts, Outfit, townsfolk, KID, PARENT, FARMER, MAJOR } from "../../../src/library/characters/people";
 import { Stage, CamInfo, hh, q, lidAt, person, blob, setLightName } from "../../../src/engine/cards";
-import { V3, BUS, SEA, SPACE, JUMP, LAND } from "./story";
+import { V3, BUS, SEA, SPACE, JUMP, LAND, HOPS } from "./story";
 
 const OUTFITS: Outfit[] = [townsfolk(0), townsfolk(1), townsfolk(2), townsfolk(3), townsfolk(4), townsfolk(5), KID, PARENT, FARMER, MAJOR];
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
@@ -64,9 +64,15 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   setLightName("day");
   if (id === 1) {
-    const up = t > JUMP - 100, crouch = t > 1.9;
-    crowd(cam, out, t, (i) => ({ expr: (i % 9 === 0 ? "nervous" : i % 4 === 0 ? "grin" : "neutral") as Expr,
-      y: up && crouch && i % 6 === 2 ? Math.abs(Math.sin((t - 1.9) * 5 + i)) * 0.25 : 0 }));
+    // the whole crowd leaps together, twice: a hop, then a big one on "jumped"
+    const hop = HOPS.find(([a, b]) => t >= a && t < b);
+    const u = hop ? (t - hop[0]) / (hop[1] - hop[0]) : 0;
+    const h = hop ? hop[2] * 4 * u * (1 - u) : 0;
+    crowd(cam, out, t, (i) => {
+      const y = h * (0.92 + 0.16 * hh(i, 7)), up = y > 0.12;
+      return { y, mode: up && i < 19 * 2 ? "fall" : "stand",
+        expr: (up ? (i % 3 === 0 ? "shock" : "laugh") : i % 9 === 0 ? "nervous" : i % 4 === 0 ? "grin" : "neutral") as Expr };
+    });
   } else if (id === 2) {
     crowd(cam, out, t, (i) => ({ expr: (t > 5.6 ? (i % 3 ? "nervous" : "pained") : "neutral") as Expr }));
   } else if (id === 4) {
