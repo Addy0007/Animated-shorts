@@ -8,6 +8,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | # | Date | Title | Category | Folder | Status | YouTube | Instagram |
 |---|---|---|---|---|---|---|---|
 | 1 | 2026-12-14 | The Army That Lost to Birds (Emu War, 1932) | history | `2026-12-14_emu-war` | rendered | - | - |
+| 2 | 2026-12-16 | What If Everyone Jumped at Once? | what-if | `2026-12-16_everyone-jumps` | rendered | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
