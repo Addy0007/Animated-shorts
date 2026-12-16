@@ -15,7 +15,7 @@ Read this file instead of exploring the code. Only open engine files when a chan
 - **Do not refactor the engine for a single video.** Per-video work lives in `videos/<folder>/`. Change `src/engine/`
   only for a real bug or a feature every video gets, and re-check the emu-war stills afterwards.
 - "Just do it" once the script is approved. Save (commit) after every step; push to GitHub when a video is done.
-- No branding yet (channel name not chosen). Voice: calm, NOT rushed. Kokoro (tools/voice/kokoro_tts.py): `npm run voice -- <slug> adam` for most videos (speed 0.9), `nicole` for whisper/spooky ones (speed 1.15); pauses are built in (0.3 s between sentences, 0.55 s between script lines, so put each beat on its own line). Karen -r 160 is only a fallback. The user will upgrade audio later.
+- Account/channel: **toonout.shorts** (Instagram + YouTube); profile pictures in ~/Desktop/Work/Vids/branding/. No on-video branding unless asked. Voice: calm, NOT rushed. Kokoro (tools/voice/kokoro_tts.py): `npm run voice -- <slug> adam` for most videos (speed 0.9), `nicole` for whisper/spooky ones (speed 1.15); pauses are built in (0.3 s between sentences, 0.55 s between script lines, so put each beat on its own line). Karen -r 160 is only a fallback. The user will upgrade audio later.
 
 ## Layout
 ```
