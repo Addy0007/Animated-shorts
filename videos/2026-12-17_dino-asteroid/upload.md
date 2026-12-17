@@ -1,17 +1,20 @@
 TITLE:
-What If the Asteroid Missed the Dinosaurs? 🦖
+What If the Asteroid MISSED the Dinosaurs? 🦖☄️
 
 YOUTUBE DESCRIPTION:
-What if the dinosaur-killing asteroid had landed somewhere else?
-One 2017 study says it hit oil-rich rock, and the soot blocked out the sun. On most of Earth, dinosaurs might have survived. (Other scientists dispute this.)
+One study says the asteroid hit the worst possible spot on Earth. Almost anywhere else, dinosaurs might still be here, and you might not. 🦖
+Which would you pick: a world of T-Rexes, or a world with you in it? Tell me in the comments 👇
+(Based on Kaiho & Oshima, 2017. Other scientists dispute it.)
 #shorts #whatif #dinosaurs
 
 INSTAGRAM CAPTION:
-What if the asteroid had missed? 🦖☄️
-Stay for the twist 🐦🥪
-Follow @toonout.shorts for more what-ifs.
+The asteroid hit the WORST spot on Earth 😳☄️
+Almost anywhere else… T-Rex would still be king 🦖👑
+Wait for the ending 🐦🥪
+Comment 🦖 if you'd rather live with dinosaurs, 🐦 if you'll take the pigeons.
+Send this to the friend who'd last 5 seconds in dino world 😂
 .
 #whatif #dinosaurs #trex #science #animation
 
 PINNED COMMENT / QUESTION FOR VIEWERS:
-Would you rather live with T-Rex… or with pigeons that want your sandwich? 🦖🐦
+Be honest: would you survive one day with a T-Rex? 🦖 Yes or no 👇
