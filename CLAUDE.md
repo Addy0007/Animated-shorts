@@ -55,7 +55,8 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 1. **Topic**: one surprising true story (or what-if / science idea) that is visual, with an everyday analogy.
    Facts with sources at the top of script.md; mark anything unverified.
 2. **Script** ~2 words/s with pauses, so **~65-95 words for 30-45 s** (the emu-war script, 207 words at 3.2 words/s, was too long and too fast). Over ~95 words means two parts. Beats: hook (absurd fact, first 2 s) → setting → escalation (3-4 beats) →
-   snap → deadpan "Luckily… / Unluckily…" → one idea via an analogy → consequence → callback twist that loops to the
+   snap → a deadpan contrast or punchline (vary the form every video: "Luckily… / Unluckily…" is only one option, and
+   should be rare; check the last few scripts so no wording repeats) → one idea via an analogy → consequence → callback twist that loops to the
    start. Never narrate what the viewer already sees. Get the user's approval.
 3. **Voice** → `words.json`. Everything is timed to it (frame = word onset × 30; reactions land 0-3 f before the word).
 4. **Picture**: `scene/story.ts` shots + cameras, `world.ts` set (start from the closest existing world), `cast.ts`.
