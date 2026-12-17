@@ -49,6 +49,8 @@ export class World {
   private stars: THREE.Points;
   private earth = new THREE.Group(); private globe: THREE.Mesh; private texA: THREE.Texture; private texB: THREE.Texture;
   private rock: THREE.Mesh;
+  private land!: THREE.Mesh;
+  private trees: { g: THREE.Group; trunk: THREE.MeshLambertMaterial; leaf: THREE.MeshLambertMaterial; axis: THREE.Vector3; at: number; seed: number }[] = [];
   private fire: THREE.Mesh; private fireOut: THREE.Mesh; private ring: THREE.Mesh; private sunDisc: THREE.Mesh;
 
   constructor(kit: Kit) {
@@ -85,10 +87,22 @@ export class World {
     b.build(R);
 
     // ---- impact coast: dry land, the sea, a sun to cover ----
-    ground(IMPACT[0], 400, "#c9b27a", 1600); ground(IMPACT[0], -900, "#2f9fc0", 1600, -0.05);
-    const ib = new Batch();
-    for (let i = 0; i < 26; i++) cycad(ib, IMPACT[0] + (rnd() - 0.5) * 80, 10 - rnd() * 60, 4 + rnd() * 5);
-    ib.build(R);
+    ground(IMPACT[0], -900, "#2f9fc0", 1600, -0.05);
+    this.land = new THREE.Mesh(new THREE.PlaneGeometry(1600, 1600), lam("impactLand", () => ({ color: "#c9b27a" })));
+    this.land.rotation.x = -Math.PI / 2; this.land.position.set(IMPACT[0], 0, 400); this.land.receiveShadow = true; R.add(this.land);
+    // trees as separate objects: the shockwave knocks each one over and chars it as it passes
+    for (let i = 0; i < 26; i++) {
+      const x = IMPACT[0] + (rnd() - 0.5) * 80, z = 10 - rnd() * 60, h = 4 + rnd() * 5, g = new THREE.Group();
+      const trunk = lam(`itrunk${i}`, () => ({ color: "#8a5a3a" })), leaf = lam(`ileaf${i}`, () => ({ color: "#4f9a4a" }));
+      const add = (geo: THREE.BufferGeometry, m: THREE.Material, M: THREE.Matrix4) => { const o = new THREE.Mesh(geo, m); o.applyMatrix4(M); o.castShadow = true; o.receiveShadow = true; g.add(o); };
+      add(new THREE.CylinderGeometry(0.28, 0.45, h, 7), trunk, new THREE.Matrix4().makeTranslation(0, h / 2, 0));
+      for (let k = 0; k < 7; k++) add(new THREE.ConeGeometry(0.6, 3.8, 4).rotateZ(-Math.PI / 2 - 0.3).translate(1.7, -0.2, 0), leaf,
+        new THREE.Matrix4().makeRotationY((k / 7) * Math.PI * 2 + x).setPosition(0, h, 0));
+      g.position.set(x, 0, z); R.add(g);
+      const dx = x - (IMPACT[0] - 10), dz = z + 120, r = Math.hypot(dx, dz);
+      const fx = Math.sign(dx || 1) * (0.8 + 0.3 * rnd()), fz = 0.35, fl = Math.hypot(fx, fz); // tip sideways (reads as fallen from the camera)
+      this.trees.push({ g, trunk: trunk as THREE.MeshLambertMaterial, leaf: leaf as THREE.MeshLambertMaterial, axis: V(fz / fl, 0, -fx / fl), at: HIT + ((r - 5) / 160) * 1.8, seed: rnd() });
+    }
     this.sunDisc = new THREE.Mesh(new THREE.SphereGeometry(14, 24, 16), flat("#ffe680"));
     this.sunDisc.position.set(IMPACT[0] + 30, 95, -330); this.sunDisc.layers.set(NOINK); R.add(this.sunDisc);
     this.fire = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), flat("#ffd34a"));
@@ -197,7 +211,19 @@ export class World {
     this.fire.scale.set(6 + 52 * a, (6 + 52 * a) * 0.9, 6 + 52 * a);
     this.fireOut.scale.set(9 + 70 * a, (9 + 70 * a) * 0.95, 9 + 70 * a);
     const ra = id === 4 && t >= HIT ? (t - HIT) / 1.8 : -1;
-    this.ring.visible = ra > 0 && ra < 1; this.ring.scale.setScalar(5 + 160 * Math.max(0, ra)); (this.ring.material as THREE.MeshBasicMaterial).opacity = 1 - Math.max(0, ra);
+    this.ring.visible = ra > 0 && ra < 1; { const rs2 = 5 + 160 * Math.max(0, ra); this.ring.scale.set(rs2, rs2, 6); } (this.ring.material as THREE.MeshBasicMaterial).opacity = 1 - Math.max(0, ra);
+    // trees: blown over by the shockwave and burnt black; the ground scorches
+    const after = id === 5 || (id === 4 && t >= HIT), q4 = new THREE.Quaternion();
+    for (const tr of this.trees) {
+      const u = id === 5 ? 1 : after ? Math.max(0, Math.min(1, (t - tr.at) / 0.35)) : 0;
+      const fall = (1 - (1 - u) ** 3) * (Math.PI / 2 - 0.1 - 0.25 * tr.seed);
+      tr.g.quaternion.copy(q4.setFromAxisAngle(tr.axis, fall));
+      const burn = id === 5 ? 1 : after ? Math.max(0, Math.min(1, (t - tr.at + 0.15) / 0.3)) : 0;
+      tr.trunk.color.set("#8a5a3a").lerp(new THREE.Color("#1e1a1c"), burn);
+      tr.leaf.color.set("#4f9a4a").lerp(new THREE.Color(burn < 0.6 ? "#ff6a1e" : "#241e20"), burn);
+    }
+    const scorch = id === 5 ? 1 : id === 4 && t >= HIT ? Math.max(0, Math.min(1, (t - HIT - 0.6) / 1.2)) : 0;
+    (this.land.material as THREE.MeshLambertMaterial).color.set("#c9b27a").lerp(new THREE.Color("#4a3a32"), 0.75 * scorch);
     this.sunDisc.visible = coast; (this.sunDisc.material as THREE.MeshBasicMaterial).color.set(new THREE.Color("#ffe680").lerp(new THREE.Color("#5a4a48"), dark));
 
     // ---- cast + effects ----

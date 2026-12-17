@@ -55,6 +55,6 @@ export const CAMS: Record<number, Key[]> = {
 export const KICKS: [number, number][] = [[MISS + 0.15, 0.6], [HIT, 2.2], [HIT + 0.4, 1.2], [KING, 0.8], [STOMP, 1.6], [POOF_YOU, 0.6], [POOF_REX, 0.8], [TAP, 0.5], [TAP + 0.35, 0.5]];
 export const { camAt } = makeCams(CAMS, makeKicks(KICKS));
 
-export const DOF: Dof[] = [{ f: 0, cInf: 4 }, { f: 120, cInf: 0 }, { f: 577, cInf: 6 }, { f: 655, cInf: 8 }, { f: 822, cInf: 3 }, { f: 918, cInf: 6 }, { f: 1120, cInf: 4 }, { f: 1225, cInf: 6 }];
+export const DOF: Dof[] = [{ f: 0, cInf: 4 }, { f: 120, cInf: 0 }, { f: 577, cInf: 6 }, { f: 655, cInf: 0 }, { f: 822, cInf: 3 }, { f: 918, cInf: 6 }, { f: 1120, cInf: 4 }, { f: 1225, cInf: 6 }];
 export const dofAt = makeDof(DOF);
 export const XFADE: Record<number, number> = {};
