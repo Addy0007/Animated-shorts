@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from "react";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { Pen, bodyFront, bodySide, FARMER, GUNNER, MAJOR } from "./characters/people";
 import { emuSide, emuFront, rabbit, pigeon, fxTick, fxTally } from "./characters/animals";
+import { trex, sauropod, shrew, dinosauroid, fern, fxCrown } from "./characters/dinos";
 type Cell = (p: Pen) => void;
 const CELLS: Cell[] = [
   (p) => emuSide(p, { pose: "stand" }), (p) => emuSide(p, { pose: "walk", phase: 0.25 }), (p) => emuSide(p, { pose: "run", phase: 0.1 }),
@@ -11,15 +12,17 @@ const CELLS: Cell[] = [
   (p) => bodyFront(p, FARMER, { mode: "stand", expr: "nervous", prop: "beg", seed: 3 }), (p) => bodyFront(p, GUNNER, { mode: "stand", expr: "stern", seed: 2 }),
   (p) => bodyFront(p, MAJOR, { mode: "stand", expr: "stern", prop: "salute", seed: 5 }), (p) => bodySide(p, GUNNER, { mode: "push", pose: 0.3, expr: "stern", seed: 2 }),
   (p) => rabbit(p, 0.25), (p) => pigeon(p, 0.2), (p) => { p.g.scale(1.2, 1.2); fxTick(p); }, (p) => { p.g.scale(0.9, 0.9); fxTally(p, 23); },
+  (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); trex(p, { expr: "smug" }); }, (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); sauropod(p, {}); },
+  (p) => shrew(p, {}), (p) => dinosauroid(p, {}), (p) => fern(p, {}), (p) => { p.g.scale(1.1, 1.1); fxCrown(p); },
 ];
-const W = 270, H = 450;
+const W = 216, H = 360;
 export const Sheet: React.FC = () => {
   const ref = useRef<HTMLCanvasElement>(null);
   const [h] = React.useState(() => delayRender("sheet"));
   useEffect(() => {
     const g = ref.current!.getContext("2d")!;
     g.fillStyle = "#cfe3c2"; g.fillRect(0, 0, 1080, 1920);
-    CELLS.forEach((c, i) => { g.save(); g.translate((i % 4) * W, Math.floor(i / 4) * H + 60); g.scale(W / 600, W / 600); c(new Pen(g)); g.restore(); });
+    CELLS.forEach((c, i) => { g.save(); g.translate((i % 5) * W, Math.floor(i / 5) * H + 60); g.scale(W / 600, W / 600); c(new Pen(g)); g.restore(); });
     continueRender(h);
   }, [h]);
   return <AbsoluteFill><canvas ref={ref} width={1080} height={1920} /></AbsoluteFill>;

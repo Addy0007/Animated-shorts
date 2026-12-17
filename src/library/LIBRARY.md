@@ -13,6 +13,7 @@ drawings), then re-render the sheet: `node tools/stills.mjs .work/sheet library-
 | `MAJOR` | khaki officer, peaked cap | emu-war |
 | `RIFLEMAN`, `OFFICER` | green 1800s infantry, shako (officer: sash, sword) | template |
 | `KID`, `PARENT` | townsfolk | template |
+| `SCIENTIST` | lab coat, grey hair + moustache | dino-asteroid |
 
 Poses / props (FrontOpts/SideOpts): stand, walk, push, sit; props hips, beg, salute, notebook, wave …; expressions
 grin, stern, nervous, smug …
@@ -23,6 +24,16 @@ grin, stern, nervous, smug …
 | `emuSide` / `emuFront` | poses walk, run, peck, stand, look; chew, hat, smug eye | emu-war |
 | `rabbit` | hopping, phase | emu-war |
 | `pigeon` | flapping, phase | emu-war |
+
+## Prehistoric — `characters/dinos.ts` (WIDE ones use a 1500×1000 design space: give them a wide card, see dino-asteroid world.ts)
+| Item | Notes | First used |
+|---|---|---|
+| `trex` (wide) | walk/phase, roar (jaw), head tilt, bob + arms (dance), expr neutral/happy/shock/smug | dino-asteroid |
+| `sauropod` (wide) | neck sway, expr | dino-asteroid |
+| `shrew` | early mammal, shake (tremble), expr | dino-asteroid |
+| `dinosauroid` | 1982 "smart dinosaur", wave, blink, `stone` | dino-asteroid |
+| `fern` | prehistoric fern clump, sway | dino-asteroid |
+| `fxCrown`, `fxSheet` | crown card; reveal sheet (lift 0..1) | dino-asteroid |
 
 ## Icons / effect cards
 - `people.ts`: `fxNote`, `fxBurst`, `fxSplash`, `fxPuff`, `fxStars`, `fxCreak`, `fxRing`, `fxSign`, `fxCloud`, `fxShadow`,
@@ -41,5 +52,6 @@ When a second video reuses a set from a video's `world.ts`, move that part into 
 - `tools/audio/sfx_gen.py` (generic): creak, clink, rattle, boot, whoosh, wood crack, splash, water, voices (oof, whoa,
   babble, hurrah), applause, birds, crickets, breeze, flag, hammer, steps …
 - `tools/audio/instruments.py` (music instruments) · `tools/audio/dsp.py` (filters, loudness, reverb)
+- `sounds/dino_gen.py`: T-Rex roar, asteroid fly-by, impact boom, rumble bed, magic poof, squeak, glass tap
 - `sounds/emu_gen.py`: Lewis gun, dirt hit, truck engine, brake, fire bell, pigeon coo/flap, emu step/boom/grunt, chew,
   wheat rustle, post fall, wire twang, rabbit hop, tick pop, paper, pencil, tally, heel click, ratchet, tank clank

@@ -2,5 +2,6 @@
 import type { VideoDef } from "../src/engine/video";
 import v0 from "./2026-12-14_emu-war";
 import v1 from "./2026-12-16_everyone-jumps";
+import v2 from "./2026-12-17_dino-asteroid";
 
-export const VIDEOS: VideoDef[] = [v0, v1];
+export const VIDEOS: VideoDef[] = [v0, v1, v2];

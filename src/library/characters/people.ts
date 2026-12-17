@@ -975,3 +975,6 @@ export const fxBlob = (p: Pen, col: string) => {
   for (const [r, k] of [[0, 0], [0.5, 0.04], [0.64, 0.18], [0.76, 0.42], [0.87, 0.72], [0.95, 0.92], [1, 1]] as const) gr.addColorStop(r, mix(col, WHITE, k));
   g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
 };
+
+/** lab coat + grey hair (dino-asteroid) */
+export const SCIENTIST: Outfit = { jacket: "#f4f2ec", pants: "#3b3f52", boots: "#2e2a2c", hat: "hair", hair: "#9aa0aa", moustache: "#9aa0aa", buttons: "#c9ccd2" };
