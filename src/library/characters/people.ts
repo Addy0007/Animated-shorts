@@ -978,3 +978,15 @@ export const fxBlob = (p: Pen, col: string) => {
 
 /** lab coat + grey hair (dino-asteroid) */
 export const SCIENTIST: Outfit = { jacket: "#f4f2ec", pants: "#3b3f52", boots: "#2e2a2c", hat: "hair", hair: "#9aa0aa", moustache: "#9aa0aa", buttons: "#c9ccd2" };
+
+// ---- everyday cast (hear-thoughts) ----
+export const YOU: Outfit = { jacket: "#7fb8e8", pants: "#6aa4d8", boots: "#f4f1ea", hat: "hair", hair: "#3a2a22" };   // pyjamas
+export const MUM: Outfit = { jacket: "#d8587a", pants: "#3b3f52", boots: "#5a3b2a", hat: "hair", hair: "#5a3b2a", dress: "#d8587a", skin: "#f5c9a0" };
+export const DAD: Outfit = { jacket: "#3f7fb5", pants: "#3b3f52", boots: "#5a3b2a", hat: "hair", hair: "#2a2a2a", moustache: "#2a2a2a" };
+export const DATE: Outfit = { jacket: "#2f8f83", pants: "#3b3f52", boots: "#2e2a2c", hat: "hair", hair: "#d9a441", dress: "#2f8f83", skin: "#ecd0b6" };
+/** office workers / commuters, v picks the shirt + hair */
+export const commuter = (v = 0): Outfit => {
+  const tops = ["#5d7a3a", "#b5653f", "#4a5568", "#8c3b4a", "#2f5f6a", "#c9a227"], hair = ["#2a2a2a", "#5a3b2a", "#c9a86a", "#8a4a2a", "#9aa0aa"];
+  const o: Outfit = { jacket: tops[v % 6], pants: v % 2 ? "#2f3442" : "#3b3f52", boots: "#2e2a2c", hat: "hair", hair: hair[v % 5], skin: SKINS[v % 4] };
+  return v % 3 === 1 ? { ...o, dress: tops[(v + 2) % 6] } : o;
+};

@@ -1,27 +1,52 @@
 // Timeline: shots timed to voice/words.json (frame = word onset x 30), cameras and depth of field.
-// Camera grammar: hard cuts on big reframes, glides of 18-40 f, every hold creeps in (pushK), punches on key words.
 import { FPS } from "../../../src/engine/format";
 import { V3 } from "../../../src/engine/math";
 import { ShotDef, sh, makeTimeline } from "../../../src/engine/timeline";
-import { Key, pushK, dolly, makeKicks, makeCams, Dof, makeDof } from "../../../src/engine/camera";
+import { Key, dolly, pushK, makeKicks, makeCams, Dof, makeDof } from "../../../src/engine/camera";
 export { FPS };
 export type { V3, ShotDef };
 
-export const TOTAL = 30 * FPS; // set to the voice length (30-60 s)
+export const TOTAL = 1320; // 44 s
+//            1 loud head  2 street  3 bus  4 office  5 mum  6 dad  7 date  8 truth  9 awkward  10 nobody  11 quiet
+const CUTS = [0, 99, 204, 324, 486, 693, 816, 993, 1086, 1206, 1275, TOTAL];
+export const SHOTS: ShotDef[] = CUTS.slice(0, -1).map((a, i) => sh(i + 1, a, CUTS[i + 1]));
+export const { shotAt, layersAt } = makeTimeline(SHOTS);
 
-export const SHOTS: ShotDef[] = [
-  sh(1, 0, TOTAL), // hook
-];
-export const XFADE: Record<number, number> = {};
-export const { shotAt, layersAt } = makeTimeline(SHOTS, XFADE);
+// far-apart sets (metres); the bedroom is the origin
+export const ROOM: V3 = [0, 0, 0];
+export const BUS: V3 = [5000, 0, 0];
+export const OFFICE: V3 = [-5000, 0, 0];
+export const DINE: V3 = [0, 0, -5000];
+export const DATE: V3 = [0, 0, 5000];
+export const STREET: V3 = [-5000, 0, 5000];
 
-const S1a = (f: number) => dolly([0, 1.6, 6], [0, 1.2, 0], pushK(f, 0, 0.002), { fov: 40 });
+// story beats (s), from the word timings
+export const WAKE = 0.45;       // eyes open: the noise hits
+export const BULB = 35.3;       // "truth": the light bulb
+export const AWKWARD = 38.0;    // everyone squirms
+export const NOBODY = 40.3;     // bubbles flip to their own business
+
+type S = (f: number) => { pos: V3; look: V3; fov?: number };
+const push = (pos: V3, look: V3, f0: number, rate = 0.0012, fov = 40): S => (f) => dolly(pos, look, pushK(f, f0, rate), { fov });
+const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const at = (o: V3, pos: V3, look: V3, f0: number, rate?: number, fov?: number) => push(add(o, pos), add(o, look), f0, rate, fov);
+
 export const CAMS: Record<number, Key[]> = {
-  1: [{ f: 0, s: S1a }],
+  1: [{ f: 0, s: at(ROOM, [0.1, 1.9, 6.2], [0, 2.0, -2], 0, 0.0012) }],
+  2: [{ f: 99, s: at(STREET, [0, 2.4, 9], [0, 2.4, -3], 99, 0.0009) }],
+  3: [{ f: 204, s: at(BUS, [0.1, 2.2, 6.6], [0, 2.3, -1], 204, 0.0012) }],
+  4: [{ f: 324, s: at(OFFICE, [0, 2.3, 7.4], [0, 2.1, -1], 324, 0.001) }],
+  5: [{ f: 486, s: at(DINE, [-0.3, 1.9, 4.6], [-0.8, 2.15, -1.6], 486, 0.0012) }],
+  6: [{ f: 693, s: at(DINE, [0.5, 1.9, 4.6], [0.85, 2.15, -1.6], 693, 0.0012) }],
+  7: [{ f: 816, s: at(DATE, [0.3, 1.9, 4.6], [0.2, 2.15, -1.5], 816, 0.0012) }],
+  8: [{ f: 993, s: at(ROOM, [0.2, 1.8, 4.6], [0, 2.0, -2], 993, 0.0015) }],
+  9: [{ f: 1086, s: at(STREET, [-1.0, 2.3, 8], [0.3, 2.4, -3], 1086, 0.001) }],
+  10: [{ f: 1206, s: at(STREET, [1.1, 2.3, 8], [-0.3, 2.4, -3], 1206, 0.001) }],
+  11: [{ f: 1275, s: at(ROOM, [0.1, 1.9, 6.2], [0, 2.0, -2], 1275, 0.0005) }],
 };
-export const KICKS: [number, number][] = [];
-export const kickAt = makeKicks(KICKS);
-export const { camAt, keyEnd } = makeCams(CAMS, kickAt);
+export const KICKS: [number, number][] = [[WAKE, 1.2], [1.4, 0.7], [2.2, 0.7], [BULB, 0.6]];
+export const { camAt } = makeCams(CAMS, makeKicks(KICKS));
 
-export const DOF: Dof[] = [{ f: 0, cInf: 8 }];
+export const DOF: Dof[] = [{ f: 0, cInf: 3 }, { f: 99, cInf: 0 }, { f: 204, cInf: 3 }, { f: 486, cInf: 5 }, { f: 993, cInf: 3 }, { f: 1086, cInf: 0 }, { f: 1275, cInf: 3 }];
 export const dofAt = makeDof(DOF);
+export const XFADE: Record<number, number> = {};
