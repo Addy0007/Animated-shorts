@@ -1,14 +1,11 @@
-TITLE (max ~60 chars, hook first):
-What If Humans Could Photosynthesize?
+# Upload text
 
-YOUTUBE DESCRIPTION:
-<one-line hook>
-<2-3 lines of the story / sources>
-#shorts #history
+**Title:** What If Humans Could Photosynthesize? 🌱
 
-INSTAGRAM CAPTION:
-<hook line>
-.
-<hashtags: 5-10, niche + broad>
+**Description:**
+You'd turn green, never buy groceries again... and need skin the size of a few parking spaces. What if humans could live on sunlight?
+#whatif
 
-PINNED COMMENT / QUESTION FOR VIEWERS:
+**Hashtags:** #whatif #shorts #science #funny #photosynthesis #animation #toonoutshorts
+
+**Instagram caption:** Would you trade pizza for sunlight? 🌞 Never stand near a lawnmower. #whatif #science #animatedshorts

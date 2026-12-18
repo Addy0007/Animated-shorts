@@ -1,5 +1,5 @@
 // Who is where per frame: pure function of shot id + time.
-import { Pen, Expr, FrontOpts, Outfit, commuter, YOU, fxBurst } from "../../../src/library/characters/people";
+import { Pen, Expr, FrontOpts, Outfit, commuter, YOU } from "../../../src/library/characters/people";
 import { fxThought } from "../../../src/library/characters/bubbles";
 import { greenOf, fxLeafWings, fxLeaf, fxSun, fxBattery, fxReceipt, fxCross, fxDrop, fxFlake } from "../../../src/library/characters/leafy";
 import { Stage, CamInfo, hh, q, lidAt, person, blob, setLightName } from "../../../src/engine/cards";
@@ -55,15 +55,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1) {
     const green = t >= GREEN_AT, expr: Expr = t < 0.3 ? "relief" : t < GREEN_AT ? "neutral" : t < 2.7 ? "shock" : "grin";
     who(out, cam, t, 900, green ? greenOf(YOU) : YOU, green ? "yougreen" : "you", add(ROOM, 0, 0.62, -2.0), { mode: "sit", expr }, 1, false);
-    const u = (t - GREEN_AT) / 0.9;
-    if (u > 0 && u < 1) fxAt(out, `burst|${q(u, 10)}`, 600, 600, (p) => fxBurst(p, q(u, 10), "#b8ff9a"), add(ROOM, 0, 1.9, -1.0), 2.6, 2.6);
   } else if (id === 2) {
-    who(out, cam, t, 910, greenOf(YOU), "yougreen", add(FIELD, -1.0, 0, 0), { expr: t >= PCT ? "nervous" : "smile" });
+    who(out, cam, t, 910, greenOf(YOU), "yougreen", add(FIELD, -0.9, 0, 0), { expr: t >= PCT ? "nervous" : "smile" });
     sunAt(out, add(FIELD, 0.4, 6.8, -5), 3.0);
-    battery(out, t, PCT, 0.01, "1%", add(FIELD, 1.0, 2.5, 0.6), 1.9);
+    battery(out, t, PCT, 0.01, "1%", add(FIELD, 0.65, 2.4, -0.5), 1.6);
   } else if (id === 3) {
     const sheet = ease((t - SHEET) / 1.4);
-    who(out, cam, t, 920, greenOf(YOU), "yougreen", add(PARK, -3.7, 0, 2.6), { expr: sheet > 0.3 ? "shock" : "stern" });
+    who(out, cam, t, 920, greenOf(YOU), "yougreen", add(PARK, -1.1, 0, 4.9), { expr: sheet > 0.3 ? "shock" : "stern" });
   } else if (id === 4 || id === 5 || id === 10) {
     const k = id === 4 ? ease((t - 15.2) / 1.8) : 1;
     const list = id === 10 ? CROWD.slice(0, 5) : CROWD;
@@ -72,11 +70,11 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       who(out, cam, t, 930 + i, G(i), gkey(i), at, { expr: id === 10 && i === 0 ? "grin" : id === 5 ? "relief_open" : id === 4 && t < 15.2 ? "neutral" : "relief" });
       wings(out, at, k, 0);
     });
-    sunAt(out, add(FIELD, 1.4, 6.8, -8), 3.2, id !== 4);
+    sunAt(out, add(FIELD, 0.2, 6.8, -8), 3.0, id !== 4);
     if (id === 5) bubble(out, t, "Mmm,\nsunbathing", add(FIELD, 0.3, 2.35, 0.6), 1.5, 22.0, "#fff7d6");
     if (id === 10) {
       const u = (t - BILL) / 0.3;
-      if (u > 0) { const s = q(pop(u), 30) * 1.3; fxAt(out, "receipt", 400, 560, (p) => fxReceipt(p, ["GROCERIES", "Sun ........ $0", "Rain ....... $0", "TOTAL $0.00"]), add(FIELD, 0.95, 1.55, 0.7), s, s * 1.4); }
+      if (u > 0) { const s = q(pop(u), 30) * 1.3; fxAt(out, "receipt", 400, 560, (p) => fxReceipt(p, ["GROCERIES", "Sun ........ $0", "Rain ....... $0", "TOTAL $0.00"]), add(FIELD, 0.72, 1.4, 0.7), s * 0.8, s * 1.12); }
     }
   } else if (id === 6) {
     const W: [number, number, number][] = [[-0.95, -0.8, 0], [0.95, -0.8, 1], [-0.95, -3.2, 2], [0.95, -3.2, 3]];
@@ -97,7 +95,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       wings(out, at, 1, id === 9 ? 0 : 1, id === 8 ? "#b0873a" : "#4fae3a");
       if (id === 8) bubble(out, t, "Zzz", add(at, 0, 2.05, 0), 1.0, 34.3 + 0.18 * i, "#e8f0ff");
     });
-    if (id === 7) battery(out, t, 28.1, 0.5 - 0.44 * ease((t - 28.1) / (CRISIS - 28.1)), t >= CRISIS ? "LOW" : "50%", add(FIELD, 0, 5.2, 0.5), 2.4);
+    if (id === 7) battery(out, t, 28.1, 0.5 - 0.44 * ease((t - 28.1) / (CRISIS - 28.1)), t >= CRISIS ? "LOW" : "50%", add(FIELD, 0, 4.6, 0.5), 2.0);
     if (id === 9) bubble(out, t, "0 calories!", add(FIELD, 0.1, 2.15, -4.0), 1.7, DIET, "#e3ffe8");
     if (id === 8) sky(out, "snow", t, FIELD);
     if (id === 9) sky(out, "rain", t, FIELD);

@@ -78,6 +78,7 @@ export class World {
       bx(b, PARK, 3.0, 0.3, z - 0.9, 4.2, 0.7, 1.8, c); bx(b, PARK, 3.6, 0.95, z - 0.75, 2.2, 0.55, 1.5, "#cfe8ff");
       for (const wx of [3.8, 6.2]) for (const wz of [-0.9, 0.9]) b.add(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 14).rotateX(Math.PI / 2), col("#2e2a2c"), new THREE.Matrix4().makeTranslation(PARK[0] + wx, 0.34, PARK[2] + z + wz));
     }
+    for (const [z, c] of [[-6.2, "#3f6fb5"], [-8.9, "#f0b429"]] as [number, string][]) { bx(b, PARK, -2.1, 0.3, z - 0.9, 4.2, 0.7, 1.8, c); bx(b, PARK, -1.5, 0.95, z - 0.75, 2.2, 0.55, 1.5, "#cfe8ff"); for (const wx of [-1.3, 1.1]) for (const wz of [-0.9, 0.9]) b.add(new THREE.CylinderGeometry(0.34, 0.34, 0.22, 14).rotateX(Math.PI / 2), col("#2e2a2c"), new THREE.Matrix4().makeTranslation(PARK[0] + wx, 0.34, PARK[2] + z + wz)); }
     for (let i = 0; i < 8; i++) addVeg(b, i % 2 ? "round" : "fat", PARK[0] - 11 + i * 3.2, 0, PARK[2] - 9, 5 + (i % 3), i * 5);
 
     // ---- office with a skylight beam, coffee machine left unplugged ----
@@ -100,7 +101,7 @@ export class World {
     const pg = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), col("#9bc96a")); pg.rotation.x = -Math.PI / 2; pg.position.set(PARK[0], -0.05, PARK[2]); pg.receiveShadow = true; R.add(pg);
 
     // skylight beam (translucent column of sun)
-    this.beam = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.6, 3.4), new THREE.MeshBasicMaterial({ color: "#fff2a8", transparent: true, opacity: 0.28, depthWrite: false }));
+    this.beam = new THREE.Mesh(new THREE.BoxGeometry(3.4, 3.6, 3.4), new THREE.MeshBasicMaterial({ color: "#fff2a8", transparent: true, opacity: 0.14, depthWrite: false }));
     this.beam.position.set(OFFICE[0], 1.8, OFFICE[2] - 1.9); this.beam.layers.set(NOINK); R.add(this.beam);
 
     // clouds
@@ -112,8 +113,8 @@ export class World {
     this.clouds.position.set(FIELD[0], 0, FIELD[2]); this.clouds.visible = false; R.add(this.clouds);
 
     // green skin sheet (unfurls from the left edge of the three spaces)
-    const sm = new THREE.Mesh(new THREE.BoxGeometry(5, 0.05, 7.8).translate(2.5, 0.05, 0), lam("skinSheet", () => ({ color: "#86d06a" })));
-    sm.receiveShadow = true; this.sheet.add(sm); this.sheet.position.set(PARK[0] - 2.5, 0, PARK[2]); this.sheet.visible = false; R.add(this.sheet);
+    const sm = new THREE.Mesh(new THREE.BoxGeometry(5, 0.05, 7.8).translate(0, 0.05, -3.9), lam("skinSheet", () => ({ color: "#86d06a" })));
+    sm.receiveShadow = true; this.sheet.add(sm); this.sheet.position.set(PARK[0], 0, PARK[2] + 3.9); this.sheet.visible = false; R.add(this.sheet);
 
     // lawnmower (faces +x), starts off-screen
     const mp = (g: THREE.BufferGeometry, c: string, x: number, y: number, z: number) => { const m = new THREE.Mesh(g, col(c)); m.position.set(x, y, z); m.castShadow = true; this.mower.add(m); };
@@ -159,12 +160,12 @@ export class World {
     this.clouds.visible = gloomy || winter;
     this.beam.visible = id === 6;
     this.sheet.visible = id === 3 && t >= SHEET - 0.05;
-    this.sheet.scale.set(Math.max(0.001, ease((t - SHEET) / 1.4)), 1, 1);
+    this.sheet.scale.set(1, 1, Math.max(0.001, ease((t - SHEET) / 1.4)));
     // lawnmower: rolls in from the left, through the plant person, out to the right
-    const mx = id === 11 ? -5.2 + (t - MOWER) * 2.9 : -60;
+    const mx = id === 11 ? -0.3 + (t - CUT) * 2.6 : -60;
     this.mower.position.set(FIELD[0] + mx, 0, FIELD[2] + 0.55);
     this.mower.rotation.z = id === 11 ? 0.02 * Math.sin(t * 40) : 0;
-    void CUT;
+    void MOWER;
 
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
