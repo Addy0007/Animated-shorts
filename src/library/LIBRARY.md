@@ -37,7 +37,7 @@ grin, stern, nervous, smug …
 | `fxCrown`, `fxSheet` | crown card; reveal sheet (lift 0..1) | dino-asteroid |
 
 ## Bubbles — `characters/bubbles.ts` (640×440 cards, `\n` lines, fit-to-box text)
-`fxThought` (cloud + dot trail, tail -1/0/1, fill), `fxSpeech` (rounded + pointed tail), `fxBulb` (idea light bulb, 400×400). First used: hear-thoughts.
+`fxThought` (cloud + dot trail, tail -1/0/1, fill), `fxSpeech` (rounded + pointed tail), `fxBulb` (idea light bulb, 400×400), `fxWaves` (ear/sound waves), `fxHearBadge` (round portrait + ear waves + label: the "viewer hears this" cue, pinned on screen via the camera basis in hear-thoughts cast.ts). First used: hear-thoughts.
 
 ## Icons / effect cards
 - `people.ts`: `fxNote`, `fxBurst`, `fxSplash`, `fxPuff`, `fxStars`, `fxCreak`, `fxRing`, `fxSign`, `fxCloud`, `fxShadow`,

@@ -59,3 +59,27 @@ export const fxBulb = (p: Pen, glow = 1) => {
   p.line([[170, 255], [172, 308]], INK, 12); p.line([[230, 255], [228, 308]], INK, 12);
   p.stroke([[170, 195], [190, 150], [200, 185], [212, 150], [232, 195]], 9, INK);
 };
+
+/** ear-waves (400 x 400): arcs radiating to both sides, `ph` 0..1 animates them outward */
+export const fxWaves = (p: Pen, ph = 0, col = "#7b5ac9") => {
+  for (const s of [-1, 1]) for (let k = 0; k < 3; k++) {
+    const u = (ph + k / 3) % 1, r = 50 + 140 * u;
+    p.arc(200 + s * 10, 200, r, r * 1.25, s > 0 ? -50 : 130, s > 0 ? 50 : 230, 22 * (1 - u) + 4, col);
+  }
+};
+
+/** "mind-reading" badge: round portrait (drawn by `face`) with a ring, ear waves and optional label; 640 x 300 */
+export const fxHearBadge = (p: Pen, face: (p: Pen) => void, ph: number, label?: string) => {
+  const g = p.g, col = "#7b5ac9";
+  g.save(); g.beginPath(); g.arc(150, 150, 118, 0, Math.PI * 2); g.fillStyle = "#e9e2ff"; g.fill(); g.clip();
+  g.translate(150, 150); g.scale(0.55, 0.55); g.translate(-300, -310); face(p);
+  g.restore();
+  g.lineWidth = 16; g.strokeStyle = INK; g.beginPath(); g.arc(150, 150, 118, 0, Math.PI * 2); g.stroke();
+  g.lineWidth = 8; g.strokeStyle = col; g.beginPath(); g.arc(150, 150, 118, 0, Math.PI * 2); g.stroke();
+  for (let k = 0; k < 3; k++) { const u = (ph + k / 3) % 1; p.arc(150, 150, 130 + 34 * u, 130 + 34 * u, -40, 40, 14 * (1 - u) + 3, col); p.arc(150, 150, 130 + 34 * u, 130 + 34 * u, 140, 220, 14 * (1 - u) + 3, col); }
+  if (label) {
+    const lines = label.split("\n");
+    g.lineJoin = "round"; g.font = "900 42px Arial Black, Arial"; g.textAlign = "left"; g.textBaseline = "middle";
+    lines.forEach((l, i) => { const y = 150 + (i - (lines.length - 1) / 2) * 50; g.lineWidth = 12; g.strokeStyle = INK; g.strokeText(l, 285, y); g.fillStyle = "#ffffff"; g.fillText(l, 285, y); });
+  }
+};

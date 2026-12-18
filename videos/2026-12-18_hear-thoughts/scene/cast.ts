@@ -1,8 +1,8 @@
 // Who is where per frame: pure function of shot id + time. Thought clouds / speech bubbles carry the jokes.
-import { Pen, Expr, FrontOpts, Outfit, townsfolk, commuter, YOU, MUM, DAD, DATE as DATE_O } from "../../../src/library/characters/people";
-import { fxThought, fxSpeech, fxBulb } from "../../../src/library/characters/bubbles";
+import { Pen, bodyFront, Expr, FrontOpts, Outfit, townsfolk, commuter, YOU, MUM, DAD, DATE as DATE_O } from "../../../src/library/characters/people";
+import { fxThought, fxSpeech, fxBulb, fxWaves, fxHearBadge } from "../../../src/library/characters/bubbles";
 import { Stage, CamInfo, hh, q, lidAt, person, blob, setLightName } from "../../../src/engine/cards";
-import { V3, ROOM, BUS, OFFICE, DINE, DATE, STREET, WAKE, BULB, AWKWARD, NOBODY } from "./story";
+import { camAt, FPS, V3, ROOM, BUS, OFFICE, DINE, DATE, STREET, WAKE, BULB, AWKWARD, NOBODY } from "./story";
 
 const add = (a: V3, x: number, y: number, z: number): V3 => [a[0] + x, a[1] + y, a[2] + z];
 const pop = (u: number) => (u >= 1 ? 1 : u <= 0 ? 0 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2);
@@ -27,6 +27,19 @@ const bubble = (out: Stage, t: number, kind: BKind, text: string, head: V3, w: n
   const key = `${kind}|${text}|${o.fill ?? ""}|${o.tail ?? 0}`;
   const draw = (p: Pen) => (kind === "th" ? fxThought(p, text, { tail: o.tail, fill: o.fill }) : fxSpeech(p, text, { tail: o.tail, fill: o.fill }));
   fxAt(out, key, 640, 440, draw, [head[0] + (o.dx ?? 0), head[1] + h * 0.42 * (s / w || 0) + (o.dy ?? 0), head[2] + (o.z ?? 0.3)], s, s * 0.6875);
+};
+
+/** "you can hear them" badge pinned to the lower-left of the frame (screen space, via the camera basis) */
+const badge = (out: Stage, cam: CamInfo, id: number, t: number, label?: string) => {
+  const c = camAt(id, Math.round(t * FPS)), d = 2.0;
+  const f = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]], fl = Math.hypot(f[0], f[1], f[2]);
+  const fw = f.map((v) => v / fl), rt = [cam.right.x, cam.right.y, cam.right.z];
+  const up = [rt[1] * fw[2] - rt[2] * fw[1], rt[2] * fw[0] - rt[0] * fw[2], rt[0] * fw[1] - rt[1] * fw[0]];
+  const hh2 = d * Math.tan((c.fov * Math.PI) / 360), hw = hh2 * (9 / 16), w = hw * (label ? 1.5 : 1.0), ch = w * (300 / 640);
+  const x = -hw + w * 0.5 + hw * 0.06, y = -hh2 * 0.8;
+  const pos: V3 = [c.pos[0] + fw[0] * d + rt[0] * x + up[0] * y, c.pos[1] + fw[1] * d + rt[1] * x + up[1] * y, c.pos[2] + fw[2] * d + rt[2] * x + up[2] * y];
+  const ph = q((t * 1.4) % 1, 6), ex: Expr = Math.floor(t * 2) % 2 ? "pained" : "nervous";
+  fxAt(out, `hear|${ph}|${ex}|${label ?? ""}`, 640, 300, (p) => fxHearBadge(p, (pp) => bodyFront(pp, YOU, { mode: "stand", expr: ex }), ph, label), pos, w, ch);
 };
 
 const LOUD = ["Stove?!", "SO\nhungry", "Meeting\nagain...", "Late!!", "Did I\nsend it?", "Coffee", "Nap...", "Taxes\nugh", "WiFi?", "Pizza", "What do\nI wear?", "Is it\nFriday?", "Cat!", "Bills...", "Cringe", "Gym?"];
@@ -54,6 +67,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
         const y = 2.5 + row * 0.36 + 0.08 * Math.sin(t * 3.1 + k * 1.7);
         bubble(out, t, "th", LOUD[k], add(ROOM, x, y, -1.2 + k * 0.02), 0.85 + 0.15 * hh(k, 4), t0, { tail: col ? -1 : 1, z: 0.4 + k * 0.03 });
       }
+      if (t > WAKE) fxAt(out, `wv|${q((t * 1.6) % 1, 8)}`, 400, 400, (p) => fxWaves(p, q((t * 1.6) % 1, 8)), add(ROOM, 0, 1.75, -1.0), 1.9, 1.9);
     } else if (id === 8) {
       const u = (t - BULB) / 0.3;
       if (u > 0) { const k = q(pop(u), 30); fxAt(out, "bulb", 400, 400, (p) => fxBulb(p), add(ROOM, 0.05, 2.65, -1.2), 1.1 * k, 1.1 * k); }
@@ -104,5 +118,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     bubble(out, t, "sp", "I'm having\na great time!", head, 1.7, 28.1, { tail: 0, t1: 30.5 });
     bubble(out, t, "th", "Where's\nthe exit?!", head, 1.7, 30.7, { tail: 0, fill: "#ffe3e3" });
   }
+  // the viewer's anchor: YOU hears all of this (badge with a label on the first street shot)
+  if ([2, 3, 4, 5, 6, 7, 9, 10].includes(id)) badge(out, cam, id, t, id === 2 && t < 6.8 ? "YOU CAN\nHEAR THEIR\nTHOUGHTS" : undefined);
   return out;
 };
