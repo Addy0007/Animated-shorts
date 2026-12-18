@@ -6,7 +6,7 @@ import words from "./voice/words.json";
 
 const video: VideoDef = {
   slug: "photosynthesis",
-  folder: "2026-12-18_photosynthesis",
+  folder: "2026-12-19_photosynthesis",
   title: "What If Humans Could Photosynthesize?",
   scene,
   words,
