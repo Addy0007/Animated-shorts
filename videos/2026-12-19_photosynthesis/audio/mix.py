@@ -8,7 +8,8 @@ from dsp import SR, ns, tt, rng, dbg, lp, hp, bp, st, pan, place, fades, integra
 import instruments as I
 import sfx_gen as G
 
-DUR = 1400 / 30
+S = 3.6  # the spoken title question comes first; every event below is in story time
+DUR = 1508 / 30
 N = ns(DUR)
 words = json.load(open(os.path.join(HERE, "..", "voice", "words.json")))
 x, sr = read_wav(os.path.join(HERE, "..", "voice", "voice.wav"))
@@ -27,7 +28,7 @@ BEAT = 0.5
 chords = [(48, [64, 67, 72]), (45, [64, 69, 72]), (41, [65, 69, 72]), (43, [62, 67, 71])]
 for k in range(int(DUR / BEAT)):
     t = k * BEAT
-    if t < 0.4 or t > 43.2 or 44.0 < t:
+    if t < 0.4 or t > 43.2 + S:
         continue
     root, up = chords[(k // 4) % 4]
     note(t, I.pluck(F(root - (5 if k % 2 else 0)), 0.8, r, 0.7, 0.35), 1.0, -0.15)
@@ -42,7 +43,7 @@ def ev(t, x, lu, p=0.0):
     y = pan(x, p) if x.ndim == 1 else x
     m = momentary_max(y)
     if np.isfinite(m):
-        place(sfx, y * dbg(V + lu - m), t, 1.0)
+        place(sfx, y * dbg(V + lu - m), t + S, 1.0)
 
 def bloop(f=520.0, dur=0.16):
     t = tt(dur)
@@ -56,6 +57,10 @@ def engine(dur):
     y = lp(y, 900) + 0.35 * lp(colored(len(t), rng(77), 0.5), 2500) * (0.6 + 0.4 * np.sin(2 * np.pi * 31 * t))
     return fades(y, 0.25, 0.3)
 
+# 0: title question: sun twinkle, then a thinking bloop
+ev(-3.2, G.whoosh(0.5, rng(39), 0.25, 400, 2400), -18)
+ev(-2.0, bloop(480), -14)
+for k, m in enumerate((88, 93)): ev(-1.5 + k * 0.1, I.glock(F(m), 0.4, r), -15)
 # 1: wake, the skin turns green (rising glints)
 ev(0.3, G.whoosh(0.5, rng(40), 0.3, 300, 2200), -16)
 for k, m in enumerate((84, 88, 91, 96)): ev(1.3 + k * 0.07, I.glock(F(m), 0.5, r), -12)

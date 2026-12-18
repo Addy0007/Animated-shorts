@@ -3,7 +3,7 @@ import { Pen, Expr, FrontOpts, Outfit, commuter, YOU } from "../../../src/librar
 import { fxThought } from "../../../src/library/characters/bubbles";
 import { greenOf, fxLeafWings, fxLeaf, fxSun, fxBattery, fxReceipt, fxCross, fxDrop, fxFlake } from "../../../src/library/characters/leafy";
 import { Stage, CamInfo, hh, q, lidAt, person, blob, setLightName } from "../../../src/engine/cards";
-import { V3, ROOM, FIELD, PARK, OFFICE, GREEN_AT, PCT, SHEET, CRISIS, DIET, BILL, CUT } from "./story";
+import { SHIFT, V3, ROOM, FIELD, PARK, OFFICE, GREEN_AT, PCT, SHEET, CRISIS, DIET, BILL, CUT } from "./story";
 
 const add = (a: V3, x: number, y: number, z: number): V3 => [a[0] + x, a[1] + y, a[2] + z];
 const pop = (u: number) => (u >= 1 ? 1 : u <= 0 ? 0 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2);
@@ -48,11 +48,17 @@ const G = (i: number) => greenOf(commuter(i + 2));
 const gkey = (i: number) => `g${i}`;
 const CROWD: [number, number][] = [[-1.1, 1.2], [1.1, 0.4], [-0.9, -1.4], [1.0, -2.6], [0.1, -4.0], [-1.2, -5.6], [1.2, -6.8], [0.0, -8.3]];
 
-export const stage = (id: number, t: number, cam: CamInfo): Stage => {
+export const stage = (id: number, tAbs: number, cam: CamInfo): Stage => {
   const out: Stage = { places: [], fx: [] };
   setLightName("day");
+  const t = tAbs - SHIFT; // story time: 0 at "You wake up green"
 
-  if (id === 1) {
+  if (id === 1 && t < 0) {
+    // the title question: a plain person under the smug sun, wondering
+    who(out, cam, tAbs, 899, YOU, "you", add(FIELD, -0.5, 0, 0), { expr: tAbs > 1.9 ? "shock" : "neutral" });
+    sunAt(out, add(FIELD, 0.6, 6.4, -5), 3.0);
+    bubble(out, tAbs, "Photo-\nsynthesis?", add(FIELD, -0.1, 2.15, 0.0), 1.7, 1.6, "#e3ffe8");
+  } else if (id === 1) {
     const green = t >= GREEN_AT, expr: Expr = t < 0.3 ? "relief" : t < GREEN_AT ? "neutral" : t < 2.7 ? "shock" : "grin";
     who(out, cam, t, 900, green ? greenOf(YOU) : YOU, green ? "yougreen" : "you", add(ROOM, 0, 0.62, -2.0), { mode: "sit", expr }, 1, false);
   } else if (id === 2) {

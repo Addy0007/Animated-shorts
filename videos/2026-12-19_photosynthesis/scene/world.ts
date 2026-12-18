@@ -7,7 +7,7 @@ import { TONE, CHAR, untone } from "../../../src/engine/look/shade";
 import { NOINK } from "../../../src/engine/post/ink";
 import { Pool, Actor, Fx, SUN } from "../../../src/engine/cards";
 import { stage } from "./cast";
-import { FPS, camAt, ROOM, FIELD, PARK, OFFICE, MOWER, CUT, SHEET } from "./story";
+import { FPS, SHIFT, camAt, ROOM, FIELD, PARK, OFFICE, MOWER, CUT, SHEET } from "./story";
 
 export const loadKit = async (): Promise<Kit> => ({});
 
@@ -131,11 +131,11 @@ export class World {
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
-    const t = f / FPS, L = LIGHTS.day, K = LOOK.day, c = camAt(id, f);
+    const tAbs = f / FPS, t = tAbs - SHIFT, L = LIGHTS.day, K = LOOK.day, c = camAt(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
     cam.fov = c.fov; cam.near = 0.05; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
-    const outdoor = id >= 2 && id !== 6 || false, indoor = id === 1 || id === 6;
+    const opening = id === 1 && t < 0, outdoor = (id >= 2 && id !== 6) || opening, indoor = (id === 1 && !opening) || id === 6;
     const gloomy = id === 7 || id === 9, winter = id === 8;
     cam.layers.enable(NOINK);
     const sunDir = outdoor ? V(0.55, 0.75, 0.45).normalize() : V(-0.4, 0.7, 0.6).normalize();
@@ -169,7 +169,7 @@ export class World {
 
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0);
-    const st = stage(id, t, { pos: cam.position, right, sun: sunDir });
+    const st = stage(id, tAbs, { pos: cam.position, right, sun: sunDir });
     let n = 0;
     for (const p of st.places) {
       const a2 = this.actor(n++), s = p.scale ?? 1;

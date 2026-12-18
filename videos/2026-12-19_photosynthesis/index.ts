@@ -10,7 +10,7 @@ const video: VideoDef = {
   title: "What If Humans Could Photosynthesize?",
   scene,
   words,
-  captions: { emphasis: ["green", "1%", "energy", "hibernation", "lawnmower"] },
+  captions: { emphasis: ["photosynthesize", "green", "1%", "energy", "hibernation", "lawnmower"] },
   qa: {
     shots: SHOTS.map(({ id, a, b }) => ({ id, a, b: Math.min(b, TOTAL) })),
     xfade: SHOTS.filter((s) => XFADE[s.id]).map((s) => [s.a - XFADE[s.id] / 2, s.a + XFADE[s.id] / 2] as [number, number]),

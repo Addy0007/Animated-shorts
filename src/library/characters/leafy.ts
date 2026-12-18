@@ -16,7 +16,7 @@ const leafPts = (bx: number, by: number, tx: number, ty: number, w: number): [nu
 /** pair of big leaf blades from the shoulders, canvas 800 x 500, pivot (400, 380); droop 0 = spread up, 1 = hanging limp */
 export const fxLeafWings = (p: Pen, droop = 0, col = "#4fae3a") => {
   for (const s of [-1, 1]) {
-    const bx = 400 + s * 18, by = 380, tx = 400 + s * (340 - 60 * droop), ty = 380 - 290 * (1 - droop) + 150 * droop;
+    const bx = 400 + s * 18, by = 380, tx = 400 + s * (340 - 60 * droop), ty = 380 - 290 * (1 - droop) + 85 * droop;
     p.poly(leafPts(bx, by, tx, ty, 84), col, 12);
     p.stroke([[bx, by], [bx + (tx - bx) * 0.92, by + (ty - by) * 0.92]], 8, "#a8e88a");
     for (const u of [0.35, 0.6]) {
