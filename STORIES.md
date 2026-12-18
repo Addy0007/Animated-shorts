@@ -11,7 +11,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 2 | 2026-12-16 | What If Everyone Jumped at Once? | what-if | `2026-12-16_everyone-jumps` | rendered | - | - |
 | 3 | 2026-12-17 | What If the Asteroid Missed the Dinosaurs? | what-if | `2026-12-17_dino-asteroid` | rendered | - | - |
 | 4 | 2026-12-18 | What If You Could Hear Everyone's Thoughts? | what-if | `2026-12-18_hear-thoughts` | rendered | - | - |
-| 5 | 2026-12-19 | What If Humans Could Photosynthesize? | what-if | `2026-12-19_photosynthesis` | scripting | - | - |
+| 5 | 2026-12-19 | What If Humans Could Photosynthesize? | what-if | `2026-12-19_photosynthesis` | rendered | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
