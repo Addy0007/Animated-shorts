@@ -1,14 +1,11 @@
-TITLE (max ~60 chars, hook first):
-What If You Could Hear Everyone's Thoughts?
+# Upload text
 
-YOUTUBE DESCRIPTION:
-<one-line hook>
-<2-3 lines of the story / sources>
-#shorts #history
+**Title:** What If You Could Hear Everyone's Thoughts? 🧠
 
-INSTAGRAM CAPTION:
-<hook line>
-.
-<hashtags: 5-10, niche + broad>
+**Description:**
+You wake up and your head is LOUD. Bus, office, dinner, a date... and the truth nobody tells you.
+What if you could hear everyone's thoughts? #whatif
 
-PINNED COMMENT / QUESTION FOR VIEWERS:
+**Hashtags:** #whatif #shorts #funny #psychology #relatable #animation #toonoutshorts
+
+**Instagram caption:** What would you hear first? 👇 Everyone's just as awkward as you. #whatif #relatable #animatedshorts

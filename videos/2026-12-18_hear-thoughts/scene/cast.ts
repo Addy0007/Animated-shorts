@@ -45,14 +45,14 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1 || id === 8 || id === 11) {
     const sleeping = id === 1 && t < WAKE;
     const expr: Expr = id === 1 ? (sleeping ? "relief" : t < 2.2 ? "shock" : "pained") : id === 8 ? (t >= BULB ? "relief_open" : "shock") : "smile";
-    who(out, cam, t, 900, YOU, "you", add(ROOM, 0, 0.42, -2.0), { mode: "sit", expr }, 1, false);
+    who(out, cam, t, 900, YOU, "you", add(ROOM, 0, 0.62, -2.0), { mode: "sit", expr }, 1, false);
     if (id === 1) {
       // the swarm: every beat of the hook adds more clouds around the sleeper's head
-      for (let k = 0; k < LOUD.length; k++) {
+      for (let k = 0; k < 12; k++) {
         const t0 = WAKE + 0.2 + k * 0.17, col = k % 2, row = Math.floor(k / 2);
-        const x = (col ? 0.75 : -0.75) + 0.18 * Math.sin(t * 2.3 + k) + (hh(k, 2) - 0.5) * 0.3;
-        const y = 2.45 + row * 0.52 + 0.08 * Math.sin(t * 3.1 + k * 1.7);
-        bubble(out, t, "th", LOUD[k], add(ROOM, x, y, -1.2 + k * 0.02), 1.1 + 0.2 * hh(k, 4), t0, { tail: col ? -1 : 1, z: 0.4 + k * 0.03 });
+        const x = (col ? 0.62 : -0.62) + 0.18 * Math.sin(t * 2.3 + k) + (hh(k, 2) - 0.5) * 0.3;
+        const y = 2.5 + row * 0.36 + 0.08 * Math.sin(t * 3.1 + k * 1.7);
+        bubble(out, t, "th", LOUD[k], add(ROOM, x, y, -1.2 + k * 0.02), 0.85 + 0.15 * hh(k, 4), t0, { tail: col ? -1 : 1, z: 0.4 + k * 0.03 });
       }
     } else if (id === 8) {
       const u = (t - BULB) / 0.3;
@@ -65,27 +65,27 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const awk = id === 9 && t >= AWKWARD, free = id === 10;
       const expr: Expr = awk ? (i % 2 ? "nervous" : "pained") : free ? (i % 3 ? "smile" : "neutral") : id === 2 ? (i % 4 === 0 ? "pained" : "neutral") : "neutral";
       who(out, cam, t, 100 + i, OUT[i % OUT.length], outfitKey(i % OUT.length), at, { expr, look: free || awk ? (look as -1 | 0 | 1) : 0 });
-      const d = dist(cam, add(at, 0, 1.9, 0)), w = Math.max(0.9, 0.2 * d), head = add(at, 0, 2.05, 0);
-      if (id === 2) bubble(out, t, "th", CHATTER[i % CHATTER.length], head, w, 3.5 + i * 0.28, { tail: x < 0 ? 1 : -1 });
+      const d = dist(cam, add(at, 0, 1.9, 0)), w = Math.max(0.8, 0.13 * d), head = add(at, 0, 2.05, 0);
+      if (id === 2) { if (i % 2 === 0) bubble(out, t, "th", CHATTER[i % CHATTER.length], head, w, 3.5 + i * 0.28, { tail: x < 0 ? 1 : -1 }); }
       else if (id === 9) bubble(out, t, "th", WORRY[i % WORRY.length], head, w, AWKWARD + 0.05 * i, { tail: x < 0 ? 1 : -1 });
       else bubble(out, t, "th", OWN[i % OWN.length], head, w, NOBODY + 0.12 * i, { tail: x < 0 ? 1 : -1 });
     });
   } else if (id === 3) {
-    const P: [number, number, number, number][] = [[-1.3, -1.7, 0, 5.1], [0.2, -1.7, 1, 5.5], [1.4, -1.7, 2, 6.0], [-0.7, 0.2, 3, 7.0], [0.7, 0.2, 4, 7.9]];
+    const P: [number, number, number, number][] = [[-0.8, -1.7, 0, 5.1], [0.8, -1.7, 1, 5.5], [-0.5, 0.4, 3, 7.0], [0.7, 0.4, 4, 7.9]];
     P.forEach(([x, z, i, t0]) => {
       const at = add(BUS, x, 0, z);
       who(out, cam, t, 200 + i, OUT[(i + 4) % OUT.length], outfitKey((i + 4) % OUT.length), at, { expr: "nervous", look: (i % 2 ? 1 : -1) as -1 | 1 });
-      const w = i < 3 ? 1.35 : 1.5, head = add(at, 0, 2.05 + (z < -1 ? 0.3 : 0), 0);
-      bubble(out, t, "th", "Did I leave\nthe stove on?", head, w, 6.9 + (i * 0.4) % 1.6, { tail: (x < 0 ? 1 : -1) as -1 | 1, dx: x * 0.35, dy: z < -1 ? 0.5 : 0 });
+      const w = 1.25, head = add(at, 0, 2.05 + (z < -1 ? 0.3 : 0), 0);
+      bubble(out, t, "th", "Did I leave\nthe stove on?", head, w, 6.9 + (i * 0.4) % 1.6, { tail: (x < 0 ? 1 : -1) as -1 | 1, dx: x * 0.35, dy: z < -1 ? 0.25 : 0 });
     });
   } else if (id === 4) {
     const W: [number, number, number, number, string, number][] = [
-      [-1.7, -0.8, 0, 11.16, "I'm so\nhungry", -1], [1.7, -0.8, 1, 13.9, "That meeting\ncould've\nbeen an email", 1],
-      [-1.7, -3.2, 2, 12.0, "Is it\nlunch yet?", -1], [1.7, -3.2, 3, 14.9, "Another\nmeeting?!", 1]];
+      [-0.95, -0.8, 0, 11.16, "I'm so\nhungry", -1], [0.95, -0.8, 1, 13.9, "That meeting\ncould've\nbeen an email", 1],
+      [-0.95, -3.2, 2, 12.0, "Is it\nlunch yet?", -1], [0.95, -3.2, 3, 14.9, "Another\nmeeting?!", 1]];
     W.forEach(([x, z, i, t0, txt, side]) => {
       const at = add(OFFICE, x, 0, z);
-      who(out, cam, t, 300 + i, OUT[(i + 7) % OUT.length], outfitKey((i + 7) % OUT.length), at, { mode: "sit", y: 0.45, expr: i === 1 || i === 3 ? "stern" : "pained" }, 1, false);
-      bubble(out, t, "th", txt, add(OFFICE, x * 0.8, 1.9 + (z < -1 ? 0.9 : 0.1), z), side === 1 && i === 1 ? 1.8 : 1.4, t0, { tail: (x < 0 ? 1 : -1) as -1 | 1 });
+      who(out, cam, t, 300 + i, OUT[(i + 7) % OUT.length], outfitKey((i + 7) % OUT.length), at, { mode: "sit", y: 0.6, expr: i === 1 || i === 3 ? "stern" : "pained" }, 1, false);
+      bubble(out, t, "th", txt, add(OFFICE, x * 0.5, 2.0 + (z < -1 ? 0.8 : 0.1), z), i === 1 ? 1.5 : 1.2, t0, { tail: (x < 0 ? 1 : -1) as -1 | 1 });
     });
   } else if (id === 5) {
     const think = t >= 20.1;

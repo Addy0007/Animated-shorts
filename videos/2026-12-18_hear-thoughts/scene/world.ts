@@ -79,19 +79,18 @@ export class World {
     for (let i = 0; i < 6; i++) bx(b, BUS, -3.4 + i * 1.18, 0.9, -2.9, 0.08, 1.4, 0.07, "#f0b429");
     bx(b, BUS, -3.5, 0, -2.9, 7, 0.55, 0.9, "#c9373a");               // bench along the wall
     bx(b, BUS, -3.5, 0.55, -2.9, 7, 0.12, 0.9, "#a6272a");
-    for (const x of [-2.4, -0.8, 0.8, 2.4]) b.add(new THREE.CylinderGeometry(0.045, 0.045, 3.2, 8), col("#f0b429"), new THREE.Matrix4().makeTranslation(BUS[0] + x, 1.6, BUS[2] - 1.0));
+    for (const x of [-1.2, 0, 1.2]) b.add(new THREE.CylinderGeometry(0.045, 0.045, 3.2, 8), col("#f0b429"), new THREE.Matrix4().makeTranslation(BUS[0] + x, 1.6, BUS[2] - 1.0));
     for (const x of [-1.6, 0, 1.6]) b.add(new THREE.CylinderGeometry(0.045, 0.045, 3.2, 8), col("#f0b429"), new THREE.Matrix4().makeTranslation(BUS[0] + x, 1.6, BUS[2] + 1.1));
-    bx(b, BUS, -3.5, 3.0, -3, 7, 0.1, 4.5, "#f0b429");                 // roof bar
     for (const x of [-2.4, -0.8, 0.8, 2.4]) bx(b, BUS, x - 0.2, 2.35, -1.05, 0.4, 0.05, 0.1, "#2e2a2c");
 
     // ---- office: carpet, two rows of desks with monitors, a wall clock ----
     room(b, OFFICE, 9, 5, 9, 3.6, "#dfe6ea", "#7a8aa0", "#9aa7b5");
-    for (const [dz, xs] of [[-0.6, [-1.7, 1.7]], [-3.0, [-1.7, 1.7]]] as [number, number[]][]) for (const x of xs) {
-      bx(b, OFFICE, x - 0.95, 0, dz, 1.9, 0.78, 0.8, "#b8864f");        // desk (hides the legs)
-      bx(b, OFFICE, x - 0.95, 0.78, dz, 1.9, 0.04, 0.8, "#d7a25f");
-      bx(b, OFFICE, x + 0.35, 0.82, dz + 0.1, 0.62, 0.42, 0.06, "#2e2a2c"); // monitor
-      bx(b, OFFICE, x + 0.38, 0.86, dz + 0.16, 0.56, 0.34, 0.02, "#7fd0ff");
-      bx(b, OFFICE, x + 0.6, 0.82, dz + 0.05, 0.1, 0.12, 0.1, "#2e2a2c");
+    for (const [dz, xs] of [[-0.6, [-0.95, 0.95]], [-3.0, [-0.95, 0.95]]] as [number, number[]][]) for (const x of xs) {
+      bx(b, OFFICE, x - 0.75, 0, dz, 1.5, 0.74, 0.8, "#b8864f");        // desk (hides the legs)
+      bx(b, OFFICE, x - 0.75, 0.74, dz, 1.5, 0.04, 0.8, "#d7a25f");
+      bx(b, OFFICE, x + 0.2, 0.78, dz + 0.1, 0.5, 0.42, 0.06, "#2e2a2c"); // monitor
+      bx(b, OFFICE, x + 0.23, 0.82, dz + 0.16, 0.44, 0.34, 0.02, "#7fd0ff");
+      bx(b, OFFICE, x + 0.4, 0.78, dz + 0.05, 0.1, 0.12, 0.1, "#2e2a2c");
       bx(b, OFFICE, x - 0.3, 0.82, dz + 0.45, 0.5, 0.03, 0.2, "#e9e4da");  // keyboard
       bx(b, OFFICE, x - 0.45, 0.45, dz - 0.62, 0.9, 0.08, 0.7, "#3f6fb5"); // chair seat
       bx(b, OFFICE, x - 0.45, 0.45, dz - 0.7, 0.9, 0.9, 0.08, "#3f6fb5");  // chair back
