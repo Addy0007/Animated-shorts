@@ -10,7 +10,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 1 | 2026-12-14 | The Army That Lost to Birds (Emu War, 1932) | history | `2026-12-14_emu-war` | rendered | - | - |
 | 2 | 2026-12-16 | What If Everyone Jumped at Once? | what-if | `2026-12-16_everyone-jumps` | rendered | - | - |
 | 3 | 2026-12-17 | What If the Asteroid Missed the Dinosaurs? | what-if | `2026-12-17_dino-asteroid` | rendered | - | - |
-| 4 | 2026-12-18 | What If You Could Hear Everyone's Thoughts? | what-if | `2026-12-18_hear-thoughts` | scripting | - | - |
+| 4 | 2026-12-18 | What If You Could Hear Everyone's Thoughts? | what-if | `2026-12-18_hear-thoughts` | rendered | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)

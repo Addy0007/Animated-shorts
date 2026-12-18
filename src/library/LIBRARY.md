@@ -14,6 +14,7 @@ drawings), then re-render the sheet: `node tools/stills.mjs .work/sheet library-
 | `RIFLEMAN`, `OFFICER` | green 1800s infantry, shako (officer: sash, sword) | template |
 | `KID`, `PARENT` | townsfolk | template |
 | `SCIENTIST` | lab coat, grey hair + moustache | dino-asteroid |
+| `YOU`, `MUM`, `DAD`, `DATE`, `commuter(v)` | pyjamas, family, date, office/bus crowd | hear-thoughts |
 
 Poses / props (FrontOpts/SideOpts): stand, walk, push, sit; props hips, beg, salute, notebook, wave …; expressions
 grin, stern, nervous, smug …
@@ -35,6 +36,9 @@ grin, stern, nervous, smug …
 | `fern` | prehistoric fern clump, sway | dino-asteroid |
 | `fxCrown`, `fxSheet` | crown card; reveal sheet (lift 0..1) | dino-asteroid |
 
+## Bubbles — `characters/bubbles.ts` (640×440 cards, `\n` lines, fit-to-box text)
+`fxThought` (cloud + dot trail, tail -1/0/1, fill), `fxSpeech` (rounded + pointed tail), `fxBulb` (idea light bulb, 400×400). First used: hear-thoughts.
+
 ## Icons / effect cards
 - `people.ts`: `fxNote`, `fxBurst`, `fxSplash`, `fxPuff`, `fxStars`, `fxCreak`, `fxRing`, `fxSign`, `fxCloud`, `fxShadow`,
   `fxContact`, `fxPlank`, `fxDrum`, `fxBlob`
@@ -44,6 +48,7 @@ grin, stern, nervous, smug …
 | Set | Where | Contents |
 |---|---|---|
 | Wheat farm, outback | `environments/farm/paint.ts` + `videos/2026-12-14_emu-war/scene/world.ts` | wheat rows (eatable), fence + wires, red dirt road, scrub, gum trees, homestead + windpump + tank, army camp + tent, army truck, fire engine, Lewis guns |
+| Rooms | `videos/2026-12-18_hear-thoughts/scene/world.ts` | open-front `room()` helper; bedroom, bus, office, dining room, restaurant, street (move to environments/ on reuse) |
 | Generic | `src/engine/build.ts` | `house()`, `addVeg()` trees/bushes (round, fat, tall, cone, bush, hedge), boxes, `Batch` |
 
 When a second video reuses a set from a video's `world.ts`, move that part into `environments/<name>/`.
