@@ -1,4 +1,4 @@
-# "What If All of Humanity Fit in One Box?" — script v1 (draft, awaiting approval)
+# "What If All of Humanity Fit in One Box?" — script v2 (draft, awaiting approval)
 Category: what-if | Length target: 30-45 s (~80 words) | Planned for 2026-12-20
 
 ## Facts (own arithmetic, 2026-12-19; NOT source-verified: check before posting)
@@ -16,10 +16,10 @@ Category: what-if | Length target: 30-45 s (~80 words) | Planned for 2026-12-20
 ## Script (voice-over; one beat per line)
 What if every human on Earth squeezed into one box?
 You'd expect a box the size of a country.
-Nope. Packed in tight, all eight billion of us make half a cubic kilometre.
-One kilometre wide. One kilometre long. Half a kilometre tall.
+Nope. Squash all eight billion of us together, no gaps at all.
+You get a box one kilometre wide, one kilometre long, and half a kilometre tall.
+That's it. Less than one cubic kilometre.
 Next to Earth, that box is a speck of dust.
-Let everyone stand up instead, and you'd need a whole city.
 So humanity is huge, but mostly empty space.
 And still, we fight over the armrest.
 
