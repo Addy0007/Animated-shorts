@@ -8,3 +8,6 @@
 - Gotcha: cards (signs, red cross) turn to face the camera, so a wide card pressed against a wall dips behind it: keep ~20 m in front of a 100 m wall.
 - Gotcha: scaling a group of thin bars fattens them: `frame()` in world.ts resizes bars with fixed thickness instead.
 - Facts are own arithmetic (8.2 bn x ~0.065 m³ = ~0.5 km³), not source-checked. Standing and stacked would be ~1.4-2.8 km tall; the video uses the tightest packing.
+- v2 (2026-12-19): fixed the green flicker (shot 3 white floor slab 2 cm above the ground z-fought: floor now sits on a lowered ground, camera near plane scales with distance), froze-frame holds (shot 2 and 6 keep drifting, shot 4 -> 5 no pause), crowd-less scenery (mountains, hills, villages, skyline, farm grid, clouds; space: nebula, moon, Mars, ringed planet, satellites, shooting stars; Earth surface patch; box interior windows/posters).
+- Gotcha: an edit that turned the rest of the camera line into a comment dropped `cam.updateProjectionMatrix()`; the stale far plane (1500) clipped the 5000 m sky sphere. A magenta `background` in scene/index.ts is a quick way to see transparent sky pixels.
+- Gotcha: coplanar tops z-fight at distance (snow caps on cones, overlapping fields): offset caps outward, lay fields on a non-overlapping grid.
