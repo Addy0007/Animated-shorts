@@ -12,7 +12,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 3 | 2026-12-17 | What If the Asteroid Missed the Dinosaurs? | what-if | `2026-12-17_dino-asteroid` | rendered | - | - |
 | 4 | 2026-12-18 | What If You Could Hear Everyone's Thoughts? | what-if | `2026-12-18_hear-thoughts` | rendered | - | - |
 | 5 | 2026-12-19 | What If Humans Could Photosynthesize? | what-if | `2026-12-19_photosynthesis` | rendered | - | - |
-| 6 | 2026-12-20 | What If All of Humanity Fit in One Box? | what-if | `2026-12-20_everyone-in-a-box` | scripting | - | - |
+| 6 | 2026-12-20 | What If All of Humanity Fit in One Box? | what-if | `2026-12-20_everyone-in-a-box` | rendered | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
