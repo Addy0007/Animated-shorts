@@ -120,7 +120,7 @@ export class World {
     skyline(b, SQ, 34, 52, 125, 14, 62, 21); hills(b, SQ, 10, 150, 260, 26, 50, 22);
     for (let i = 0; i < 26; i++) { const a = i * 0.9, rr = 40 + (i % 5) * 4; b.add(new THREE.ConeGeometry(2.4, 7, 8).translate(SQ[0] + Math.sin(a) * rr, 3.5, SQ[2] + Math.cos(a) * rr), col(i % 2 ? "#3f9a4a" : "#4fb04f")); }
     // 4/5/7: farmland to the horizon, villages, a river, a windmill, hills and mountains
-    patchwork(b, PLAIN, 130, 130, 950, (x, z) => noBox(x, z) || (x > -360 && x < -80 && Math.abs(z) < 240), 23);
+    patchwork(b, PLAIN, 130, 1000, (x, z) => (Math.abs(x) < 110 && Math.abs(z) < 110) || (x > -400 && x < -60 && Math.abs(z) < 260), 23);
     village(b, PLAIN, 300, -230, 12, 80, 1.5, 24); village(b, PLAIN, -520, 340, 10, 70, 1.5, 25); village(b, PLAIN, 430, 380, 10, 70, 1.5, 26); village(b, PLAIN, -60, -420, 9, 80, 1.5, 27);
     bx(b, PLAIN, -1200, 0, -560, 2400, 0.35, 36, "#5aa5f0"); bx(b, PLAIN, 200, 0, -880, 36, 0.35, 700, "#5aa5f0");
     bx(b, PLAIN, 285, 0, 210, 9, 36, 9, "#f6ecd2"); for (const [ax, ay] of [[0, 1], [1, 0], [0, -1], [-1, 0]]) bx(b, PLAIN, 289.5 + ax * 11 - 0.6 + (ax ? 0 : 0), 36 + ay * 11 - 0.6 + 0, 218, ax ? 22 : 1.2, ay ? 22 : 1.2, 1.2, "#d8473f");

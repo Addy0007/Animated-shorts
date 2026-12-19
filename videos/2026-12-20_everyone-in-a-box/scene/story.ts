@@ -69,9 +69,9 @@ export const CAMS: Record<number, Key[]> = {
   // 3: high wide view of the crowd, sweeping down into the squeeze
   3: [{ f: 291, s: orbit(add(SQ, [0, 1.0, 0]), add(SQ, [0, 2.4, 0]), { az: -0.5, el: 0.62, d: 34 }, { az: 0.35, el: 0.16, d: 12 }, 291, 420, 38, 34) }],
   // 4: the real box: front (width), swing to the side (length), rise up the corner (height)
-  4: [{ f: 432, s: orbit(add(PLAIN, [0, 12, 0]), add(PLAIN, [0, 16, 0]), { az: 0.0, el: 0.05, d: 250 }, { az: 0.95, el: 0.2, d: 235 }, 436, 626, 38, 36) }],
+  4: [{ f: 432, s: orbit(add(PLAIN, [0, 12, 0]), add(PLAIN, [0, 16, 0]), { az: 0.0, el: 0.05, d: 250 }, { az: 0.95, el: 0.2, d: 235 }, 436, 640, 38, 36) }],
   // 5: crane up and back: it is small on the plain
-  5: [{ f: 630, s: orbit(add(PLAIN, [0, 16, 0]), add(PLAIN, [0, 10, 0]), { az: 0.95, el: 0.2, d: 235 }, { az: 0.55, el: 0.42, d: 760 }, 636, 783, 36, 34) }],
+  5: [{ f: 630, s: orbit(add(PLAIN, [0, 16, 0]), add(PLAIN, [0, 10, 0]), { az: 0.95, el: 0.2, d: 235 }, { az: 0.55, el: 0.42, d: 760 }, 630, 783, 36, 34) }],
   // 6: Earth: start a hair above the box (a speck on the surface), then pull right out to the whole globe
   6: [{ f: 783, s: (f: number) => {
     const u = sm((f - 787) / 45), kb = u * u * u * u, w2 = sm((f - 832) / 74); // w2: the slow drift after the pull-out, so the picture never freezes

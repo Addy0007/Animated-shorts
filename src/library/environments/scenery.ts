@@ -18,7 +18,8 @@ export const mountains = (b: Batch, o: O, n: number, r0: number, r1: number, hMi
   for (let i = 0; i < n; i++) {
     const [dx, dz] = pol(a0 + (a1 - a0) * (i + r() * 0.8) / n, r0 + (r1 - r0) * r()), h = hMin + (hMax - hMin) * r(), rad = h * (0.9 + 0.5 * r());
     b.add(new THREE.ConeGeometry(rad, h, 6).translate(o[0] + dx, h / 2, o[2] + dz), col(rock[i % 3]));
-    b.add(new THREE.ConeGeometry(rad * 0.34, h * 0.34, 6).translate(o[0] + dx, h * 0.83, o[2] + dz), col("#f4f8ff"));
+    // snow cap: a little bigger (14 % wider) because depth resolution at 2 km is metres, so it sits just outside the rock cone (no z-fighting)
+    b.add(new THREE.ConeGeometry(rad * 0.34 * 1.14, h * 0.34 * 1.06, 6).translate(o[0] + dx, h * 1.01 - h * 0.34 * 1.06 / 2, o[2] + dz), col("#f4f8ff"));
   }
 };
 export const hills = (b: Batch, o: O, n: number, r0: number, r1: number, rMin: number, rMax: number, seed = 7, a0 = 0, a1 = Math.PI * 2) => {
@@ -63,12 +64,13 @@ export const skyline = (b: Batch, o: O, n: number, r0: number, r1: number, hMin:
     b.add(new THREE.BoxGeometry(w, h, w * (0.8 + r() * 0.4)).translate(o[0] + dx, h / 2, o[2] + dz), mats[i % 3]);
   }
 };
-/** flat patchwork farm fields (0.4 m thick so they never z-fight the ground) and tree rows */
-export const patchwork = (b: Batch, o: O, n: number, r0: number, r1: number, skip: (x: number, z: number) => boolean, seed = 19) => {
+/** flat patchwork farm fields on a grid (cells never overlap, so no two tops are coplanar), 0.4 m thick so they never z-fight the ground */
+export const patchwork = (b: Batch, o: O, cell: number, reach: number, skip: (x: number, z: number) => boolean, seed = 19) => {
   const r = seeded(seed), cs = ["#8fcf5a", "#b5d65a", "#d9c95a", "#6fb04a", "#c9b46a", "#9ad06a"];
-  for (let i = 0; i < n; i++) {
-    const a = r() * Math.PI * 2, rr = r0 + (r1 - r0) * r(), x = Math.sin(a) * rr, z = Math.cos(a) * rr, w = 40 + r() * 100, d = 40 + r() * 100;
-    if (skip(x, z)) continue;
-    box(b, o[0] + x, 0, o[2] + z, w, 0.4, d, cs[i % 6]);
+  const n = Math.floor(reach / cell);
+  for (let gx = -n; gx <= n; gx++) for (let gz = -n; gz <= n; gz++) {
+    const w = cell * (0.55 + 0.35 * r()), d = cell * (0.55 + 0.35 * r()), x = gx * cell + (cell - w) * (r() - 0.5), z = gz * cell + (cell - d) * (r() - 0.5);
+    if (r() < 0.18 || skip(x, z) || Math.hypot(x, z) > reach) continue;
+    box(b, o[0] + x, 0, o[2] + z, w, 0.4, d, cs[Math.floor(r() * 6)]);
   }
 };
