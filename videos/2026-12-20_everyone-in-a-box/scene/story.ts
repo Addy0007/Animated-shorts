@@ -61,7 +61,7 @@ export const CAMS: Record<number, Key[]> = {
   1: [{ f: 0, s: orbit(add(WALK, [-4, 2.2, 0]), add(WALK, [12, 3.4, -1]), { az: 0.02, el: 0.04, d: 19 }, { az: 0.3, el: 0.12, d: 38 }, 0, 126, 36, 38) }],
   // 2: worm's-eye view up the cardboard wall to the sky, then the big pull-back that reveals the whole country-sized box
   2: [{ f: 126, s: (f: number) => {
-    const u = sm((f - 130) / 112), m = (x: number, y: number) => x + (y - x) * u;
+    const u = sm((f - 130) / 150), m = (x: number, y: number) => x + (y - x) * u;
     const piv = add(GIANT, [0, 30, 0]), L0: V3 = add(GIANT, [0, 50, 55]), L1: V3 = add(GIANT, [0, 40, 0]);
     const d0 = 71.8, el0 = -0.405, d1 = 360, el1 = 0.09, d = d0 * Math.pow(d1 / d0, u), el = m(el0, el1), az = m(0, 0.3);
     return { pos: add(piv, [d * Math.sin(az) * Math.cos(el), d * Math.sin(el), d * Math.cos(az) * Math.cos(el)]), look: [m(L0[0], L1[0]), m(L0[1], L1[1]), m(L0[2], L1[2])] as V3, fov: m(46, 40) };
@@ -74,10 +74,10 @@ export const CAMS: Record<number, Key[]> = {
   5: [{ f: 630, s: orbit(add(PLAIN, [0, 16, 0]), add(PLAIN, [0, 10, 0]), { az: 0.95, el: 0.2, d: 235 }, { az: 0.55, el: 0.42, d: 760 }, 636, 783, 36, 34) }],
   // 6: Earth: start a hair above the box (a speck on the surface), then pull right out to the whole globe
   6: [{ f: 783, s: (f: number) => {
-    const u = sm((f - 787) / 45), kb = u * u * u * u;
+    const u = sm((f - 787) / 45), kb = u * u * u * u, w2 = sm((f - 832) / 74); // w2: the slow drift after the pull-out, so the picture never freezes
     const dot = add(SPACE, scaleV(DOT_DIR, EARTH_R)), ctr = add(SPACE, [0, -6, 0]);
     const look: V3 = [dot[0] + (ctr[0] - dot[0]) * kb, dot[1] + (ctr[1] - dot[1]) * kb, dot[2] + (ctr[2] - dot[2]) * kb];
-    const d = 2.0 * Math.pow(450 / 2.0, u), az = 0.1 + 0.02 * u, el = 0.28 + (0.1 - 0.28) * u;
+    const d = 2.0 * Math.pow(450 / 2.0, u) * (1 + 0.3 * w2), az = 0.1 + 0.02 * u + 0.1 * w2, el = 0.28 + (0.1 - 0.28) * u + 0.03 * w2;
     return { pos: add(look, [d * Math.sin(az) * Math.cos(el), d * Math.sin(el), d * Math.cos(az) * Math.cos(el)]), look, fov: 40 - 2 * u };
   } }],
   // 7: the empty plain: slow push toward the little box
@@ -90,5 +90,5 @@ function scaleV(v: V3, k: number): V3 { return [v[0] * k, v[1] * k, v[2] * k]; }
 export const KICKS: [number, number][] = [[NOPE, 1.5], [SQUASH1 - 0.6, 0.8], [THAT, 0.9], [CUBIC, 0.6], [DUST, 0.7], [MINE, 0.8], [MINE2, 1.0]];
 export const { camAt } = makeCams(CAMS, makeKicks(KICKS));
 
-export const DOF: Dof[] = [{ f: 0, cInf: 2 }, { f: 126, cInf: 3 }, { f: 190, dur: 60, cInf: 0 }, { f: 291, cInf: 3 }, { f: 420, dur: 20, cInf: 4 }, { f: 432, cInf: 0 }, { f: 783, cInf: 0 }, { f: 1040, cInf: 5 }];
+export const DOF: Dof[] = [{ f: 0, cInf: 1.5 }, { f: 126, cInf: 1.5 }, { f: 190, dur: 60, cInf: 0 }, { f: 291, cInf: 1.5 }, { f: 420, dur: 20, cInf: 2 }, { f: 432, cInf: 0 }, { f: 783, cInf: 0 }, { f: 1040, cInf: 3 }];
 export const dofAt = makeDof(DOF);
