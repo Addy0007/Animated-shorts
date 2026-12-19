@@ -34,7 +34,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   if (id === 1) {
     // everyone strolls toward the glass box (side views, heading +x)
     for (let i = 0; i < 38; i++) {
-      const sp = 1.0 + 0.7 * hh(i, 3), x = -22 + hh(i, 1) * 24 + sp * t, z = -7 + hh(i, 2) * 14;
+      const sp = 1.0 + 0.7 * hh(i, 3), x = -16 + hh(i, 1) * 22 + sp * t, z = -7 + hh(i, 2) * 14;
       who(out, cam, t, 100 + i, OUT(i), ok(i), add(WALK, x, 0, z), { phase: q((t * sp * 0.7 + hh(i, 4)) % 1, 24) }, 1, true, true, false);
     }
   } else if (id === 2) {
@@ -61,7 +61,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (id !== 7) {
       tag(out, t, W_AT, "1 km", add(PLAIN, 0, 3.4, hd + 9), 26);
       tag(out, t, L_AT, "1 km", add(PLAIN, hw + 11, 3.4, 0), 26);
-      tag(out, t, H_AT, "½ km", add(PLAIN, -hw - 8, hb + 4, hd + 2), 24);
+      tag(out, t, H_AT, "½ km", add(PLAIN, hw + 11, hb + 5, hd + 6), 22);
     }
     if (id === 5) tag(out, t, CUBIC, "LESS THAN\n1 km³", add(PLAIN, 0, hb + 42, 0), 120, "#ffe88a");
     if (id === 7) tag(out, t, ALL8, "ALL 8 BILLION", add(PLAIN, 0, hb + 24, 0), 118, "#ffe88a");

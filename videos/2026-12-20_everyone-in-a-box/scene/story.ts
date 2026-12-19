@@ -10,7 +10,7 @@ export const TOTAL = 1170; // 39 s (voice ends 37.5 s)
 //            1 crowd walks   2 country box   3 squash   4 the real box   5 that's it   6 Earth   7 empty plain   8 armrest
 const CUTS = [0, 126, 291, 432, 630, 783, 906, 1040, TOTAL];
 export const SHOTS: ShotDef[] = CUTS.slice(0, -1).map((a, i) => sh(i + 1, a, CUTS[i + 1]));
-export const XFADE: Record<number, number> = {};
+export const XFADE: Record<number, number> = { 3: 8, 6: 14, 7: 12, 8: 10 }; // crossfade length (frames) centred on the shot start
 export const { shotAt, layersAt } = makeTimeline(SHOTS, XFADE);
 
 // far-apart sets (metres)
@@ -58,7 +58,7 @@ const still = (pos: V3, look: V3, fov = 40) => () => ({ pos, look, fov });
 const c = (v: V3, y = 0): V3 => [v[0], y, v[2]];
 export const CAMS: Record<number, Key[]> = {
   // 1: low tracking move along the walkers, drifting round toward the box
-  1: [{ f: 0, s: orbit(add(WALK, [-4, 2.2, 0]), add(WALK, [13, 3.6, -1]), { az: 0.02, el: 0.04, d: 19 }, { az: 0.3, el: 0.12, d: 50 }, 0, 126, 36, 38) }],
+  1: [{ f: 0, s: orbit(add(WALK, [-4, 2.2, 0]), add(WALK, [12, 3.4, -1]), { az: 0.02, el: 0.04, d: 19 }, { az: 0.3, el: 0.12, d: 38 }, 0, 126, 36, 38) }],
   // 2: worm's-eye view up the cardboard wall to the sky, then the big pull-back that reveals the whole country-sized box
   2: [{ f: 126, s: (f: number) => {
     const u = sm((f - 130) / 112), m = (x: number, y: number) => x + (y - x) * u;

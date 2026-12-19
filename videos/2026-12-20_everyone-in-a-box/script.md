@@ -1,4 +1,4 @@
-# "What If All of Humanity Fit in One Box?" — script v2 (draft, awaiting approval)
+# "What If All of Humanity Fit in One Box?" — script v2 (APPROVED 2026-12-19, built)
 Category: what-if | Length target: 30-45 s (~80 words) | Planned for 2026-12-20
 
 ## Facts (own arithmetic, 2026-12-19; NOT source-verified: check before posting)

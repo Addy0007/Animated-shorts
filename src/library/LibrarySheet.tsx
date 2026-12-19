@@ -3,6 +3,7 @@ import React, { useEffect, useRef } from "react";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { Pen, bodyFront, bodySide, FARMER, GUNNER, MAJOR } from "./characters/people";
 import { emuSide, emuFront, rabbit, pigeon, fxTick, fxTally } from "./characters/animals";
+import { fxTag, fxMark } from "./characters/labels";
 import { trex, sauropod, shrew, dinosauroid, fern, fxCrown } from "./characters/dinos";
 type Cell = (p: Pen) => void;
 const CELLS: Cell[] = [
@@ -14,6 +15,7 @@ const CELLS: Cell[] = [
   (p) => rabbit(p, 0.25), (p) => pigeon(p, 0.2), (p) => { p.g.scale(1.2, 1.2); fxTick(p); }, (p) => { p.g.scale(0.9, 0.9); fxTally(p, 23); },
   (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); trex(p, { expr: "smug" }); }, (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); sauropod(p, {}); },
   (p) => shrew(p, {}), (p) => dinosauroid(p, {}), (p) => fern(p, {}), (p) => { p.g.scale(1.1, 1.1); fxCrown(p); },
+  (p) => { p.g.scale(1, 1); fxTag(p, "LESS THAN\n1 km³"); }, (p) => { p.g.scale(1.6, 1.6); fxMark(p, 0.3); },
 ];
 const W = 216, H = 360;
 export const Sheet: React.FC = () => {

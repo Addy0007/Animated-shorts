@@ -98,7 +98,7 @@ export class World {
     };
     this.dimW = bar(BOX.w, 1, 0, 0); this.dimW.position.set(PLAIN[0], 1.0, PLAIN[2] + BOX.d / 2 + 5);
     this.dimL = bar(BOX.d, 0, 0, 1); this.dimL.position.set(PLAIN[0] + BOX.w / 2 + 6, 1.0, PLAIN[2]);
-    this.dimH = bar(BOX.h, 0, 1, 0); this.dimH.position.set(PLAIN[0] - BOX.w / 2 - 5, BOX.h / 2, PLAIN[2] + BOX.d / 2 + 2);
+    this.dimH = bar(BOX.h, 0, 1, 0); this.dimH.position.set(PLAIN[0] + BOX.w / 2 + 6, BOX.h / 2, PLAIN[2] + BOX.d / 2 + 6);
     R.add(this.dims);
     for (let i = 0; i < 120; i++) {
       const x = -330 + rnd() * 240, z = -220 + rnd() * 440, h = 3 + rnd() * rnd() * 16;

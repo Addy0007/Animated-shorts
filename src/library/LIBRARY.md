@@ -42,6 +42,9 @@ grin, stern, nervous, smug …
 ## Plant people — `characters/leafy.ts`
 `greenOf(outfit)` (green skin), `fxLeafWings` (droop 0..1, any colour), `fxLeaf`, `fxSun` (smug / sunglasses), `fxBattery` (pct + label), `fxReceipt`, `fxCross`, `fxDrop` / `fxFlake` (rain / snow). First used: photosynthesis.
 
+## Labels + crowd — `characters/labels.ts`
+`fxTag(text, fill)` (600×260 rounded tag, `\n` for two lines: "1 km", "LESS THAN\n1 km³", "NO GAPS"), `fxMark(t)` (pulsing target ring, 300×300), `paintCrowd` (tiled heads-and-shoulders texture for a solid "everyone" block). First used: everyone-in-a-box.
+
 ## Icons / effect cards
 - `people.ts`: `fxNote`, `fxBurst`, `fxSplash`, `fxPuff`, `fxStars`, `fxCreak`, `fxRing`, `fxSign`, `fxCloud`, `fxShadow`,
   `fxContact`, `fxPlank`, `fxDrum`, `fxBlob`
@@ -53,6 +56,7 @@ grin, stern, nervous, smug …
 | Wheat farm, outback | `environments/farm/paint.ts` + `videos/2026-12-14_emu-war/scene/world.ts` | wheat rows (eatable), fence + wires, red dirt road, scrub, gum trees, homestead + windpump + tank, army camp + tent, army truck, fire engine, Lewis guns |
 | Rooms | `videos/2026-12-18_hear-thoughts/scene/world.ts` | open-front `room()` helper; bedroom, bus, office, dining room, restaurant, street (move to environments/ on reuse) |
 | Field, parking lot, office+skylight | `videos/2026-12-19_photosynthesis/scene/world.ts` | grass + tree line, 3-space lot with cars + unfurling sheet, desk office with sun beam, lawnmower, grey clouds |
+| Squash arena, country box, real 1 km box + toy town, Earth, armrest seats | `videos/2026-12-20_everyone-in-a-box/scene/world.ts` | `frame()` (box edges with fixed bar thickness: resize without fattening), cardboard giant box, crowd-textured cube with growing dimension bars, painted Earth globe + atmosphere + stars, two-seat bench with armrest |
 | Generic | `src/engine/build.ts` | `house()`, `addVeg()` trees/bushes (round, fat, tall, cone, bush, hedge), boxes, `Batch` |
 
 When a second video reuses a set from a video's `world.ts`, move that part into `environments/<name>/`.
