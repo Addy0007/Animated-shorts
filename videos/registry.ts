@@ -5,5 +5,6 @@ import v1 from "./2026-12-16_everyone-jumps";
 import v2 from "./2026-12-17_dino-asteroid";
 import v3 from "./2026-12-18_hear-thoughts";
 import v4 from "./2026-12-19_photosynthesis";
+import v5 from "./2026-12-20_everyone-in-a-box";
 
-export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4];
+export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4, v5];
