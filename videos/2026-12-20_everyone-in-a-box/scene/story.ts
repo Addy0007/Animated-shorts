@@ -59,16 +59,21 @@ const c = (v: V3, y = 0): V3 => [v[0], y, v[2]];
 export const CAMS: Record<number, Key[]> = {
   // 1: low tracking move along the walkers, drifting round toward the box
   1: [{ f: 0, s: orbit(add(WALK, [-4, 2.2, 0]), add(WALK, [13, 3.6, -1]), { az: 0.02, el: 0.04, d: 19 }, { az: 0.3, el: 0.12, d: 50 }, 0, 126, 36, 38) }],
-  // 2: from a tiny person's face out to the whole country-sized box (the big reveal), then a slow drift back
-  2: [{ f: 126, s: orbit(add(GIANT, [0, 2.2, 60]), add(GIANT, [0, 40, 0]), { az: 0, el: 0.02, d: 3.8 }, { az: 0.3, el: 0.09, d: 360 }, 128, 240, 42, 40) }],
+  // 2: worm's-eye view up the cardboard wall to the sky, then the big pull-back that reveals the whole country-sized box
+  2: [{ f: 126, s: (f: number) => {
+    const u = sm((f - 130) / 112), m = (x: number, y: number) => x + (y - x) * u;
+    const piv = add(GIANT, [0, 30, 0]), L0: V3 = add(GIANT, [0, 50, 55]), L1: V3 = add(GIANT, [0, 40, 0]);
+    const d0 = 71.8, el0 = -0.405, d1 = 360, el1 = 0.09, d = d0 * Math.pow(d1 / d0, u), el = m(el0, el1), az = m(0, 0.3);
+    return { pos: add(piv, [d * Math.sin(az) * Math.cos(el), d * Math.sin(el), d * Math.cos(az) * Math.cos(el)]), look: [m(L0[0], L1[0]), m(L0[1], L1[1]), m(L0[2], L1[2])] as V3, fov: m(46, 40) };
+  } }],
   // 3: high wide view of the crowd, sweeping down into the squeeze
   3: [{ f: 291, s: orbit(add(SQ, [0, 1.0, 0]), add(SQ, [0, 2.4, 0]), { az: -0.5, el: 0.62, d: 34 }, { az: 0.35, el: 0.16, d: 12 }, 291, 420, 38, 34) }],
   // 4: the real box: front (width), swing to the side (length), rise up the corner (height)
-  4: [{ f: 432, s: orbit(add(PLAIN, [0, 12, 0]), add(PLAIN, [0, 16, 0]), { az: 0.0, el: 0.05, d: 210 }, { az: 0.95, el: 0.2, d: 190 }, 436, 626, 38, 36) }],
+  4: [{ f: 432, s: orbit(add(PLAIN, [0, 12, 0]), add(PLAIN, [0, 16, 0]), { az: 0.0, el: 0.05, d: 250 }, { az: 0.95, el: 0.2, d: 235 }, 436, 626, 38, 36) }],
   // 5: crane up and back: it is small on the plain
-  5: [{ f: 630, s: orbit(add(PLAIN, [0, 16, 0]), add(PLAIN, [0, 10, 0]), { az: 0.95, el: 0.2, d: 190 }, { az: 0.55, el: 0.42, d: 760 }, 636, 783, 36, 34) }],
+  5: [{ f: 630, s: orbit(add(PLAIN, [0, 16, 0]), add(PLAIN, [0, 10, 0]), { az: 0.95, el: 0.2, d: 235 }, { az: 0.55, el: 0.42, d: 760 }, 636, 783, 36, 34) }],
   // 6: Earth: start on the box (a speck on the surface), pull right out to the globe
-  6: [{ f: 783, s: orbit(add(SPACE, scaleV(DOT_DIR, EARTH_R)), add(SPACE, [0, -6, 0]), { az: 0.1, el: 0.28, d: 2.6 }, { az: 0.12, el: 0.1, d: 520 }, 785, 850, 40, 38) }],
+  6: [{ f: 783, s: orbit(add(SPACE, scaleV(DOT_DIR, EARTH_R)), add(SPACE, [0, -6, 0]), { az: 0.1, el: 0.28, d: 2.0 }, { az: 0.12, el: 0.1, d: 450 }, 787, 832, 40, 38) }],
   // 7: the empty plain: slow push toward the little box
   7: [{ f: 906, s: orbit(add(PLAIN, [0, 14, 0]), add(PLAIN, [0, 14, 0]), { az: -0.32, el: 0.02, d: 640 }, { az: -0.22, el: 0.05, d: 420 }, 906, 1040, 34, 34) }],
   // 8: inside the box: push in on the two seats

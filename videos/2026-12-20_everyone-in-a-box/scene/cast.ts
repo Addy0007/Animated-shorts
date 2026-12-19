@@ -40,9 +40,9 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
   } else if (id === 2) {
     const P = add(GIANT, 0, 0, 60);
     who(out, cam, t, 200, YOU, "you", P, { expr: t < NOPE ? "shock" : "dazed" });
-    tag(out, t, SIGN, "THE SIZE OF\nA COUNTRY?", add(GIANT, 0, 66, 58), 78, "#fff6d6");
+    tag(out, t, SIGN, "THE SIZE OF\nA COUNTRY?", add(GIANT, 0, 66, 74), 78, "#fff6d6");
     const u = (t - NOPE) / 0.25;
-    if (u > 0) { const s = q(pop(u), 30) * 80; fxAt(out, "cross", 300, 300, fxCross, add(GIANT, 0, 62, 62), s, s); }
+    if (u > 0) { const s = q(pop(u), 30) * 80; fxAt(out, "cross", 300, 300, fxCross, add(GIANT, 0, 62, 77), s, s); }
   } else if (id === 3) {
     // 12 x 10 people; they start spread out and converge to a tight, staggered grid
     const k = ease((t - SQUASH0) / (SQUASH1 - SQUASH0)), jam = ease((t - SQUASH0 - 1.4) / 1.8);
@@ -61,7 +61,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     if (id !== 7) {
       tag(out, t, W_AT, "1 km", add(PLAIN, 0, 3.4, hd + 9), 26);
       tag(out, t, L_AT, "1 km", add(PLAIN, hw + 11, 3.4, 0), 26);
-      tag(out, t, H_AT, "½ km", add(PLAIN, -hw - 14, hb + 6, hd + 2), 26);
+      tag(out, t, H_AT, "½ km", add(PLAIN, -hw - 8, hb + 4, hd + 2), 24);
     }
     if (id === 5) tag(out, t, CUBIC, "LESS THAN\n1 km³", add(PLAIN, 0, hb + 42, 0), 120, "#ffe88a");
     if (id === 7) tag(out, t, ALL8, "ALL 8 BILLION", add(PLAIN, 0, hb + 24, 0), 118, "#ffe88a");

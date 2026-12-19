@@ -100,12 +100,11 @@ export class World {
     this.dimL = bar(BOX.d, 0, 0, 1); this.dimL.position.set(PLAIN[0] + BOX.w / 2 + 6, 1.0, PLAIN[2]);
     this.dimH = bar(BOX.h, 0, 1, 0); this.dimH.position.set(PLAIN[0] - BOX.w / 2 - 5, BOX.h / 2, PLAIN[2] + BOX.d / 2 + 2);
     R.add(this.dims);
-    for (let i = 0; i < 220; i++) {
-      const a = rnd() * Math.PI * 2, rr = 70 + rnd() * 260, x = Math.cos(a) * rr + 120, z = Math.sin(a) * rr - 40, h = 3 + rnd() * rnd() * 16;
-      if (x > -60 && x < 90 && z > -70 && z < 70) continue;
+    for (let i = 0; i < 120; i++) {
+      const x = -330 + rnd() * 240, z = -220 + rnd() * 440, h = 3 + rnd() * rnd() * 16;
       bx(b, PLAIN, x, 0, z, 6 + rnd() * 6, h, 6 + rnd() * 6, ["#e8d8b8", "#c7d3e0", "#d9b8a0", "#b8c9a0", "#e0c0c8"][i % 5]);
     }
-    for (let i = 0; i < 60; i++) b.add(new THREE.ConeGeometry(3, 8, 8).translate(PLAIN[0] - 300 + rnd() * 600, 4, PLAIN[2] + 80 + rnd() * 380), col(i % 2 ? "#3f9a4a" : "#4fb04f"));
+    for (let i = 0; i < 60; i++) b.add(new THREE.ConeGeometry(3, 8, 8).translate(PLAIN[0] + 90 + rnd() * 330, 4, PLAIN[2] - 360 + rnd() * 700), col(i % 2 ? "#3f9a4a" : "#4fb04f"));
     b.build(R);
 
     // ground (one big plane under every set)
