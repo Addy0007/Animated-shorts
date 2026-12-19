@@ -21,15 +21,20 @@ const bx = (b: Batch, o: O, x: number, y: number, z: number, w: number, h: numbe
 const ease = (x: number) => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); };
 const sm = (x: number) => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); };
 
-/** 12 thin bars = the edges of a box, unit cube centred at the origin (scale the group) */
+/** the 12 edges of a box as bars of fixed thickness: returns the group and set(w, h, d) to resize it without fattening the bars */
 const frame = (c: string, th: number) => {
-  const g = new THREE.Group(), m = col(c);
-  for (const a of [-0.5, 0.5]) for (const b2 of [-0.5, 0.5]) {
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(1, th, th), m), { position: new THREE.Vector3(0, a, b2) }));
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(th, 1, th), m), { position: new THREE.Vector3(a, 0, b2) }));
-    g.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(th, th, 1), m), { position: new THREE.Vector3(a, b2, 0) }));
+  const g = new THREE.Group(), mat = col(c), bars: [THREE.Mesh, number, number, number][] = [];
+  for (const a of [-1, 1]) for (const b2 of [-1, 1]) for (const ax of [0, 1, 2]) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat); g.add(m); bars.push([m, ax, a, b2]);
   }
-  return g;
+  const set = (w: number, h: number, d: number) => {
+    for (const [m, ax, a, b2] of bars) {
+      if (ax === 0) { m.position.set(0, a * h / 2, b2 * d / 2); m.scale.set(w + th, th, th); }
+      else if (ax === 1) { m.position.set(a * w / 2, 0, b2 * d / 2); m.scale.set(th, h + th, th); }
+      else { m.position.set(a * w / 2, b2 * h / 2, 0); m.scale.set(th, th, d + th); }
+    }
+  };
+  return { g, set };
 };
 
 export class World {
@@ -42,7 +47,7 @@ export class World {
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog("#b8d0ec", 40, 400);
   private ground: THREE.Mesh; private stars: THREE.Points; private earth = new THREE.Group();
-  private sqFrame: THREE.Group; private walkBox = new THREE.Group();
+  private sqFrame: ReturnType<typeof frame>; private walkBox = new THREE.Group();
   private dims = new THREE.Group(); private dimW: THREE.Mesh; private dimL: THREE.Mesh; private dimH: THREE.Mesh;
   private armRoom = new THREE.Group();
 
@@ -63,8 +68,8 @@ export class World {
     // ---- 1: glass box (people scale) at the right of the walkers ----
     const gb = new THREE.Mesh(new THREE.BoxGeometry(13, 8.5, 13), new THREE.MeshBasicMaterial({ color: "#bfe8ff", transparent: true, opacity: 0.22, depthWrite: false }));
     gb.position.set(WALK[0] + 17, 4.25, WALK[2] - 1); gb.layers.set(NOINK);
-    const gf = frame("#ffffff", 0.22); gf.scale.set(13, 8.5, 13); gf.position.copy(gb.position);
-    this.walkBox.add(gb, gf); R.add(this.walkBox);
+    const gf = frame("#ffffff", 0.22); gf.set(13, 8.5, 13); gf.g.position.copy(gb.position);
+    this.walkBox.add(gb, gf.g); R.add(this.walkBox);
     for (let i = 0; i < 14; i++) b.add(new THREE.ConeGeometry(2.4, 6, 8).translate(WALK[0] - 30 + rnd() * 60, 3, WALK[2] - 16 - rnd() * 14), col(i % 2 ? "#3f9a4a" : "#4fb04f"));
 
     // ---- 2: country-sized cardboard box with brown tape, little hills ----
@@ -77,7 +82,7 @@ export class World {
 
     // ---- 3: squash arena: a pale floor square + the shrinking glass frame ----
     bx(b, SQ, -14, 0.02, -13, 28, 0.02, 26, "#e7efe6");
-    this.sqFrame = frame("#ffffff", 0.08); this.sqFrame.position.set(SQ[0], 2.2, SQ[2]); R.add(this.sqFrame);
+    this.sqFrame = frame("#ffffff", 0.08); this.sqFrame.g.position.set(SQ[0], 2.2, SQ[2]); R.add(this.sqFrame.g);
 
     // ---- 4/5/7: the real box (60 x 60 x 30 m), packed with people, dimension bars, a toy town ----
     const ct = ctex("crowd", 512, 256, (g, r) => paintCrowd(g, 512, 256, r));
@@ -86,7 +91,7 @@ export class World {
     const m1 = side(3, 1.5), m2 = side(3, 1.5), mt = new THREE.MeshBasicMaterial({ color: "#7b6a8a" });
     const cube = new THREE.Mesh(new THREE.BoxGeometry(BOX.w, BOX.h, BOX.d), [m1, m1, mt, mt, m2, m2]);
     cube.position.set(PLAIN[0], BOX.h / 2, PLAIN[2]); cube.castShadow = true; cube.layers.set(NOINK); R.add(cube);
-    const pf = frame("#ffffff", 0.7); pf.scale.set(BOX.w + 0.4, BOX.h + 0.4, BOX.d + 0.4); pf.position.copy(cube.position); R.add(pf);
+    const pf = frame("#ffffff", 0.7); pf.set(BOX.w + 0.4, BOX.h + 0.4, BOX.d + 0.4); pf.g.position.copy(cube.position); R.add(pf.g);
     const bar = (len: number, dx: number, dy: number, dz: number) => {
       const m = new THREE.Mesh(new THREE.BoxGeometry(dx ? len : 1.1, dy ? len : 1.1, dz ? len : 1.1), col("#ffcc33"));
       m.castShadow = false; this.dims.add(m); return m;
@@ -175,9 +180,9 @@ export class World {
     this.stars.visible = space; this.earth.visible = space;
     this.armRoom.visible = indoor;
     this.walkBox.visible = id === 1;
-    this.sqFrame.visible = id === 3;
+    this.sqFrame.g.visible = id === 3;
     const k = ease((t - SQUASH0) / (SQUASH1 - SQUASH0));
-    this.sqFrame.scale.set(34 + (6.6 - 34) * k, 4.4 + (4.0 - 4.4) * k, 30 + (5.6 - 30) * k);
+    this.sqFrame.set(34 + (6.8 - 34) * k, 4.4 + (4.2 - 4.4) * k, 30 + (5.8 - 30) * k);
     this.dims.visible = id === 4 || id === 5;
     this.dimW.visible = t >= W_AT; this.dimL.visible = t >= L_AT; this.dimH.visible = t >= H_AT;
     const grow = (m: THREE.Mesh, t0: number, ax: "x" | "y" | "z") => { const u = ease((t - t0) / 0.5); m.scale[ax] = Math.max(0.001, u); };

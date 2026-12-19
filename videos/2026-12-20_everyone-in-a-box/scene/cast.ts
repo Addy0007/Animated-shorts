@@ -42,7 +42,7 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     who(out, cam, t, 200, YOU, "you", P, { expr: t < NOPE ? "shock" : "dazed" });
     tag(out, t, SIGN, "THE SIZE OF\nA COUNTRY?", add(GIANT, 0, 66, 58), 78, "#fff6d6");
     const u = (t - NOPE) / 0.25;
-    if (u > 0) { const s = q(pop(u), 30) * 96; fxAt(out, "cross", 300, 300, fxCross, add(GIANT, 0, 50, 60), s, s); }
+    if (u > 0) { const s = q(pop(u), 30) * 80; fxAt(out, "cross", 300, 300, fxCross, add(GIANT, 0, 62, 62), s, s); }
   } else if (id === 3) {
     // 12 x 10 people; they start spread out and converge to a tight, staggered grid
     const k = ease((t - SQUASH0) / (SQUASH1 - SQUASH0)), jam = ease((t - SQUASH0 - 1.4) / 1.8);
@@ -55,13 +55,13 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       const e: Expr = jam > 0.55 ? (i % 3 ? "pained" : "shock") : k > 0.1 ? "nervous" : "neutral";
       who(out, cam, t, 300 + i, OUT(i), ok(i), add(SQ, x, 0, z), { expr: e }, 1, k < 0.5);
     }
-    if (t > 12.0) tag(out, t, 12.0, "NO GAPS", add(SQ, 0, 4.4, -3.2), 2.9, "#fff6d6");
+    if (t > 12.0) tag(out, t, 12.0, "NO GAPS", add(SQ, 0, 5.5, 0.5), 2.9, "#fff6d6");
   } else if (id === 4 || id === 5 || id === 7) {
     const hb = BOX.h, hw = BOX.w / 2, hd = BOX.d / 2;
     if (id !== 7) {
-      tag(out, t, W_AT, "1 km", add(PLAIN, 0, 1.8, hd + 6), 17);
-      tag(out, t, L_AT, "1 km", add(PLAIN, hw + 8, 1.8, 0), 17);
-      tag(out, t, H_AT, "½ km", add(PLAIN, -hw - 9, hb + 8, hd + 2), 17);
+      tag(out, t, W_AT, "1 km", add(PLAIN, 0, 3.4, hd + 9), 26);
+      tag(out, t, L_AT, "1 km", add(PLAIN, hw + 11, 3.4, 0), 26);
+      tag(out, t, H_AT, "½ km", add(PLAIN, -hw - 14, hb + 6, hd + 2), 26);
     }
     if (id === 5) tag(out, t, CUBIC, "LESS THAN\n1 km³", add(PLAIN, 0, hb + 42, 0), 120, "#ffe88a");
     if (id === 7) tag(out, t, ALL8, "ALL 8 BILLION", add(PLAIN, 0, hb + 24, 0), 118, "#ffe88a");
@@ -70,8 +70,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
     const ph = q((t * 0.8) % 1, 20);
     const sc = t < 27.2 ? 0.7 : 5.2;
     fxAt(out, `mark|${ph}`, 300, 300, (p) => fxMark(p, ph), [dot[0] + DOT_DIR[0] * 0.6, dot[1] + DOT_DIR[1] * 0.6, dot[2] + DOT_DIR[2] * 0.6], sc, sc);
-    tag(out, t, DOT_TAG, "THE BOX", [dot[0] - 26, dot[1] + 20, dot[2] + 20], 52, "#fff6d6");
-    tag(out, t, DUST, "A SPECK\nOF DUST", [dot[0] + 30, dot[1] + 24, dot[2] + 20], 56, "#ffe88a");
+    tag(out, t, DOT_TAG, "THE BOX", [dot[0] - 30, dot[1] + 22, dot[2] + 20], 50, "#fff6d6");
+    tag(out, t, DUST, "A SPECK\nOF DUST", [dot[0] + 26, dot[1] + 36, dot[2] + 20], 56, "#ffe88a");
   } else if (id === 8) {
     const L: V3 = add(ARM, -0.48, 0.45, 0), R: V3 = add(ARM, 0.48, 0.45, 0);
     const tug = t >= MINE ? Math.sin((t - MINE) * 18) * 0.03 : 0;
@@ -83,8 +83,8 @@ export const stage = (id: number, t: number, cam: CamInfo): Stage => {
       if (r === 0 && Math.abs(c) <= 1) continue;
       who(out, cam, t, 810 + i, OUT(i + 4), ok(i + 4), add(ARM, x, y, z), { mode: "sit", y: 0.2, expr: (i % 2 ? "pained" : "nervous") }, 1, false);
     }
-    tag(out, t, MINE, "MINE.", add(ARM, -0.8, 2.15, 0.8), 1.1, "#ffffff");
-    tag(out, t, MINE2, "MINE!!", add(ARM, 0.85, 2.15, 0.8), 1.2, "#ffd0cf");
+    tag(out, t, MINE, "MINE.", add(ARM, -0.55, 1.95, 0.8), 0.78, "#ffffff");
+    tag(out, t, MINE2, "MINE!!", add(ARM, 0.58, 1.95, 0.8), 0.86, "#ffd0cf");
     if (t >= MINE2) fxAt(out, `burst|${q(ease((t - MINE2) / 0.4), 10)}`, 500, 500, (p) => fxBurst(p, ease((t - MINE2) / 0.4), "#ffe27a"), add(ARM, 0, 1.15, 0.3), 1.0, 1.0);
   }
   void fxSpeech; void fxThought;
