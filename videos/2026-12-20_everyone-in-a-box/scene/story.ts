@@ -72,8 +72,14 @@ export const CAMS: Record<number, Key[]> = {
   4: [{ f: 432, s: orbit(add(PLAIN, [0, 12, 0]), add(PLAIN, [0, 16, 0]), { az: 0.0, el: 0.05, d: 250 }, { az: 0.95, el: 0.2, d: 235 }, 436, 626, 38, 36) }],
   // 5: crane up and back: it is small on the plain
   5: [{ f: 630, s: orbit(add(PLAIN, [0, 16, 0]), add(PLAIN, [0, 10, 0]), { az: 0.95, el: 0.2, d: 235 }, { az: 0.55, el: 0.42, d: 760 }, 636, 783, 36, 34) }],
-  // 6: Earth: start on the box (a speck on the surface), pull right out to the globe
-  6: [{ f: 783, s: orbit(add(SPACE, scaleV(DOT_DIR, EARTH_R)), add(SPACE, [0, -6, 0]), { az: 0.1, el: 0.28, d: 2.0 }, { az: 0.12, el: 0.1, d: 450 }, 787, 832, 40, 38) }],
+  // 6: Earth: start a hair above the box (a speck on the surface), then pull right out to the whole globe
+  6: [{ f: 783, s: (f: number) => {
+    const u = sm((f - 787) / 45), kb = u * u * u * u;
+    const dot = add(SPACE, scaleV(DOT_DIR, EARTH_R)), ctr = add(SPACE, [0, -6, 0]);
+    const look: V3 = [dot[0] + (ctr[0] - dot[0]) * kb, dot[1] + (ctr[1] - dot[1]) * kb, dot[2] + (ctr[2] - dot[2]) * kb];
+    const d = 2.0 * Math.pow(450 / 2.0, u), az = 0.1 + 0.02 * u, el = 0.28 + (0.1 - 0.28) * u;
+    return { pos: add(look, [d * Math.sin(az) * Math.cos(el), d * Math.sin(el), d * Math.cos(az) * Math.cos(el)]), look, fov: 40 - 2 * u };
+  } }],
   // 7: the empty plain: slow push toward the little box
   7: [{ f: 906, s: orbit(add(PLAIN, [0, 14, 0]), add(PLAIN, [0, 14, 0]), { az: -0.32, el: 0.02, d: 640 }, { az: -0.22, el: 0.05, d: 420 }, 906, 1040, 34, 34) }],
   // 8: inside the box: push in on the two seats
