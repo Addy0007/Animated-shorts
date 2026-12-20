@@ -49,6 +49,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 | Final + deliver + clean | `npm run render -- <slug>` (QA runs; scratch is deleted afterwards) |
 | Fix captions only | `npm run recaption -- <slug>` (no 3D re-render) |
 | After posting | `npm run posted -- <slug> [yt\|ig\|both]` (fills STORIES.md, deletes extras/) |
+| Videos on the phone (same Wi-Fi) | `npm run phone` → open the printed http://<mac-ip>:8765 (tools/phone_server.py) |
 | Studio / typecheck / clean | `npm run studio` · `npm run typecheck` · `npm run clean` |
 
 ## Making a video (pipeline)

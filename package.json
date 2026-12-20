@@ -13,7 +13,8 @@
     "recaption": "node tools/short.mjs recaption",
     "posted": "node tools/short.mjs posted",
     "clean": "node tools/short.mjs clean",
-    "typecheck": "node tools/registry.mjs && tsc -p ."
+    "typecheck": "node tools/registry.mjs && tsc -p .",
+    "phone": "python3 tools/phone_server.py"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
