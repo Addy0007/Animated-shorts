@@ -53,12 +53,18 @@ def page():
             btns.append(
                 f'<details><summary>{html.escape(label)}</summary><pre>{html.escape(val)}</pre>'
                 f'<button onclick="cp(this)">Copy</button></details>')
+        thumb = ""
+        if (mp4.parent / "thumbnail.jpg").exists():
+            t = f"/f/{q(rel)}/thumbnail.jpg"
+            thumb = (f'<details><summary>Thumbnail</summary><img class=thumb src="{t}" loading=lazy>'
+                     f'<a class="save alt" href="{t}?dl=1" download="{html.escape(name)}_thumbnail.jpg">⬇ Save thumbnail</a></details>')
         cards.append(f"""
 <section>
   <h2>{html.escape(f.get('Title', name))}</h2>
   <p class=meta>{html.escape(name)} · {mb:.0f} MB</p>
   <video controls playsinline preload="none" poster="/f/{q(rel)}/thumbnail.jpg" src="/f/{q(rel)}/{q(name)}.mp4"></video>
   <a class=save href="/f/{q(rel)}/{q(name)}.mp4?dl=1" download="{html.escape(name)}.mp4">⬇ Save video</a>
+  {thumb}
   {''.join(btns)}
 </section>""")
     return f"""<!doctype html><html><head><meta charset=utf-8>
@@ -69,6 +75,7 @@ h1{{font-size:20px}} h2{{font-size:17px;margin:0 0 4px}} .meta{{color:#999;margi
 section{{background:#1d1d1d;border-radius:14px;padding:12px;margin:0 0 16px}}
 video{{width:100%;max-height:70vh;border-radius:10px;background:#000}}
 .save{{display:block;text-align:center;background:#ffcc00;color:#111;font-weight:700;padding:12px;border-radius:10px;margin:8px 0;text-decoration:none}}
+.alt{{background:#2e2e2e;color:#fff}} .thumb{{width:100%;border-radius:10px;margin-top:8px}}
 details{{border-top:1px solid #333;padding:8px 0}} summary{{font-weight:600}}
 pre{{white-space:pre-wrap;font:14px -apple-system,system-ui,sans-serif;background:#000;padding:8px;border-radius:8px}}
 button{{background:#3a7bff;color:#fff;border:0;border-radius:8px;padding:8px 16px;font-size:15px}}
@@ -121,7 +128,8 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Accept-Ranges", "bytes")
         self.send_header("Content-Length", str(end - start + 1))
         if "dl=1" in url.query:
-            self.send_header("Content-Disposition", f'attachment; filename="{p.name}"')
+            fn = p.name if p.suffix != ".jpg" else f"{p.parent.name}_thumbnail.jpg"
+            self.send_header("Content-Disposition", f'attachment; filename="{fn}"')
         self.end_headers()
         with open(p, "rb") as fh:
             fh.seek(start)
