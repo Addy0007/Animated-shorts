@@ -14,7 +14,8 @@
     "posted": "node tools/short.mjs posted",
     "clean": "node tools/short.mjs clean",
     "typecheck": "node tools/registry.mjs && tsc -p .",
-    "phone": "python3 tools/phone_server.py"
+    "phone": "python3 tools/phone_server.py",
+    "yt": ".venv/bin/python tools/yt_upload.py"
   },
   "dependencies": {
     "@react-three/fiber": "^9.8.2",
