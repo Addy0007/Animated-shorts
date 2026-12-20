@@ -8,6 +8,6 @@ All 8 billion of us, squeezed together with no gaps, would fit in a box about 1 
 
 **Hashtags (YouTube, 3-5):** #whatif #science #shorts #mindblown
 
-**Instagram caption:** All of humanity fits in a box under 1 km³ 🤯 And we still fight over the armrest. 📦 #whatif #science #didyouknow #mindblown #animatedshorts #facts #funny #learnontiktok #toonoutshorts
+**Instagram caption:** All 8 billion of us fit in a box smaller than 1 km³ 🤯📦 ...and we STILL fight over the armrest 😤 Would you live in the box or keep the planet? 👇 #whatif #science #mindblown #worldpopulation #funfacts
 
 **Pinned comment / question:** Would you rather live in the box, or have the whole planet to yourself? 👇
