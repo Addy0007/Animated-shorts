@@ -6,6 +6,7 @@ import { LIGHTS, LOOK } from "../../../src/engine/look/lights";
 import { TONE, CHAR, untone } from "../../../src/engine/look/shade";
 import { NOINK } from "../../../src/engine/post/ink";
 import { Pool, Actor, Fx, SUN } from "../../../src/engine/cards";
+import { room } from "../../../src/library/environments/rooms";
 import { stage } from "./cast";
 import { FPS, camAt, ROOM, BUS, OFFICE, DINE, DATE, STREET } from "./story";
 
@@ -17,14 +18,6 @@ type O = readonly [number, number, number];
 /** box from min corner offset + size, relative to a set origin */
 const bx = (b: Batch, o: O, x: number, y: number, z: number, w: number, h: number, d: number, c: string) =>
   b.add(boxGeo(V(o[0] + x, y, o[2] + z), V(o[0] + x + w, y + h, o[2] + z + d)), col(c));
-/** open-front room: floor, back wall (z = -back), two side walls, skirting */
-const room = (b: Batch, o: O, w: number, back: number, front: number, h: number, wall: string, floor: string, trim: string) => {
-  const [x, , z] = o;
-  b.add(boxGeo(V(x - w / 2, -0.1, z - back), V(x + w / 2, 0, z + front)), col(floor));
-  b.add(boxGeo(V(x - w / 2, 0, z - back - 0.2), V(x + w / 2, h, z - back)), col(wall));
-  b.add(boxGeo(V(x - w / 2, 0, z - back), V(x + w / 2, 0.2, z - back + 0.05)), col(trim));
-  for (const s of [-1, 1]) b.add(boxGeo(V(s > 0 ? x + w / 2 : x - w / 2 - 0.2, 0, z - back - 0.2), V(s > 0 ? x + w / 2 + 0.2 : x - w / 2, h, z + front)), col(wall));
-};
 const label = (key: string, text: string, bg: string, fg: string, w: number, h: number) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
   map: ctex(key, 256, Math.round(256 * h / w), (g) => {
     g.fillStyle = bg; g.fillRect(0, 0, 256, 256); g.fillStyle = fg; g.textAlign = "center"; g.textBaseline = "middle";

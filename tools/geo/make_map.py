@@ -1,7 +1,7 @@
 """Build src/library/environments/worldmap/countries.ts from Natural Earth (public domain) country outlines.
 usage: .venv/bin/python tools/geo/make_map.py <ne_50m_admin_0_countries.geojson>
 Mercator-projected (degrees-equivalent), simplified. Adds hand-made historical regions:
-  DEU_W / DEU_E (1949-90 split), POL38 (Poland 1938, approx.), GERX (lands Germany lost in 1945, approx.)."""
+  DEU_W / DEU_E (1949-90 split), KORU (one Korea), GERU (Germany + GERX), POL38 (Poland 1938, approx.), GERX (lands Germany lost in 1945, approx.)."""
 import json, math, sys
 from shapely.geometry import shape, Polygon, MultiPolygon, LineString
 from shapely.ops import unary_union, split
@@ -43,6 +43,8 @@ geo["POL38"] = pol38
 kalin = [p for p in parts(geo["RUS"]) if 19 < p.centroid.x < 23 and 54 < p.centroid.y < 56]
 gerx = unary_union([geo["POL"]] + kalin).difference(pol38)
 geo["GERX"] = unary_union([p for p in parts(gerx) if p.area > 0.05])
+geo["GERU"] = unary_union([deu, geo["GERX"]]).buffer(0.02).buffer(-0.02)   # Germany + GERX in one piece
+geo["KORU"] = unary_union([geo["KOR"], geo["PRK"]]).buffer(0.02).buffer(-0.02)  # one Korea
 
 def ring(poly):
     s = poly.simplify(TOL, preserve_topology=True)
@@ -57,7 +59,7 @@ out = {}
 for k, g in geo.items():
     rs = []
     for p in parts(g):
-        if p.area < (0.02 if k in ("POL38", "GERX", "DEU_W", "DEU_E", "KOR", "PRK") else 0.25): continue
+        if p.area < (0.02 if k in ("POL38", "GERX", "GERU", "DEU_W", "DEU_E", "KOR", "PRK", "KORU") else 0.25): continue
         r = ring(p)
         if r: rs.append(r)
     if rs: out[k] = rs

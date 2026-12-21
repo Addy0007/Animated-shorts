@@ -10,7 +10,7 @@ const video: VideoDef = {
   title: "What If World War Two Never Happened?",
   scene,
   words,
-  captions: { emphasis: [] }, // words that always get the accent colour, e.g. ["lost", "birds"]
+  captions: { emphasis: ["never", "70", "France", "map", "Germany", "Wall", "Korea", "Poland", "red", "United", "Cold", "Moon", "grandparents", "gadgets", "different"] },
   qa: {
     shots: SHOTS.map(({ id, a, b }) => ({ id, a, b: Math.min(b, TOTAL) })),
     xfade: SHOTS.filter((s) => XFADE[s.id]).map((s) => [s.a - XFADE[s.id] / 2, s.a + XFADE[s.id] / 2] as [number, number]),

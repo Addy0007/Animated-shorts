@@ -990,3 +990,14 @@ export const commuter = (v = 0): Outfit => {
   const o: Outfit = { jacket: tops[v % 6], pants: v % 2 ? "#2f3442" : "#3b3f52", boots: "#2e2a2c", hat: "hair", hair: hair[v % 5], skin: SKINS[v % 4] };
   return v % 3 === 1 ? { ...o, dress: tops[(v + 2) % 6] } : o;
 };
+
+// ---- grandparents + schoolkid (no-ww2) ----
+export const GRANDMA: Outfit = { jacket: "#b07ab8", pants: "#5a4a6a", boots: "#5a3b2a", hat: "hair", hair: "#e4e4ea", dress: "#b07ab8", skin: "#f5d6bc" };
+export const GRANDPA: Outfit = { jacket: "#8a6a4a", pants: "#4a4a52", boots: "#3a2a20", hat: "hair", hair: "#e8e8ee", moustache: "#e8e8ee", build: "stout", buttons: "#d8c9a0" };
+/** grandparents, v picks cardigan / hair shade / skin */
+export const elder = (v = 0): Outfit => {
+  const tops = ["#b07ab8", "#8a6a4a", "#6a8ab0", "#b8865a", "#7aa070", "#c0606a"], hair = ["#e4e4ea", "#cfd0d6", "#f2f2f4"];
+  const o: Outfit = { jacket: tops[v % 6], pants: "#4a4a52", boots: "#3a2a20", hat: "hair", hair: hair[v % 3], skin: SKINS[(v + 1) % 4] };
+  return v % 2 ? { ...o, dress: tops[v % 6] } : { ...o, moustache: v % 4 === 0 ? hair[v % 3] : undefined, build: "stout" };
+};
+export const STUDENT: Outfit = { jacket: "#3f7fb5", pants: "#3b3f52", boots: "#f4f1ea", hat: "hair", hair: "#3a2a22", build: "kid", skin: "#f5c9a0" };

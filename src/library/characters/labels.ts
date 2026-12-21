@@ -36,3 +36,22 @@ export const paintCrowd = (g: CanvasRenderingContext2D, w: number, h: number, rn
     g.fillStyle = "#241726"; g.fillRect(cx - cell * 0.13, cy - 1, 3, 3); g.fillRect(cx + cell * 0.1, cy - 1, 3, 3);
   }
 };
+
+/** smartphone held up (300 x 500): glowing screen with app squares */
+export const fxPhone = (p: Pen) => {
+  const g = p.g;
+  g.beginPath(); g.roundRect(60, 30, 180, 440, 34); g.fillStyle = "#2e2a3c"; g.fill(); g.lineWidth = 12; g.strokeStyle = INK; g.stroke();
+  g.fillStyle = "#7fd0ff"; g.beginPath(); g.roundRect(78, 64, 144, 372, 14); g.fill();
+  const c = ["#ff6b8a", "#ffd84a", "#6be08a", "#ffffff", "#b88aff", "#ff9a4a"];
+  for (let r = 0; r < 4; r++) for (let k = 0; k < 3; k++) { g.fillStyle = c[(r * 3 + k) % 6]; g.beginPath(); g.roundRect(92 + k * 44, 84 + r * 52, 32, 32, 8); g.fill(); }
+};
+/** old valve radio (500 x 360): wooden box, cloth speaker, dial, two knobs */
+export const fxRadio = (p: Pen) => {
+  const g = p.g;
+  g.beginPath(); g.roundRect(30, 60, 440, 270, [120, 120, 24, 24]); g.fillStyle = "#a8683a"; g.fill(); g.lineWidth = 14; g.strokeStyle = INK; g.stroke();
+  g.beginPath(); g.roundRect(70, 100, 220, 190, 70); g.fillStyle = "#e8d2a0"; g.fill(); g.lineWidth = 8; g.stroke();
+  g.strokeStyle = "rgba(90,60,30,0.45)"; g.lineWidth = 5; for (let x = 95; x < 280; x += 18) { g.beginPath(); g.moveTo(x, 110); g.lineTo(x, 280); g.stroke(); }
+  g.fillStyle = "#fff3c8"; g.beginPath(); g.roundRect(315, 110, 120, 60, 10); g.fill(); g.strokeStyle = INK; g.lineWidth = 6; g.stroke();
+  g.strokeStyle = "#d8473f"; g.lineWidth = 5; g.beginPath(); g.moveTo(360, 115); g.lineTo(360, 165); g.stroke();
+  for (const x of [340, 410]) { g.beginPath(); g.arc(x, 235, 26, 0, 7); g.fillStyle = "#5a3a22"; g.fill(); g.strokeStyle = INK; g.lineWidth = 8; g.stroke(); }
+};
