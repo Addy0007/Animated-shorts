@@ -86,8 +86,8 @@ export const CAMS: Record<number, Key[]> = {
   // 11: living room: push in on the sofa
   11: [{ f: 1386, s: path([{ t: 46.0, look: at(HOME, 0, 1.55, -1.5), az: -0.05, el: 0.08, d: 9.5 }, { t: 51.1, look: at(HOME, 0.1, 1.4, -1.3), az: 0.06, el: 0.06, d: 7.2 }]) }],
   // 12: classroom: the kid and the atlas, then into the wall map (loops to shot 1)
-  12: [{ f: 1530, s: path([{ t: 50.8, look: at(CLASS, 0, 1.5, -0.4), az: 0.25, el: 0.12, d: 6.5 }, { t: 53.4, look: at(CLASS, 0, 1.3, 0.0), az: 0.1, el: 0.12, d: 4.0 },
-    { t: 55.0, look: at(CLASS, 0, 2.6, -3.9), az: 0.0, el: 0.02, d: 5.5 }, { t: 57.3, look: at(CLASS, 0, 2.6, -3.9), az: 0.0, el: 0.0, d: 2.6 }]) }],
+  12: [{ f: 1530, s: path([{ t: 50.8, look: at(CLASS, 0, 1.5, -0.4), az: 0.25, el: 0.12, d: 6.5 }, { t: 53.4, look: at(CLASS, 0, 1.3, 0.0), az: 0.1, el: 0.12, d: 4.0 }, { t: 54.3, look: at(CLASS, 0, 1.35, 0.0), az: 0.06, el: 0.12, d: 3.5 },
+    { t: 55.5, look: at(CLASS, 0, 2.6, -3.9), az: 0.0, el: 0.02, d: 5.5 }, { t: 57.3, look: at(CLASS, 0, 2.6, -3.9), az: 0.0, el: 0.0, d: 2.6 }]) }],
 };
 
 export const KICKS: [number, number][] = [[NEVER + 0.3, 1.0], [ONE, 0.7], [WALL, 1.0], [SPLIT + 0.4, 0.7], [EAST, 0.9], [UN_X, 0.8], [COLD_X, 0.8], [JETS, 0.6], [SLIP, 0.8], [DIFFERENT, 1.0]];

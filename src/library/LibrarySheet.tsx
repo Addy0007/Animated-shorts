@@ -3,7 +3,9 @@ import React, { useEffect, useRef } from "react";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { Pen, bodyFront, bodySide, FARMER, GUNNER, MAJOR } from "./characters/people";
 import { emuSide, emuFront, rabbit, pigeon, fxTick, fxTally } from "./characters/animals";
-import { fxTag, fxMark } from "./characters/labels";
+import { fxTag, fxMark, fxPhone, fxRadio } from "./characters/labels";
+import { fxFlag } from "./characters/flags";
+import { GRANDMA, GRANDPA, STUDENT } from "./characters/people";
 import { trex, sauropod, shrew, dinosauroid, fern, fxCrown } from "./characters/dinos";
 type Cell = (p: Pen) => void;
 const CELLS: Cell[] = [
@@ -16,15 +18,18 @@ const CELLS: Cell[] = [
   (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); trex(p, { expr: "smug" }); }, (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); sauropod(p, {}); },
   (p) => shrew(p, {}), (p) => dinosauroid(p, {}), (p) => fern(p, {}), (p) => { p.g.scale(1.1, 1.1); fxCrown(p); },
   (p) => { p.g.scale(1, 1); fxTag(p, "LESS THAN\n1 km³"); }, (p) => { p.g.scale(1.6, 1.6); fxMark(p, 0.3); },
+  (p) => bodyFront(p, GRANDMA, { mode: "stand", expr: "smile", seed: 4 }), (p) => bodyFront(p, GRANDPA, { mode: "stand", expr: "grin", seed: 6 }),
+  (p) => bodyFront(p, STUDENT, { mode: "stand", expr: "shock", seed: 2 }), (p) => { p.g.scale(1.4, 1.4); fxPhone(p); }, (p) => { p.g.scale(1.1, 1.1); fxRadio(p); },
+  ...(["GBR", "USA", "SOV", "UN", "KOR_U", "KOR_S", "KOR_N", "DEU", "FRA", "POL"] as const).map((c) => (p: Pen) => { p.g.translate(0, 300); fxFlag(p, c); }),
 ];
-const W = 216, H = 360;
+const COLS = 7, W = 1080 / COLS, H = W * 5 / 3;
 export const Sheet: React.FC = () => {
   const ref = useRef<HTMLCanvasElement>(null);
   const [h] = React.useState(() => delayRender("sheet"));
   useEffect(() => {
     const g = ref.current!.getContext("2d")!;
     g.fillStyle = "#cfe3c2"; g.fillRect(0, 0, 1080, 1920);
-    CELLS.forEach((c, i) => { g.save(); g.translate((i % 5) * W, Math.floor(i / 5) * H + 60); g.scale(W / 600, W / 600); c(new Pen(g)); g.restore(); });
+    CELLS.forEach((c, i) => { g.save(); g.translate((i % COLS) * W, Math.floor(i / COLS) * H + 30); g.scale(W / 600, W / 600); c(new Pen(g)); g.restore(); });
     continueRender(h);
   }, [h]);
   return <AbsoluteFill><canvas ref={ref} width={1080} height={1920} /></AbsoluteFill>;

@@ -75,11 +75,11 @@ export const stage = (id: number, t: number, cam: CamInfo, rocket: THREE.Vector3
     for (let i = 0; i < 10; i++) puff(out, t, WALL + 0.25 + (i % 5) * 0.06, mp(10.4 + (i % 4) * 0.25 + (i > 6 ? 2.8 : 0), 50.6 + i * 0.32, 0.8), 2.4, i);
     tag(out, t, WALL + 0.1, "NO WALL", mp(12.8, 53.9, 4), 8, "#ffe88a");
   } else if (id === 5) {
-    tag(out, t, KOREA + 0.1, "SPLIT 1945", mp(129.8, 38.6, 3), 7, "#fff6d6", 19.9);
-    tag(out, t, 20.4, "ONE KOREA", mp(129.6, 39.6, 3), 7.5, "#ffe88a");
+    tag(out, t, KOREA + 0.1, "SPLIT 1945", mp(128.6, 40.6, 3), 6, "#fff6d6", 19.9);
+    tag(out, t, 20.4, "ONE KOREA", mp(127.8, 41.2, 4), 6, "#ffe88a");
   } else if (id === 6) {
     tag(out, t, POLAND + 0.1, "POLAND", mp(19, 54.4, 5), 13, "#fff6d6", 23.0);
-    tag(out, t, 24.5, "1938 BORDERS", mp(24.5, 56.4, 5), 15, "#ffe88a");
+    tag(out, t, 24.5, "1938 BORDERS", mp(21.5, 56.2, 5), 12, "#ffe88a");
   } else if (id === 7) {
     tag(out, t, LONGER - 0.1, "+ DECADES", mp(22, 33, 40), 60, "#ffe88a");
   } else if (id === 8) {
@@ -134,7 +134,7 @@ export const stage = (id: number, t: number, cam: CamInfo, rocket: THREE.Vector3
     }
     const u = pop((t - ATLAS + 0.3) / 0.4);
     if (u > 0) fxAt(out, "atlasAlt", 800, 520, (p) => fxAtlas(p, altColor, ALT_LATE), [CLASS[0], 0.98, CLASS[2] + 0.42], 0.62 * u, 0.4 * u);
-    tag(out, t, DIFFERENT + 0.05, "?!", [CLASS[0] + 0.5, 1.95, CLASS[2] - 0.2], 0.5, "#ffe88a", 55.0);
+    tag(out, t, DIFFERENT + 0.05, "?!", [CLASS[0] + 0.42, 1.78, CLASS[2] - 0.3], 0.42, "#ffe88a", 54.9);
   }
   void LONGER; void DECADES; void ROCKETS; void ease;
   return out;
