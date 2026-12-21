@@ -13,7 +13,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 4 | 2026-12-18 | What If You Could Hear Everyone's Thoughts? | what-if | `2026-12-18_hear-thoughts` | rendered | - | - |
 | 5 | 2026-12-19 | What If Humans Could Photosynthesize? | what-if | `2026-12-19_photosynthesis` | rendered | - | - |
 | 6 | 2026-12-20 | What If All of Humanity Fit in One Box? | what-if | `2026-12-20_everyone-in-a-box` | rendered | - | - |
-| 7 | 2026-12-21 | What If World War Two Never Happened? | what-if | `2026-12-21_no-ww2` | scripting | - | - |
+| 7 | 2026-12-21 | What If World War Two Never Happened? | what-if | `2026-12-21_no-ww2` | rendered | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
