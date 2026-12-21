@@ -28,11 +28,17 @@ SCOPES = ["https://www.googleapis.com/auth/youtube.upload",
 CATEGORY = "28"  # Science & Technology
 
 
-def creds(login=False):
+# posting comments needs youtube.force-ssl: kept in its own token so the upload sign-in is never disturbed
+COMMENT_TOKEN = CFG / "yt_token_comment.json"
+COMMENT_SCOPES = ["https://www.googleapis.com/auth/youtube.force-ssl"]
+
+
+def creds(login=False, token=None, scopes=None):
+    token, scopes = token or TOKEN, scopes or SCOPES
     from google.oauth2.credentials import Credentials
     from google.auth.transport.requests import Request
     from google_auth_oauthlib.flow import InstalledAppFlow
-    c = Credentials.from_authorized_user_file(str(TOKEN), SCOPES) if TOKEN.exists() and not login else None
+    c = Credentials.from_authorized_user_file(str(token), scopes) if token.exists() and not login else None
     if c and c.expired and c.refresh_token:
         try:
             c.refresh(Request())
@@ -41,16 +47,36 @@ def creds(login=False):
     if not c or not c.valid:
         if not SECRET.exists():
             sys.exit(f"Missing {SECRET}. Download the OAuth client (Desktop app) JSON from Google Cloud and save it there.")
-        c = InstalledAppFlow.from_client_secrets_file(str(SECRET), SCOPES).run_local_server(port=0, prompt="consent")
+        c = InstalledAppFlow.from_client_secrets_file(str(SECRET), scopes).run_local_server(port=0, prompt="consent")
         CFG.mkdir(parents=True, exist_ok=True)
-        TOKEN.write_text(c.to_json())
-        TOKEN.chmod(0o600)
+        token.write_text(c.to_json())
+        token.chmod(0o600)
     return c
 
 
-def yt(login=False):
+def yt(login=False, comment=False):
     from googleapiclient.discovery import build
-    return build("youtube", "v3", credentials=creds(login), cache_discovery=False)
+    c = creds(login, COMMENT_TOKEN, COMMENT_SCOPES) if comment else creds(login)
+    return build("youtube", "v3", credentials=c, cache_discovery=False)
+
+
+def post_comment(d, f):
+    """post upload.txt's pinned-comment text on the uploaded video (the API cannot pin: pin it in the YouTube app)"""
+    text = f.get("Pinned comment / question", "").strip()
+    log = d / "posted.json"
+    rec = json.loads(log.read_text()) if log.exists() else {}
+    vid = rec.get("youtube", {}).get("id")
+    if not text or not vid:
+        sys.exit("need **Pinned comment / question:** in upload.txt and an uploaded video in posted.json")
+    if rec["youtube"].get("comment_id"):
+        sys.exit(f"Comment already posted ({rec['youtube']['comment_id']}).")
+    y = yt(comment=True)
+    _, cid = channel(y)
+    r = y.commentThreads().insert(part="snippet", body={"snippet": {"channelId": cid, "videoId": vid,
+        "topLevelComment": {"snippet": {"textOriginal": text}}}}).execute()
+    rec["youtube"]["comment_id"] = r["id"]
+    log.write_text(json.dumps(rec, indent=2))
+    print(f"Comment posted: {text}\nPin it: YouTube app -> the Short -> comments -> ⋮ on the comment -> Pin.")
 
 
 def channel(y):
@@ -81,6 +107,7 @@ def main():
     ap.add_argument("--at", help="schedule, local time ISO e.g. 2026-12-21T18:00")
     ap.add_argument("--login", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--comment", action="store_true", help="post upload.txt's pinned comment on the uploaded video (one-time extra sign-in)")
     a = ap.parse_args()
 
     if a.login or a.check:
@@ -91,6 +118,8 @@ def main():
         ap.error("give a video folder or slug")
 
     d = find(a.video)
+    if a.comment:
+        return post_comment(d, fields((d / "upload.txt").read_text("utf-8")))
     mp4, thumb, up = d / f"{d.name}.mp4", d / "thumbnail.jpg", d / "upload.txt"
     if not mp4.exists() or not up.exists():
         sys.exit(f"{d} needs {mp4.name} and upload.txt")

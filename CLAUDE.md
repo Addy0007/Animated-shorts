@@ -50,7 +50,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 | Fix captions only | `npm run recaption -- <slug>` (no 3D re-render) |
 | After posting | `npm run posted -- <slug> [yt\|ig\|both]` (fills STORIES.md, deletes extras/) |
 | Videos on the phone (same Wi-Fi) | `npm run phone` → open the printed http://<mac-ip>:8765 (tools/phone_server.py) |
-| Upload to YouTube (only after the user approves in chat) | `npm run yt -- <slug> [--public\|--private\|--at 2026-12-21T18:00]` (tools/yt_upload.py; secrets in ~/.config/toonout/, never in git; `--login` once, `--check`) |
+| Upload to YouTube (only after the user approves in chat) | `npm run yt -- <slug> [--public\|--private\|--at 2026-12-21T18:00]` (tools/yt_upload.py; secrets in ~/.config/toonout/, never in git; `--login` once, `--check`). Then `npm run yt -- <slug> --comment` posts upload.txt's pinned-comment text (own token, yt_token_comment.json; the API cannot pin: pin it in the YouTube app) |
 | Studio / typecheck / clean | `npm run studio` · `npm run typecheck` · `npm run clean` |
 
 ## Making a video (pipeline)
