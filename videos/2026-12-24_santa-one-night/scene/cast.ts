@@ -91,7 +91,7 @@ export const stage = (id: number, t: number, cam: CamX): St => {
     const gone = HOMES_280 - 0.25;
     for (let i = 0; i < 99; i++) {
       const r = Math.floor(i / 9), c = i % 9, x = (c - 4) * 1.25 * (1 + r * 0.22) + (hh(i, 1) - 0.5) * 0.5, z = -2 - r * 2.4;
-      const t0 = SEVEN - 0.3 + r * 0.13 + hh(i, 2) * 0.25, u = (t - t0) / 0.3; if (u <= 0) continue;
+      const t0 = 4.1 + r * 0.13 + hh(i, 2) * 0.25, u = (t - t0) / 0.3; if (u <= 0) continue;
       const tg = gone + r * 0.06;
       if (t > tg) { puff(out, t, tg, add(PLAIN, x, 0.8, z), 1.4, i, 0.5); continue; }
       const hat = t > XMAS + 0.05 + c * 0.03;
@@ -103,8 +103,8 @@ export const stage = (id: number, t: number, cam: CamX): St => {
     tag(out, t, 9.6, "≈ 2.5 KIDS\nPER HOME", add(PLAIN, 0, 9.0, -14), 6, "#fff6d6", MILLION_H - 0.2);
     tag(out, t, MILLION_H, "280 MILLION\nHOMES", add(PLAIN, 0, 30, -62), 40, "#ffe88a");
   } else if (id === 4) {
-    tag(out, t, ZONES + 0.1, "TIME ZONES", add(SPACE, 0, 13.6, 0), 11, "#dbe8ff", H31 - 0.1);
-    tag(out, t, H31, "31 HOURS\nOF DARKNESS", add(SPACE, 0, 14.2, 0), 13, "#ffe88a");
+    tag(out, t, ZONES + 0.1, "TIME ZONES", add(SPACE, 0, 12.4, 0), 10, "#dbe8ff", H31 - 0.1);
+    tag(out, t, H31, "31 HOURS\nOF DARKNESS", add(SPACE, 0, 12.4, 0), 11, "#ffe88a");
     // tiny team riding the edge of the night
     const a = 0.9 - t * 0.25, r = GLOBE_R * 1.22;
     team(out, cam, t, add(SPACE, Math.sin(a) * r * 0.9, 4.5 + Math.cos(t) * 0.3, Math.cos(a) * r), 0.45);
@@ -172,7 +172,7 @@ export const stage = (id: number, t: number, cam: CamX): St => {
       for (let i = 0; i < 6; i++) puff(out, t, METEOR + i * 0.12, add(SKY, 3 + i * 0.9, 1.3 + (i % 2) * 0.6, 0.6), 2.2, i, 0.9);
     }
     if (id === 10) {
-      tag(out, t, SANTA_T + 0.3, "THOUSANDS\nOF g", add(SKY, -0.2, 3.2, 0), 2.2, "#ffe88a");
+      tag(out, t, SANTA_T + 0.3, "THOUSANDS\nOF g", add(SKY, -0.2, 2.95, 0), 2.0, "#ffe88a");
       for (let i = 0; i < 3; i++) puff(out, t, 40.2 + i * 0.7, add(SKY, 4 + i, 1.8, 0), 1.2, i, 0.9);
     }
   } else if (id === 11) {

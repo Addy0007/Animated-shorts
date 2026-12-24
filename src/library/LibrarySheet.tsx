@@ -5,7 +5,8 @@ import { Pen, bodyFront, bodySide, FARMER, GUNNER, MAJOR } from "./characters/pe
 import { emuSide, emuFront, rabbit, pigeon, fxTick, fxTally } from "./characters/animals";
 import { fxTag, fxMark, fxPhone, fxRadio } from "./characters/labels";
 import { fxFlag } from "./characters/flags";
-import { GRANDMA, GRANDPA, STUDENT } from "./characters/people";
+import { GRANDMA, GRANDPA, STUDENT, SANTA } from "./characters/people";
+import { reindeer, sleigh, fxGift } from "./characters/christmas";
 import { trex, sauropod, shrew, dinosauroid, fern, fxCrown } from "./characters/dinos";
 type Cell = (p: Pen) => void;
 const CELLS: Cell[] = [
@@ -21,6 +22,8 @@ const CELLS: Cell[] = [
   (p) => bodyFront(p, GRANDMA, { mode: "stand", expr: "smile", seed: 4 }), (p) => bodyFront(p, GRANDPA, { mode: "stand", expr: "grin", seed: 6 }),
   (p) => bodyFront(p, STUDENT, { mode: "stand", expr: "shock", seed: 2 }), (p) => { p.g.scale(1.4, 1.4); fxPhone(p); }, (p) => { p.g.scale(1.1, 1.1); fxRadio(p); },
   ...(["GBR", "USA", "SOV", "UN", "KOR_U", "KOR_S", "KOR_N", "DEU", "FRA", "POL"] as const).map((c) => (p: Pen) => { p.g.translate(0, 300); fxFlag(p, c); }),
+  (p) => bodyFront(p, SANTA, { mode: "stand", expr: "laugh", seed: 3 }), (p) => { p.g.translate(-20, 300); p.g.scale(0.62, 0.62); reindeer(p, { nose: true }); },
+  (p) => { p.g.translate(0, 360); p.g.scale(0.6, 0.6); sleigh(p); }, (p) => { p.g.translate(100, 400); fxGift(p); },
 ];
 const COLS = 7, W = 1080 / COLS, H = W * 5 / 3;
 export const Sheet: React.FC = () => {

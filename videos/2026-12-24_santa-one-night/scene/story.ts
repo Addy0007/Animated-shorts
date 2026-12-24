@@ -83,9 +83,9 @@ export const CAMS: Record<number, Key[]> = {
   // 10: Santa close-up in the sleigh
   10: [{ f: 1200, s: path([{ t: 40.0, look: at(SKY, -0.2, 1.7, 0), az: 0.2, el: 0.06, d: 7.5 }, { t: 43.1, look: at(SKY, -0.2, 1.5, 0), az: 0.1, el: 0.06, d: 6.2 }]) }],
   // 11: the living room: the kid in front of the tree, staring into the lens
-  11: [{ f: 1293, s: path([{ t: 43.1, look: at(HOME, -0.3, 1.4, -1.5), az: 0.1, el: 0.08, d: 7.0 }, { t: 47.0, look: at(HOME, -0.1, 1.15, -1.2), az: 0.0, el: 0.06, d: 5.0 }]) }],
+  11: [{ f: 1293, s: path([{ t: 43.1, look: at(HOME, -0.3, 1.4, -1.5), az: 0.1, el: 0.08, d: 5.3 }, { t: 47.0, look: at(HOME, -0.1, 1.15, -1.2), az: 0.0, el: 0.06, d: 4.4 }]) }],
   // 12: the camera turns round: mum and dad behind us
-  12: [{ f: 1410, s: path([{ t: 46.9, look: at(HOME, -0.1, 1.15, -1.2), az: 0.0, el: 0.06, d: 5.0 }, { t: 47.4, look: at(HOME, -0.1, 1.4, -1.2), az: 0.25, el: 0.06, d: 5.0 },
+  12: [{ f: 1410, s: path([{ t: 46.9, look: at(HOME, -0.1, 1.15, -1.2), az: 0.0, el: 0.06, d: 4.4 }, { t: 47.4, look: at(HOME, -0.1, 1.4, -1.2), az: 0.25, el: 0.06, d: 4.4 },
     { t: 48.4, look: at(HOME, -0.45, 1.6, 2.6), az: Math.PI, el: 0.04, d: 6.0 }, { t: 52.5, look: at(HOME, -0.45, 1.55, 2.6), az: Math.PI, el: 0.04, d: 5.2 }]) }],
 };
 
