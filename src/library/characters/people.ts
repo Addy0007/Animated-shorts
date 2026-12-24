@@ -17,7 +17,7 @@ export type Build = "adult" | "stout" | "kid";
 export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
-  build?: Build;
+  build?: Build; beard?: string;
 };
 type P2 = [number, number];
 
@@ -345,6 +345,18 @@ const faceSide = (p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: nu
   if (expr === "nervous") p.ell(hx - 30 * u, hy - 24 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };
 
+/** big fluffy beard (Santa): scalloped cloud from cheek to cheek, hanging below the chin; dx shifts it (profile) */
+const beard = (p: Pen, H: Blob, cx: number, hc: number, col: string, ow: number, dx = 0) => {
+  const pts: P2[] = [], n = 22;
+  for (let i = 0; i <= n; i++) {
+    const t = Math.PI * (0.06 + 0.88 * i / n), bump = i % 2 ? 1 : 0.9;
+    pts.push([cx + dx + Math.cos(t) * H.a * 1.02 * bump, hc + 0.1 * H.b + Math.sin(t) * H.b * 1.25 * bump]);
+  }
+  pts.push([cx + dx - H.a * 0.7, hc + 0.12 * H.b], [cx + dx - H.a * 0.3, hc + 0.42 * H.b], [cx + dx + H.a * 0.3, hc + 0.42 * H.b], [cx + dx + H.a * 0.7, hc + 0.12 * H.b]);
+  p.shadedFill(pts, col, mul(col, SH_CLOTH), DEF_LIGHT, H.a);
+  p.poly(pts, null, ow);
+};
+
 // ---------------- hats ----------------
 const BONNET = "#e9cf8f", BONNET_BRIM = "#d6b46a";
 /** parts of a hat that sit behind the head (bonnet) */
@@ -457,6 +469,17 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     p.poly(body, null, ow);
     const [bx, by] = R([[cx, yb + 1 * u]])[0];
     p.ell(bx, by, 0.45 * W, 0.05 * HH, "#1d1b22", ow, 0, 360, (a * 180) / Math.PI);
+  } else if (o.hat === "santa") {
+    // red cone flopping to one side, white fur band, pompom
+    const col = o.cap ?? "#d8323a", yb = crown + 0.24 * HH, s = side ? -1 : (facing || 1), deg = (a * 180) / Math.PI;
+    const cone = R([[cx - 50 * u, yb], [cx - 34 * u, yb - 0.38 * HH], [cx + s * 10 * u, yb - 0.62 * HH], [cx + s * 58 * u, yb - 0.5 * HH],
+      [cx + s * 66 * u, yb - 0.34 * HH], [cx + s * 34 * u, yb - 0.4 * HH], [cx + 46 * u, yb]]);
+    p.shadedFill(cone, col, mul(col, SH_CLOTH), light, 50 * u, 0.4);
+    p.poly(cone, null, ow);
+    const [bx, by] = R([[cx + (side ? 4 * u : 0), yb]])[0];
+    p.ell(bx, by, 56 * u, 0.1 * HH, "#f6f3ee", ow, 0, 360, deg);
+    const [px, py] = R([[cx + s * 66 * u, yb - 0.3 * HH]])[0];
+    p.ell(px, py, 12 * u, 12 * u, "#f6f3ee", ow * 0.8);
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
     p.arc(bx, by, 0.5 * W, 0.2 * HH, 200, 340, 7 * u, BONNET_BRIM);
@@ -666,8 +689,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
+  if (o.beard) beard(p, H, 300, hc, o.beard, ow);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
-  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
+  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "santa";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
   p.rot = null;
 };
@@ -789,8 +813,9 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   const hp = blobPts(hx, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
+  if (o.beard) beard(p, H, hx, hc, o.beard, ow, 0.25 * H.a);
   hatOn(p, o, hp, H, hx, hc, light, seed, 1, true);
-  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap";
+  const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "santa";
   faceSide(p, hx, hc, W, expr, lid, brim, skin, o.moustache, o.build === "stout");
   p.rot = null;
 };
@@ -1001,3 +1026,6 @@ export const elder = (v = 0): Outfit => {
   return v % 2 ? { ...o, dress: tops[v % 6] } : { ...o, moustache: v % 4 === 0 ? hair[v % 3] : undefined, build: "stout" };
 };
 export const STUDENT: Outfit = { jacket: "#3f7fb5", pants: "#3b3f52", boots: "#f4f1ea", hat: "hair", hair: "#3a2a22", build: "kid", skin: "#f5c9a0" };
+// ---- Christmas (santa-one-night) ----
+export const SANTA: Outfit = { jacket: "#d8323a", pants: "#d8323a", boots: "#2a2224", hat: "santa", belt: "#2a2224", buttons: "#f6f3ee",
+  moustache: "#f6f3ee", beard: "#f6f3ee", build: "stout", skin: "#f5c9a0" };

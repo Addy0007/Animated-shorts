@@ -10,7 +10,7 @@ const video: VideoDef = {
   title: "What If Santa Had to Visit Every Home in One Night?",
   scene,
   words,
-  captions: { emphasis: [] }, // words that always get the accent colour, e.g. ["lost", "birds"]
+  captions: { emphasis: ["Santa", "night", "million", "thirty-one", "2,500", "Blink", "300", "thousand", "3,000", "air", "meteors", "flat", "presents", "Mum", "dad"] },
   qa: {
     shots: SHOTS.map(({ id, a, b }) => ({ id, a, b: Math.min(b, TOTAL) })),
     xfade: SHOTS.filter((s) => XFADE[s.id]).map((s) => [s.a - XFADE[s.id] / 2, s.a + XFADE[s.id] / 2] as [number, number]),
