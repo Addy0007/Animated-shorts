@@ -63,7 +63,7 @@ export const CAMS: Record<number, Key[]> = {
   // 5: the colonel picks up
   5: [{ f: 492, s: path([{ t: 16.4, look: at(BASE, 0.1, 1.55, -0.4), az: -0.15, el: 0.08, d: 4.4 }, { t: 20.8, look: at(BASE, 0.1, 1.6, -0.4), az: 0.05, el: 0.06, d: 3.6 }, { t: 23.4, look: at(BASE, 0, 1.8, -1.5), az: 0.0, el: 0.08, d: 6.0 }]) }],
   // 6: close on the kid
-  6: [{ f: 702, s: path([{ t: 23.4, look: at(HOME, 1.3, 1.05, -1.4), az: -0.25, el: 0.04, d: 2.6 }, { t: 28.0, look: at(HOME, 1.3, 1.05, -1.4), az: -0.15, el: 0.03, d: 2.1 }]) }],
+  6: [{ f: 702, s: path([{ t: 23.4, look: at(HOME, 1.3, 1.05, -1.4), az: -0.25, el: 0.04, d: 2.6 }, { t: 28.0, look: at(HOME, 1.3, 1.1, -1.4), az: -0.15, el: 0.03, d: 2.3 }]) }],
   // 7: close on the colonel: the pause, the laugh, the hat
   7: [{ f: 840, s: path([{ t: 28.0, look: at(BASE, 0, 1.6, -0.5), az: 0.1, el: 0.04, d: 2.3 }, { t: 30.3, look: at(BASE, 0, 1.6, -0.5), az: 0.05, el: 0.04, d: 2.0 }, { t: 31.0, look: at(BASE, 0, 1.7, -0.5), az: 0.0, el: 0.04, d: 3.0 }, { t: 35.0, look: at(BASE, 0, 1.7, -0.5), az: -0.05, el: 0.04, d: 2.7 }]) }],
   // 8: wide: phones ringing everywhere

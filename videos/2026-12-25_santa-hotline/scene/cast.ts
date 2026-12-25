@@ -84,7 +84,7 @@ export const stage = (id: number, t: number, cam: CamX): St => {
     const e: Expr = id === 6 ? (t > ASK - 0.2 ? "smile" : "neutral") : lifted ? "smile" : "grin";
     kid55(out, cam, t, e, lifted);
     if (id === 3) tag(out, t, EVE, "CHRISTMAS EVE", add(HOME, 1.4, 1.95, -1.6), 1.1, "#ffe88a");
-    if (id === 6) bubble(out, t, ASK - 0.1, "Are you\nSanta Claus?", add(KIDP, -0.25, 1.58, 0.1), 0.62, 1);
+    if (id === 6) bubble(out, t, ASK - 0.1, "Are you\nSanta Claus?", add(KIDP, -0.2, 1.45, 0.1), 0.5, 1);
   } else if (id === 4) {
     colonel(out, cam, t, "stern", false, false, true);
     tag(out, t, SECRET, "TOP SECRET", add(BASE, 0.4, 1.6, 0.25), 0.45, "#ffb0b0");
@@ -117,8 +117,8 @@ export const stage = (id: number, t: number, cam: CamX): St => {
   } else if (id === 10) {
     sleighTeam(out, cam, t, add(SKY, 0, 0.6, 0), 1, { santa: "laugh" });
     const yr = Math.min(2026, 1955 + Math.floor(72 * ease((t - SINCE - 0.3) / 3.6)));
-    tag(out, t, SINCE, String(yr), add(SKY, 3.0, 4.3, 0), 3.6, "#fff6d6");
-    tag(out, t, SEVENTY, "70+ YEARS", add(SKY, 3.0, -2.2, 0), 4.6, "#ffe88a");
+    tag(out, t, SINCE, String(yr), add(SKY, 3.0, 4.3, 0), 3.6, "#fff6d6", SEVENTY + 0.6);
+    tag(out, t, SEVENTY + 0.6, "70+ YEARS", add(SKY, 3.0, 4.3, 0), 4.4, "#ffe88a");
   } else if (id === 11) {
     who(out, cam, t, 20, KIDNOW, "kidnow", add(MOD, 0, 0.45, -1.5), { mode: "sit", expr: t > TRACK ? "laugh" : "grin" }, 1, false);
     const u = cl((t - MILLIONS) / 4);
