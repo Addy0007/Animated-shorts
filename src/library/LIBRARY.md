@@ -16,6 +16,7 @@ drawings), then re-render the sheet: `node tools/stills.mjs .work/sheet library-
 | `SCIENTIST` | lab coat, grey hair + moustache | dino-asteroid |
 | `YOU`, `MUM`, `DAD`, `DATE`, `commuter(v)` | pyjamas, family, date, office/bus crowd | hear-thoughts |
 | `GRANDMA`, `GRANDPA`, `elder(v)`, `STUDENT` | grey-haired grandparents (cardigans), schoolkid | no-ww2 |
+| `COLONEL`, `airman(v)` | 1950s US Air Force blue uniform (colonel: peaked cap, stout; airmen bare-headed). Give either `hat: "santa", cap: "#d8323a"` for a Santa-hat version | santa-hotline |
 | `SANTA` | red suit, `hat: "santa"` (floppy cap + fur band + pompom), `beard` (new Outfit field: fluffy beard, any colour; put it on DAD for a fake-Santa dad) | santa-one-night |
 
 Poses / props (FrontOpts/SideOpts): stand, walk, push, sit; props hips, beg, salute, notebook, wave …; expressions
@@ -53,6 +54,12 @@ grin, stern, nervous, smug …
 ## Christmas — `characters/christmas.ts`
 `reindeer(p, {phase, heat, soot, nose, eye})` (flying gallop, side view facing right, 1000×700: heat 0..1 glows orange, soot 0..1 burnt + smudged, red nose, eye open/shock/dazed), `sleigh(p, {heat, soot})` (1000×600, side view facing right), `fxGift(p, box, ribbon)` (400×400 present), `fxGlow` (soft radial glow), `fxTrail(p, ph)` (meteor fire trail 600×240), `fxLid` (black eyelid card for a camera "blink": two pinned in front of the lens). First used: santa-one-night (see its cast.ts `team()` for Santa + sleigh + 4 reindeer as one group).
 
+## Sleigh team — `characters/sleighteam.ts`
+`sleighTeam(out, cam, t, centre, k, {heat, soot, eye, santa, sq, noSanta})`: sleigh + Santa sitting in it + presents + 4 reindeer as one placement (cam needs `fwd`; the world must honour `place.sx / sy` for the squash). `giftAt()` one present card. Moved out of santa-one-night on its second use (santa-hotline).
+
+## 1950s props + tablet — `characters/retro.ts`
+`fxNews(p, circle, typo, number)` (800×1000 newspaper with a "call Santa" ad; red pen circle + typo strike), `fxRotary(p, colour, ring, lifted)` (500×400 rotary desk phone, rattles when ringing), `fxHandset(p, colour)` (300×160, rotate ~-1.35 to hold at an ear), `fxRadar(p, sweep, blip, bx, by)` (600×600 scope with a sleigh blip), `fxTablet(p, u)` (700×480 Santa-tracker map). First used: santa-hotline.
+
 ## Gadgets — `characters/labels.ts`
 `fxPhone` (300×500 smartphone), `fxRadio` (500×360 old valve radio). First used: no-ww2.
 
@@ -82,6 +89,7 @@ When a second video reuses a set from a video's `world.ts`, move that part into 
   babble, hurrah), applause, birds, crickets, breeze, flag, hammer, steps …
 - `tools/audio/instruments.py` (music instruments) · `tools/audio/dsp.py` (filters, loudness, reverb)
 - `sounds/dino_gen.py`: T-Rex roar, asteroid fly-by, impact boom, rumble bed, magic poof, squeak, glass tap
+- `sounds/phone_gen.py`: old twin-bell phone ring (+ ring pattern), rotary dial clicks, handset pick-up, rubber stamp, alarm buzzer, radar ping
 - `sounds/xmas_gen.py`: sleigh bells (continuous), jingle shake, boing (spring), sizzle (fire/heat), eyelid blink, sonic boom
 - `sounds/emu_gen.py`: Lewis gun, dirt hit, truck engine, brake, fire bell, pigeon coo/flap, emu step/boom/grunt, chew,
   wheat rustle, post fall, wire twang, rabbit hop, tick pop, paper, pencil, tally, heel click, ratchet, tank clank

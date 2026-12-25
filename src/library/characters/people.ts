@@ -1029,3 +1029,7 @@ export const STUDENT: Outfit = { jacket: "#3f7fb5", pants: "#3b3f52", boots: "#f
 // ---- Christmas (santa-one-night) ----
 export const SANTA: Outfit = { jacket: "#d8323a", pants: "#d8323a", boots: "#2a2224", hat: "santa", belt: "#2a2224", buttons: "#f6f3ee",
   moustache: "#f6f3ee", beard: "#f6f3ee", build: "stout", skin: "#f5c9a0" };
+// ---- 1950s US Air Force (santa-hotline) ----
+export const COLONEL: Outfit = { jacket: "#56708f", pants: "#56708f", boots: "#1e1c22", hat: "peaked", cap: "#4a6280", buttons: "#e8c45a", build: "stout", skin: "#f2c49c" };
+export const airman = (v: number): Outfit => ({ jacket: "#6a84a4", pants: "#56708f", boots: "#1e1c22", hat: "hair", hair: ["#3a2a22", "#6a4a30", "#2a2a2a", "#c08a40"][v % 4],
+  skin: ["#f5c9a0", "#ecd0b6", "#c99067", "#8a5a3a"][v % 4], buttons: "#c9ccd2" });

@@ -4,7 +4,8 @@ import { Pen, Expr, FrontOpts, Outfit, SANTA, YOU, MUM, DAD, fxPuff, fxBurst, fx
 import { fxTag } from "../../../src/library/characters/labels";
 import { fxSpeed } from "../../../src/library/characters/animals";
 import { fxFlake } from "../../../src/library/characters/leafy";
-import { reindeer, sleigh, fxGift, fxGlow, fxTrail, fxLid, DeerOpts } from "../../../src/library/characters/christmas";
+import { fxLid, DeerOpts } from "../../../src/library/characters/christmas";
+import { sleighTeam, giftAt } from "../../../src/library/characters/sleighteam";
 import { Stage, CamInfo, Place, hh, q, lidAt, person, blob, setLightName } from "../../../src/engine/cards";
 import {
   V3, TOWN, PLAIN, SPACE, SKY, HOME, GLOBE_R, ONE_NIGHT, SEVEN, MILLION_K, XMAS, HOMES_280, MILLION_H, ZONES, H31,
@@ -44,28 +45,8 @@ const puff = (out: St, t: number, t0: number, at: V3, w: number, i: number, dur 
   const u = (t - t0) / dur; if (u <= 0 || u >= 1) return;
   const k = q(u, 12); fxAt(out, `puff|${k}`, 400, 400, (p) => fxPuff(p, k), add(at, 0, u * w * 0.3, 0), w * (0.6 + u * 0.6), w * (0.6 + u * 0.6), i, true);
 };
-const gift = (out: St, i: number, at: V3, w: number) => {
-  const bc = ["#3f9a5a", "#d8323a", "#3f7fd5", "#e8a83a", "#9a5ad8"][i % 5], rc = ["#e8c45a", "#f6f3ee", "#e8c45a", "#d8323a", "#f6f3ee"][i % 5];
-  fxAt(out, `gift|${i % 5}`, 400, 400, (p) => fxGift(p, bc, rc), at, w, w);
-};
-
-export type Team = { heat?: number; soot?: number; eye?: DeerOpts["eye"]; santa?: Expr; sq?: [number, number]; noSanta?: boolean };
-/** the sleigh team: sleigh centred at c, Santa in the seat, two pairs of reindeer ahead (+x), all scaled by k */
-const team = (out: St, cam: CamX, t: number, c: V3, k = 1, o: Team = {}) => {
-  const ph = q((t * 2.2) % 1, 8), heat = q(o.heat ?? 0, 10), soot = q(o.soot ?? 0, 4), eye = o.eye ?? "open";
-  fxAt(out, `sleigh|${heat}|${soot}`, 1000, 600, (p) => sleigh(p, { heat, soot }), c, 4 * k, 2.4 * k);
-  if (!o.noSanta) {
-    who(out, cam, t, 7, SANTA, "santa", back(cam, add(c, -0.2 * k, -0.15 * k, 0), 0.25 * k), { mode: "sit", expr: o.santa ?? "grin" }, k, false, o.sq);
-    for (let i = 0; i < 3; i++) gift(out, i, back(cam, add(c, (-1.25 + i * 0.3) * k, (0.85 + (i % 2) * 0.3) * k, 0), 0.5 * k), 0.55 * k);
-  }
-  for (const [dx, d, nose] of [[6.9, 0.5, false], [6.6, 0, true], [3.9, 0.5, false], [3.6, 0, false]] as [number, number, boolean][]) {
-    const p2 = q((ph + (dx > 5 ? 0.25 : 0) + d) % 1, 8);
-    const at = back(cam, add(c, dx * k, 0.45 * k, 0), d * k);
-    if (heat > 0.05) fxAt(out, "glow", 400, 400, (p) => fxGlow(p), back(cam, at, 0.1), 5 * k * heat, 4 * k * heat, 0, true);
-    fxAt(out, `deer|${p2}|${heat}|${soot}|${nose}|${eye}`, 1000, 700, (p) => reindeer(p, { phase: p2, heat, soot, nose, eye }), at, 3 * k, 2.1 * k);
-    if (heat > 0.3) { const fp = q((t * 7 + dx) % 1, 6); fxAt(out, `trail|${fp}`, 600, 240, (p) => fxTrail(p, fp), back(cam, add(at, -2.6 * k, 0, 0), -0.05), 5 * k * heat, 2 * k * heat, 0, true); }
-  }
-};
+const gift = giftAt;
+const team = sleighTeam;
 /** gentle snowfall in front of the camera */
 const snow = (out: St, cam: CamX, t: number, n = 26) => {
   for (let i = 0; i < n; i++) {
