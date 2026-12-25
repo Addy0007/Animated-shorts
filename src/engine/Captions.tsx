@@ -28,7 +28,7 @@ export const toCards = (words: Word[], st: CaptionStyle = {}) => {
     const len = cur.reduce((n, x) => n + x.w.length + 1, 0) + w.w.length;
     if (cur.length && (cur.length >= maxW || len > maxC || w.s - cur[cur.length - 1].e > 0.3)) { cards.push(cur); cur = []; }
     cur.push(w);
-    if (/[.,!?;:]$/.test(w.w) || i === words.length - 1) { cards.push(cur); cur = []; }
+    if (/[.,!?;:]["'”’]?$/.test(w.w) || i === words.length - 1) { cards.push(cur); cur = []; }
   });
   return cards;
 };

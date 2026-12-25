@@ -1,12 +1,10 @@
 # Build log: santa-hotline
 
-- Voice: Kokoro adam, 53.5 s (whisper heard "Klaus": fixed to "Claus" in words.json). TOTAL 1650 f (55.0 s), 12 shots.
-- Sets: 1955 living room (tree, coffee table with the newspaper lying flat, phone table), control room (plotting board
-  painted from Natural Earth via paintMap, consoles, desks, red alarm lamp, ceiling lights), night sky with the sleigh
-  team, modern living room (sofa, TV).
-- New library: COLONEL + airman(v) outfits, retro.ts (newspaper, rotary phone, handset, radar, tablet),
-  sleighteam.ts (moved from santa-one-night cast.ts on second use; santa-one-night now imports it), phone_gen.py.
-- Gags: the Santa hat replaces the colonel's peaked cap on "Yes, I am"; the airmen answer in Santa hats; the year
-  counter runs 1955 → 2026 over the sleigh.
-- Fixes from stills: kid / colonel framing in the narrow frame, handset height (heads sit lower than I guessed),
-  airmen's desks pulled into frame, tags and bubbles clipped at the top.
+- v2 (same day): the user found the first cut slow and "not attractive at all", so the voice and the whole picture were redone.
+- Voice: Kokoro adam at speed 1.0, 0.2 / 0.4 s gaps, silence trimmed: 35.0 s (was 53.5). whisper hears "Klaus": fix to
+  "Claus" in words.json after every re-voice. TOTAL 1086 f (36.2 s), 16 shots (was 12).
+- Sets: teal 1955 living room (tree, fire, night window), breakfast table, snowy village (street + under the sleigh),
+  control room (plotting board, scopes, string lights, alarm), modern room.
+- v1 defects: the plotting board sat behind its own frame, so it never showed; handsets floated next to the heads.
+- New library: cosy.ts, fxShout, phone props; plus COLONEL + airman(v), retro.ts, sleighteam.ts, phone_gen.py from v1.
+- Engine fix: captions now also break after punctuation followed by a closing quote (Captions.tsx).

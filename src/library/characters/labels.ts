@@ -55,3 +55,12 @@ export const fxRadio = (p: Pen) => {
   g.strokeStyle = "#d8473f"; g.lineWidth = 5; g.beginPath(); g.moveTo(360, 115); g.lineTo(360, 165); g.stroke();
   for (const x of [340, 410]) { g.beginPath(); g.arc(x, 235, 26, 0, 7); g.fillStyle = "#5a3a22"; g.fill(); g.strokeStyle = INK; g.lineWidth = 8; g.stroke(); }
 };
+
+/** sticker lettering with no box: fat text, dark outline, white rim (800 x 360; `\n` for two lines) */
+export const fxShout = (p: Pen, text: string, fill = "#ffd23a") => {
+  const g = p.g, ls = text.split("\n"); let px = 210;
+  for (; px > 40; px -= 6) { g.font = `900 ${px}px Arial Black, Arial`; if (Math.max(...ls.map((l) => g.measureText(l).width)) <= 700 && ls.length * px <= 300) break; }
+  g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round";
+  for (const [w, c] of [[0.34, "#ffffff"], [0.22, INK]] as [number, string][]) { g.lineWidth = px * w; g.strokeStyle = c; ls.forEach((l, i) => g.strokeText(l, 400, 180 + (i - (ls.length - 1) / 2) * px)); }
+  ls.forEach((l, i) => { const y = 180 + (i - (ls.length - 1) / 2) * px, gr = g.createLinearGradient(0, y - px * 0.4, 0, y + px * 0.4); gr.addColorStop(0, "#ffffff"); gr.addColorStop(0.45, fill); gr.addColorStop(1, fill); g.fillStyle = gr; g.fillText(l, 400, y); });
+};

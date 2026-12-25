@@ -3,7 +3,7 @@ import React, { useEffect, useRef } from "react";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { Pen, bodyFront, bodySide, FARMER, GUNNER, MAJOR } from "./characters/people";
 import { emuSide, emuFront, rabbit, pigeon, fxTick, fxTally } from "./characters/animals";
-import { fxTag, fxMark, fxPhone, fxRadio } from "./characters/labels";
+import { fxShout, fxTag, fxMark, fxPhone, fxRadio } from "./characters/labels";
 import { fxFlag } from "./characters/flags";
 import { GRANDMA, GRANDPA, STUDENT, SANTA } from "./characters/people";
 import { reindeer, sleigh, fxGift } from "./characters/christmas";
@@ -20,7 +20,7 @@ const CELLS: Cell[] = [
   (p) => rabbit(p, 0.25), (p) => pigeon(p, 0.2), (p) => { p.g.scale(1.2, 1.2); fxTick(p); }, (p) => { p.g.scale(0.9, 0.9); fxTally(p, 23); },
   (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); trex(p, { expr: "smug" }); }, (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); sauropod(p, {}); },
   (p) => shrew(p, {}), (p) => dinosauroid(p, {}), (p) => fern(p, {}), (p) => { p.g.scale(1.1, 1.1); fxCrown(p); },
-  (p) => { p.g.scale(1, 1); fxTag(p, "LESS THAN\n1 km³"); }, (p) => { p.g.scale(1.6, 1.6); fxMark(p, 0.3); },
+  (p) => { p.g.scale(1, 1); fxTag(p, "LESS THAN\n1 km³"); }, (p) => { p.g.translate(0, 120); p.g.scale(0.75, 0.75); fxShout(p, "HO HO!"); }, (p) => { p.g.scale(1.6, 1.6); fxMark(p, 0.3); },
   (p) => bodyFront(p, GRANDMA, { mode: "stand", expr: "smile", seed: 4 }), (p) => bodyFront(p, GRANDPA, { mode: "stand", expr: "grin", seed: 6 }),
   (p) => bodyFront(p, STUDENT, { mode: "stand", expr: "shock", seed: 2 }), (p) => { p.g.scale(1.4, 1.4); fxPhone(p); }, (p) => { p.g.scale(1.1, 1.1); fxRadio(p); },
   ...(["GBR", "USA", "SOV", "UN", "KOR_U", "KOR_S", "KOR_N", "DEU", "FRA", "POL"] as const).map((c) => (p: Pen) => { p.g.translate(0, 300); fxFlag(p, c); }),

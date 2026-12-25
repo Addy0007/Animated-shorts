@@ -1,6 +1,6 @@
 // 1950s props + a modern tablet: newspaper with a "call Santa" ad (typo circle), rotary phone (any colour, ringing,
 // handset lifted), radar scope (sweep + blip), tablet with a live Santa-tracker map. First used: santa-hotline.
-import { Pen, INK } from "./people";
+import { Pen, INK, SANTA, bodyFront } from "./people";
 import { paintMap } from "../environments/worldmap/map";
 
 const font = (g: CanvasRenderingContext2D, px: number, w = 900, fam = "Arial Black, Arial") => { g.font = `${w} ${px}px ${fam}`; };
@@ -15,7 +15,7 @@ const lines = (g: CanvasRenderingContext2D, x: number, y: number, w: number, n: 
 export const fxNews = (p: Pen, circle = 0, typo = 0, number = "ME 2-6681") => {
   const g = p.g;
   g.fillStyle = "#f3ecd8"; g.fillRect(10, 10, 780, 980); g.lineWidth = 10; g.strokeStyle = INK; g.strokeRect(10, 10, 780, 980);
-  text(g, "THE EVENING GAZETTE", 400, 80, 62, INK, 900, "Georgia, serif");
+  text(g, "THE EVENING GAZETTE", 400, 80, 54, INK, 900, "Georgia, serif");
   g.fillStyle = INK; g.fillRect(40, 125, 720, 6); g.fillRect(40, 140, 720, 2);
   text(g, "DECEMBER 1955", 400, 162, 22, "#5a554c", 700, "Georgia, serif");
   text(g, "SNOW FOR THE HOLIDAYS", 400, 215, 44, INK, 900, "Georgia, serif");
@@ -27,13 +27,11 @@ export const fxNews = (p: Pen, circle = 0, typo = 0, number = "ME 2-6681") => {
   text(g, "KIDS!", ax + aw / 2, ay + 60, 64, "#c8202c");
   text(g, "CALL SANTA", ax + aw / 2, ay + 130, 50, INK);
   text(g, "ON HIS PRIVATE PHONE", ax + aw / 2, ay + 180, 24, "#5a554c", 700);
-  // Santa face
-  const cx = ax + aw / 2, cy = ay + 290;
-  g.fillStyle = "#f6f3ee"; g.beginPath(); g.arc(cx, cy + 28, 62, 0, Math.PI); g.fill(); g.lineWidth = 5; g.stroke();
-  g.fillStyle = "#f5c9a0"; g.beginPath(); g.arc(cx, cy, 46, 0, Math.PI * 2); g.fill(); g.stroke();
-  g.fillStyle = "#c8202c"; g.beginPath(); g.moveTo(cx - 52, cy - 22); g.lineTo(cx + 60, cy - 70); g.lineTo(cx + 52, cy - 22); g.closePath(); g.fill(); g.stroke();
-  g.fillStyle = "#f6f3ee"; g.fillRect(cx - 56, cy - 30, 112, 18); g.strokeRect(cx - 56, cy - 30, 112, 18);
-  g.fillStyle = INK; g.beginPath(); g.arc(cx - 16, cy - 2, 5, 0, 7); g.arc(cx + 16, cy - 2, 5, 0, 7); g.fill();
+  // Santa on the phone, cropped by the ad's art box
+  const cx = ax + aw / 2;
+  g.save(); g.beginPath(); g.rect(ax + 40, ay + 205, aw - 80, 185); g.fillStyle = "#bfe3f4"; g.fill(); g.clip();
+  g.translate(cx - 300 * 0.5, ay + 205 - 48); g.scale(0.5, 0.5); bodyFront(new Pen(g), SANTA, { mode: "stand", expr: "laugh", prop: "phone", seed: 3 }); g.restore();
+  g.lineWidth = 5; g.strokeStyle = INK; g.strokeRect(ax + 40, ay + 205, aw - 80, 185);
   const ny = ay + 440;
   text(g, number, cx, ny, 56, INK);
   if (circle > 0) {

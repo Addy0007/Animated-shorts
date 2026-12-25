@@ -1,7 +1,7 @@
 #!/bin/zsh
 # Voice -> word timings for one video.   usage: npm run voice -- <slug> [say-voice] [rate]
 #  - If videos/<folder>/voice/voice.wav exists (recorded or made in any TTS tool) it is used as is.
-#  - Otherwise it is made with Kokoro (default voice adam speed 0.9; nicole speed 1.15 because she is naturally slow) from voice/script.txt.
+#  - Otherwise it is made with Kokoro (default voice adam speed 1.0; nicole speed 1.15 because she is naturally slow) from voice/script.txt.
 #    Voice arg: adam (default, most videos) | nicole (whisper / spooky videos) | any Kokoro id (am_michael, bf_emma...)
 #    | Karen or any other macOS voice -> macOS say (rate = 3rd arg, default 160).
 #  - Then whisper.cpp finds the words and align.py snaps them to the exact script -> voice/words.json (captions + cues).
@@ -14,7 +14,7 @@ if [[ ! -f $DIR/voice.wav ]]; then
   case $VOICE in
     adam|nicole|[ab][fm]_*)
       KV=$VOICE; [[ $KV == adam ]] && KV=am_adam; [[ $KV == nicole ]] && KV=af_nicole
-      SPEED=${KOKORO_SPEED:-$([[ $KV == af_nicole ]] && echo 1.15 || echo 0.9)}
+      SPEED=${KOKORO_SPEED:-$([[ $KV == af_nicole ]] && echo 1.15 || echo 1.0)}
       $ROOT/../.venv/bin/python $ROOT/tools/voice/kokoro_tts.py $DIR/script.txt $DIR/voice.wav $KV $SPEED 2>&1 | grep '^kokoro' ;;
     *)
       say -v $VOICE -r $RATE -o $DIR/_say.aiff -f $DIR/script.txt

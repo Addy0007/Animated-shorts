@@ -9,6 +9,7 @@ const video: VideoDef = {
   folder: "2026-12-25_santa-hotline",
   title: "The Wrong Number That Started Santa Tracking",
   scene,
+  coverFrame: 660,
   words,
   captions: { emphasis: ["1955,", "Santa!", "typo.", "top-secret", "hotline.", "emergencies,", "attack.", "Santa", "Ho", "ho.", "Yes,", "radar", "sleigh.", "seventy", "Millions", "colonel"] },
   qa: {

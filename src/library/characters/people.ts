@@ -492,7 +492,8 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
 // ---------------- bodies ----------------
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
-export type Prop = null | "icecream" | "shako" | ["hammer", number] | "beg" | "notebook" | "salute" | "hips";
+/** "phone" / "phone_red": handset held to the ear by the screen-right hand */
+export type Prop = null | "icecream" | "shako" | ["hammer", number] | "beg" | "notebook" | "salute" | "hips" | "phone" | "phone_red";
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -597,6 +598,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const S = sh(-1);   // right hand (screen left) to the brim; the left arm hangs
       arms[0] = { pts: [S, [tcx - 1.25 * T.a - 18 * u, S[1] - 0.1 * HH], [tcx - 0.62 * T.a, chin - 0.9 * HH]], front: true };
       arms.push({ pts: hang(1, 0), front: false });
+    } else if (prop === "phone" || prop === "phone_red") {
+      const S = sh(1); // elbow out, hand up at the ear; the handset is drawn after the head
+      arms.push({ pts: [S, [tcx + 1.3 * T.a + 22 * u, S[1] + 0.12 * HH], [300 + 53 * u, hc + 12 * u]], front: false });
     } else if (prop === "hips") {
       arms.length = 0;
       for (const side of [-1, 1]) { const Si = sh(side); arms.push({ pts: [Si, [tcx + side * (1.25 * T.a + 16 * u), Si[1] + 0.3 * HH], [tcx + side * 0.95 * T.a, torsoBot - 0.22 * HH]], front: false }); }
@@ -693,6 +697,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "santa";
   faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+  if (prop === "phone" || prop === "phone_red") {
+    const c = prop === "phone_red" ? "#d8242f" : "#34343e", a: P2 = [300 + 47 * u, hc - 15 * u], b: P2 = [300 + 36 * u, hc + 33 * u], m: P2 = [300 + 60 * u, hc + 13 * u];
+    p.stroke(curve(a, m, b), 12 * u, INK); p.stroke(curve(a, m, b), 8 * u, c);
+    for (const e of [a, b]) { p.dot(e[0], e[1], 9.5 * u, INK); p.dot(e[0], e[1], 7.2 * u, c); }
+    p.dot(300 + 54 * u, hc + 12 * u, 6.5 * u);
+  }
   p.rot = null;
 };
 
