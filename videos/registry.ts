@@ -8,5 +8,6 @@ import v4 from "./2026-12-19_photosynthesis";
 import v5 from "./2026-12-20_everyone-in-a-box";
 import v6 from "./2026-12-21_no-ww2";
 import v7 from "./2026-12-24_santa-one-night";
+import v8 from "./2026-12-25_santa-hotline";
 
-export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4, v5, v6, v7];
+export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4, v5, v6, v7, v8];
