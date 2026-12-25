@@ -15,7 +15,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 6 | 2026-12-20 | What If All of Humanity Fit in One Box? | what-if | `2026-12-20_everyone-in-a-box` | rendered | - | - |
 | 7 | 2026-12-21 | What If World War Two Never Happened? | what-if | `2026-12-21_no-ww2` | rendered | 2026-12-21 | - |
 | 8 | 2026-12-24 | What If Santa Had to Visit Every Home in One Night? | what-if | `2026-12-24_santa-one-night` | rendered | 2026-12-24 | - |
-| 9 | 2026-12-25 | The Wrong Number That Started Santa Tracking | history | `2026-12-25_santa-hotline` | rendered | - | - |
+| 9 | 2026-12-25 | The Wrong Number That Started Santa Tracking | history | `2026-12-25_santa-hotline` | rendered | 2026-12-25 | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
