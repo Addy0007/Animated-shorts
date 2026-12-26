@@ -59,7 +59,14 @@ act(out, cam, t, 50, COLONEL, "col", at, HERO, { talk: lipsync(words, 5.1, 6.4) 
 | crossfade | time passes (once at most) |
 
 `TRANS = { 4: { kind: "whip", dir: 1 } }` leads INTO shot 4. Put quick actions (a grab, a jump) in `FAST` windows for motion
-blur. Blur is for fast things only; 30 fps stays. Each transition gets a whoosh in the mix, peaking on the cut.
+blur. 30 fps stays.
+**Blur rule (user, 2026-12-26: "some frames are blurry")**: a paused frame must look clean.
+- Never blur text, the countdown, a face that is acting or a held pose. On-screen lettering only through `pin()` (always sharp).
+- Motion blur only on designed transitions and at most 3 `FAST` windows of about 0.1-0.2 s; max 5 % of all frames; `SHUTTER` <= 0.3.
+- Background softness `cInf` max 4 (0 for wide shots). `npm run pace` checks both limits: fix every LOOK line.
+- Before the final: full-size stills of every shot with text, plus a frame either side of each transition.
+
+Each transition gets a whoosh in the mix, peaking on the cut.
 
 ## 4. Composition
 - **One focus per shot.** Hero fills 45-70 % of the frame height, inside SAFE, above the caption. Squint test: at thumbnail size

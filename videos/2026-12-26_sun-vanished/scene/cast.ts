@@ -2,7 +2,7 @@
 import * as THREE from "three";
 import { Beat, PerformOpts, perform, spring, track } from "../../../src/engine/perform";
 import { CamInfo, Stage, blob, person, q, setLightName } from "../../../src/engine/cards";
-import { focusVeil, foreground } from "../../../src/library/environments/depth";
+import { focusVeil, foreground, pin } from "../../../src/library/environments/depth";
 import { DAD, Outfit, Pen, TOON } from "../../../src/library/characters/people";
 import { fxShout } from "../../../src/library/characters/labels";
 import { fxSpeech } from "../../../src/library/characters/bubbles";
@@ -33,11 +33,6 @@ const fx = (out: Stage, key: string, cw: number, ch: number, draw: (p: Pen) => v
 const held = (out: Stage, cam: CamX, key: string, cw: number, ch: number, draw: (p: Pen) => void, hand: V3, w: number, rot: number, off: [number, number]) => {
   const h = (w * ch) / cw, x = -off[0] * w, y = -off[1] * h, X = x * Math.cos(rot) - y * Math.sin(rot), Y = x * Math.sin(rot) + y * Math.cos(rot);
   fx(out, key, cw, ch, draw, [hand[0] + cam.right.x * X, hand[1] + Y, hand[2] + cam.right.z * X], w, rot);
-};
-/** pinned to the frame: u, v in -1..1, size = part of the frame width */
-const pin = (out: Stage, cam: CamX, key: string, cw: number, ch: number, draw: (p: Pen) => void, u: number, v: number, size: number, rot = 0) => {
-  const d = 0.8, hh = d * Math.tan((cam.fov * Math.PI) / 360), hw = hh * 0.5625, p = cam.pos.clone().addScaledVector(cam.fwd, d).addScaledVector(cam.right, u * hw).addScaledVector(cam.up, v * hh);
-  fx(out, key, cw, ch, draw, [p.x, p.y, p.z], size * 2 * hw, rot);
 };
 const shout = (out: Stage, cam: CamX, t: number, t0: number, text: string, u: number, v: number, size: number, fill?: string, rot = 0) => { const s = spring(t - t0, 4, 0.42); if (s > 0) pin(out, cam, `sh|${text}|${fill}`, 800, 360, (p) => fxShout(p, text, fill), u, v, size * (1 + 1.1 * Math.max(0, 1 - s)) * Math.min(1, (t - t0) * 20 + 0.2), rot); };
 // seconds left on the clock, run like a time-lapse

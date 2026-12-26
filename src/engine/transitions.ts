@@ -31,7 +31,7 @@ export const makeTransitions = (camAt: (id: number, f: number) => Cam, shots: Sh
   };
   /** sub-frames to blend at frame f (1 = none). `fast` = extra windows in seconds for quick actions */
   const blurAt: BlurAt = (f) => {
-    for (const s of shots) if (list[s.id] && f >= s.a - 4 && f < s.a + 4) return Math.abs(f - s.a + 0.5) < 2.6 ? 26 : 12;
+    for (const s of shots) if (list[s.id] && f >= s.a - 3 && f < s.a + 3) return Math.abs(f - s.a + 0.5) < 1.6 ? 20 : 10;
     for (const [a, b] of fast) if (f >= a * FPS && f <= b * FPS) return 8;
     return 1;
   };

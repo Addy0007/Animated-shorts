@@ -19,5 +19,7 @@ T(avg >= 1.4 && avg <= 2.8, "average shot", avg.toFixed(1) + " s", "1.4-2.8 s");
 T(sd / avg >= 0.28, "rhythm variation", (sd / avg).toFixed(2), "too even: cluster quick cuts, then hold before the joke");
 T(trans >= 2 && trans <= 6, "designed transitions", trans, "3-5 with a reason (whip / into / drop / pull / crossfade)");
 T(total - (words.at(-1)?.e ?? 0) <= 1.3, "tail after last word", (total - (words.at(-1)?.e ?? 0)).toFixed(1) + " s", "end within ~1 s so it loops");
+if (S.blurAt) { let n = 0; for (let f = 0; f < S.TOTAL; f++) if (S.blurAt(f) > 1) n++; T(n / S.TOTAL <= 0.05, "motion-blurred frames", ((100 * n) / S.TOTAL).toFixed(1) + " %", "user dislikes blur: max 5 %, drop FAST windows or transitions"); }
+if (S.DOF) { const m = Math.max(...S.DOF.map((d) => d.cInf)); T(m <= 4, "background softness", m, "cInf max 4: the set must stay readable"); }
 const wpm = words.length / ((words.at(-1)?.e ?? 60) / 60); T(wpm >= 145 && wpm <= 190, "voice pace", wpm.toFixed(0) + " wpm", "145-190");
 console.log(`\n${slug}: ${len.length} shots\n${out.join("\n")}\n\n  ${len.map((l, i) => S.SHOTS[i].id + ":" + "#".repeat(Math.max(1, Math.round(l * 4)))).join("\n  ")}\n`);

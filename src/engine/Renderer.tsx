@@ -57,8 +57,8 @@ const makeBloom = () => {
   return b;
 };
 
-/** shutter length in frames: 0.6 = a little more than film's half frame, reads as cartoon smear */
-const SHUTTER = 0.6;
+/** shutter length in frames. 0.6 looked smeared to the user (2026-12-26): keep it at 0.3 or less */
+const SHUTTER = 0.3;
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 
 const useKit = (scene: SceneDef) => {
@@ -88,12 +88,15 @@ const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def
   // [bloom + tone map + grade (+ grain)] merged, MSAA 4.
   const { gl, size } = useThree();
   const shutter = useMemo(() => (def.blurAt ? new ShutterPass() : null), [def]);
+  const lensPasses = useMemo<EffectPass[]>(() => [], []);
   const composer = useMemo(() => {
     const c = new EffectComposer(gl, { multisampling: 4, frameBufferType: THREE.HalfFloatType });
     c.addPass(new RenderPass(scene, camera));
     if (on.ink) c.addPass(fx.ink as unknown as Pass);
-    if (on.lens && on.pre) c.addPass(new EffectPass(camera, fx.lens.pre));
-    if (on.lens) c.addPass(new EffectPass(camera, fx.lens.main));
+    lensPasses.length = 0;
+    if (on.lens && on.pre) lensPasses.push(new EffectPass(camera, fx.lens.pre));
+    if (on.lens) lensPasses.push(new EffectPass(camera, fx.lens.main));
+    lensPasses.forEach((p) => c.addPass(p));
     const last: Effect[] = [];
     if (on.bloom) last.push(fx.bloom);
     last.push(fx.tone);
@@ -102,7 +105,7 @@ const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def
     c.addPass(new EffectPass(camera, ...last));
     if (shutter) c.addPass(shutter);
     return c;
-  }, [gl, scene, camera, fx, on, shutter]);
+  }, [gl, scene, camera, fx, on, shutter, lensPasses]);
   useEffect(() => () => composer.dispose(), [composer]);
   useEffect(() => { composer.setSize(size.width, size.height); }, [composer, size.width, size.height]);
   useFrame((_, delta) => {
@@ -125,6 +128,8 @@ const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def
     if (d.focus) fpt.set(...d.focus(at)); else fpt.copy(target);
     fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
     fx.lens.cInf = d.cInf;
+    // worlds change near / far per shot, but an EffectPass copies them only once: without this every depth is wrong and faces go soft
+    for (const p of lensPasses) (p.fullscreenMaterial as unknown as { copyCameraSettings: (c: THREE.Camera) => void }).copyCameraSettings(cam);
   };
   pose(f);
   gradeFor(fx.grade, def.lightOf(id));

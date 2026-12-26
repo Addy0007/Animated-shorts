@@ -79,6 +79,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 - **Characters act**: `perform()` beats for every human (skill section 2), a new beat every 0.5-1 s. Never arms down.
 - **~2-3 s per shot, camera always moving**; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
 - **Text only as short `fxShout` lettering** (1-2 words, a few times); no boxes, never repeat the caption.
+- **No visible blur** (user rule, 2026-12-26): text and acting faces always sharp (`pin()` for all on-screen text), motion blur max 5 % of frames, background softness `cInf` max 4. `npm run pace` checks it; details in the skill, section 3.
 - Look at stills at full size before the draft, then at the draft in motion.
 
 ## Mac notes

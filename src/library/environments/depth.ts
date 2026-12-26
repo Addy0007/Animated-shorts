@@ -39,3 +39,10 @@ const fxFg = (p: Pen, kind: FgKind, col: string) => {
   }
   g.restore();
 };
+
+/** lettering or an icon pinned to the frame: u, v in -1..1, size = part of the frame width. Always use this for on-screen text: it sits
+ *  0.5 m from the lens, where the lens blur is switched off (HUD in post/lensblur.ts), so it can never go soft. */
+export const pin = (out: Stage, cam: Basis, key: string, cw: number, ch: number, draw: (p: Pen) => void, u: number, v: number, size: number, rot = 0) => {
+  const d = 0.5, hh = d * Math.tan((cam.fov * Math.PI) / 360), hw = hh * 0.5625, p = cam.pos.clone().addScaledVector(cam.fwd, d).addScaledVector(cam.right, u * hw).addScaledVector(cam.up, v * hh), w = size * 2 * hw;
+  out.fx.push({ key, cw, ch, draw, x: p.x, y: p.y, z: p.z, w, h: (w * ch) / cw, rot });
+};

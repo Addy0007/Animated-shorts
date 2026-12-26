@@ -28,7 +28,7 @@ curly cord (`hold`, `cord`), pointing finger, trailing Santa hat / hair tuft, ho
 shirt). First used: videos/_lab.
 
 ### Depth — `environments/depth.ts`
-`focusVeil` (dark veil behind the hero), `foreground` (blurred leaves / pine / cable / shoulder / blob in front of the lens). First used: videos/_lab.
+`focusVeil` (dark veil behind the hero), `foreground` (blurred leaves / pine / cable / shoulder / blob in front of the lens), `pin` (on-screen lettering, never blurred: use it for ALL text on screen). First used: videos/_lab.
 
 ## Animals — `characters/animals.ts`
 | Item | Notes | First used |

@@ -26,5 +26,5 @@ export const TRANS: Record<number, Trans> = {};
 export const FAST: [number, number][] = [];
 export const { camAt, blurAt } = makeTransitions(makeCams(CAMS, makeKicks(KICKS)).camAt, SHOTS, TRANS, FAST);
 
-export const DOF: Dof[] = [{ f: 0, cInf: 8 }];
+export const DOF: Dof[] = [{ f: 0, cInf: 4 }];
 export const dofAt = makeDof(DOF);

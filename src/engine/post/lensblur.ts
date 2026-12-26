@@ -19,8 +19,10 @@ uniform float cInf;       // blur-disc radius (px at 1080x1920) of things at inf
 uniform float nearScale;  // extra blur for things in front of the focus plane
 uniform float maxCoC;     // px at 1080x1920
 #define GOLDEN 2.39996323
+#define HUD 0.6                 // anything nearer than this (m) is on-screen lettering (pin(), 0.5 m): always sharp
 
 float cocAt(float d, float s) {               // signed CoC radius in output px
+  if (d < HUD) return 0.0;
   float c = cInf * s * (1.0 - focus / max(d, 1e-3));
   if (c < 0.0) c *= nearScale;
   return clamp(c, -maxCoC * s, maxCoC * s);
