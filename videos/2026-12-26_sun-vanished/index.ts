@@ -9,7 +9,7 @@ const video: VideoDef = {
   folder: "2026-12-26_sun-vanished",
   title: "What If the Sun Vanished Right Now?",
   scene,
-  coverFrame: 674,
+  coverFrame: 17,
   words,
   captions: { emphasis: ["sun", "vanished.", "eight", "twenty", "Click.", "moon.", "borrowing", "thirty", "freezing.", "seventy.", "never", "eight", "old."] }, // words that always get the accent colour, e.g. ["lost", "birds"]
   qa: {
