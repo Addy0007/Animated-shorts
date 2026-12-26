@@ -1,0 +1,83 @@
+---
+name: toonout-short
+description: Direct, animate and edit a toonout.shorts cartoon short like a professional video designer - hook, shot rhythm, character acting, transitions, motion blur, focus, captions, loop. Use whenever making, restyling, animating or reviewing a short in my-shorts, or when the user says a video looks stiff, slow, boring, flat or not catchy.
+---
+
+# Toonout short: direct it, then animate it
+
+Project: `~/Desktop/Work/my-shorts` (its `CLAUDE.md` has the pipeline, commands and rules; read it too). This skill is how a
+short should LOOK and MOVE. Living example of every technique: `videos/_lab/index.ts` (`npm run draft -- motion-lab`).
+
+The rule behind all others: **the viewer decides in 2 seconds, then again at every shot.** Each shot shows one idea, somebody
+acts it out, and something changes before the eye gets bored.
+
+## 1. Before building: write the shot list (in the video's notes.md)
+One row per shot: time · what the viewer must look at · who does what (verb) · framing · how we enter it. Reject a row if:
+- the verb is "stands", "talks" or "is": give them something to do with their hands or a reaction to have;
+- the picture only repeats the narration: show the consequence, the reaction or the joke;
+- framing equals the previous shot: alternate close-up / wide / low / over-the-shoulder / insert of an object.
+
+**Hook (0-2 s):** open on the strangest picture in the story, already moving on frame 0, voice by 0.3 s, a reaction or
+reframe before 2 s. No establishing shot, no title card, nobody simply standing in a room.
+(The hotline video opened on a kid in a living room; it should have opened on the red phone screaming.)
+
+**Rhythm:** average 1.4-2.8 s per shot, but never even. Cluster quick cuts (0.7-1.2 s) as it builds, then HOLD (about 0.5 s of
+stillness, idle only) right before the punchline. **Ending:** the last shot matches the first (same framing, object or
+gesture) and the voice ends within 1 s of the end, so the replay is seamless.
+Check with `npm run pace -- <slug>`; fix or justify every LOOK line.
+
+## 2. Acting: `src/engine/perform.ts` (never `person()` with a bare expression)
+Write beats, not poses. The engine adds the wind-up, arcs, overshoot, settle, late head / hat / hair, blinks and idle life.
+```ts
+const HERO: Beat[] = [
+  { t: 0, expr: "smile", L: "hips", R: "hips" },
+  { t: 1.3, expr: "shock", hop: 0.09, L: "shrug", R: "shrug", lean: -4, look: 1, speed: 1.5 },
+  { t: 2.0, R: [0.84, 0.3], lean: 9, look: 1 },                        // reach (custom hand target)
+  { t: 2.3, R: "ear", hold: "phone_red", cord: [0.98, 0.62], hit: 0.06 }, // grab
+];
+act(out, cam, t, 50, COLONEL, "col", at, HERO, { talk: lipsync(words, 5.1, 6.4) }); // act() is in the template's cast.ts
+```
+- Hands: `hang hips ear chest belly chin cheek face up cheer out shrug point pointUp desk salute stop` or `[x, y]`.
+- **A beat every 0.5-1 s for the hero.** Look first, then the head, then the body, then the hand: stagger them 2-4 frames.
+- Three-step action: anticipation (pull back) -> action -> reaction. A big reaction needs a still moment before it.
+- `hop` 0.05-0.12 for surprise or joy, `hit` for impacts, `speed` 1.4-2 for snaps and 0.5-0.7 for heavy or sad.
+- One hero moves big; others react 2-4 frames later and smaller. Never everybody in sync.
+- Someone quoted on screen lip-syncs: `lipsync(words, from, to)`. The narrator does not.
+- Land the action on the word (0-3 frames early), using voice/words.json.
+- `perform()` drives front-view humans. Animals, vehicles, props and side views: use `track()` / `spring()` / `windup()` from
+  the same file for the same feel. No linear moves, no value that jumps.
+
+## 3. Transitions and blur: `src/engine/transitions.ts`
+3-5 designed ones per video; every other change is a plain cut on a word. Each needs a reason:
+| kind | reason |
+|---|---|
+| `whip` | meanwhile, somewhere else; answer to a look (pan the way they look) |
+| `into` | dive into an object, a map, a mind |
+| `pull` | reveal: it was part of something bigger |
+| `drop` | fall, sky to ground, bad news |
+| match cut | same shape in the same screen place (phone dial -> radar); just align the two cameras |
+| crossfade | time passes (once at most) |
+
+`TRANS = { 4: { kind: "whip", dir: 1 } }` leads INTO shot 4. Put quick actions (a grab, a jump) in `FAST` windows for motion
+blur. Blur is for fast things only; 30 fps stays. Each transition gets a whoosh in the mix, peaking on the cut.
+
+## 4. Composition
+- **One focus per shot.** Hero fills 45-70 % of the frame height, inside SAFE, above the caption. Squint test: at thumbnail size
+  you must still see who and what.
+- **Three layers:** something soft in front (`foreground()`), hero, calm background. `focusVeil(out, cam, heroChest, 0.8)`
+  darkens a busy set behind the hero (`src/library/environments/depth.ts`). Not both in every shot.
+- Hero's colour must be the opposite of the set's (yellow on teal). One accent colour, kept for the thing that matters.
+- If someone grabs or points at an object, the object is fully in frame.
+- Camera always drifts a little; push in on tension, pull back on reveals. Never move the camera and the hero big together.
+- Words on screen: 1-2 as `fxShout`, 3 times at most. Captions (72 px, springy) are automatic: leave their band clear.
+- **Mascot `TOON`** (red cap, orange shirt: the profile picture): put them in every video as witness, victim or the one who asks
+  the question. Never change the colours.
+
+## 5. Review like an editor (in this order, fix before the final render)
+1. `npm run pace`, then stills of every shot at full size: focus, hands, crop, eyeline, veil edges.
+2. `npm run draft`, then look at the MOTION: tile consecutive frames of each key action
+   (`ffmpeg -i draft.mp4 -vf "select='between(n,A,B)',scale=300:-1,tile=7x3" -fps_mode vfr -frames:v 1 x.jpg`).
+   Look for pops (a pose or face that changes in one frame), dead shots (tiles all alike) and hands lost on a dark ground.
+3. First 2 s and last 1 s side by side: would you stay, and does it loop?
+4. Ask of each shot "what if I delete it?" If nothing is lost, delete it.
+Say honestly what was only seen as frames, and that audio was not heard.

@@ -53,6 +53,8 @@ const curve = (a: P2, k: P2, b: P2, n = 10): P2[] => {
 export const RIFLEMAN: Outfit = { jacket: "#357650", pants: "#3d4440", boots: INK, hat: "shako", belt: "#f1efe6", buttons: "#d9dde0", rifle: true };
 export const OFFICER: Outfit = { ...RIFLEMAN, hat: "shako_tall", buttons: "#e8c45a", sash: "#c0353a", sword: true, moustache: "#4a3020", rifle: false, belt: null, build: "stout" };
 export const KID: Outfit = { jacket: "#f08a2c", pants: "#3b5b9a", boots: "#f4f1ea", hat: "cap", cap: "#e2453c", build: "kid" };
+/** the channel's recurring character: the red-cap kid from the profile picture and banner. Never change the colours. */
+export const TOON: Outfit = KID;
 export const PARENT: Outfit = { jacket: "#7b5ac9", pants: "#3b3f52", boots: "#5a3b2a", hat: "hair", hair: "#5a3b2a" };
 export const SKINS = [SKIN, "#f5c9a0", "#ecd0b6", "#c99067"];
 // ---- Emu War cast (1932): ex-soldier wheat farmer, two gunners, the major ----
@@ -331,6 +333,68 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
   if (expr === "nervous") p.ell(cx + 40 * u * (facing || 1), cy - 22 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
 };
 
+// ---------------- acting face: every expression can melt into every other one ----------------
+/** mouth as numbers (in u): half width, corner y, middle of the upper / lower lip, wobble, teeth, tongue. + = down */
+type MouthP = { w: number; c: number; t: number; b: number; wave: number; teeth: number; tongue: number };
+const M = (w: number, c: number, t: number, b: number, wave = 0, teeth = 0, tongue = 0): MouthP => ({ w, c, t, b, wave, teeth, tongue });
+const MOUTHS: Record<MouthK, MouthP> = {
+  dash: M(5.5, 0, 0, 0), frown: M(6.5, 2.4, -0.8, -0.8), smirk: M(7, -2, 1, 1), smile: M(8, -2, 1.6, 1.6), smileWide: M(11, -2.6, 2.2, 2.2),
+  grin: M(12, -1.5, -1, 7, 0, 1), laugh: M(16, -1, 0, 12, 0, 1, 1), o: M(3.6, 0, -4, 4), O: M(9, 2, -9, 13), wave: M(9, 0, 0, 0, 1.5),
+  teeth: M(12, 0, -4.5, 4.5, 0, 2), lick: M(8, -2, 1.6, 1.6),
+};
+const mixM = (a: MouthP, b: MouthP, k: number): MouthP => {
+  const o = {} as MouthP; for (const n of Object.keys(a) as (keyof MouthP)[]) o[n] = a[n] + (b[n] - a[n]) * k; return o;
+};
+const mouthP = (p: Pen, m: MouthP, mx: number, my: number, u: number) => {
+  const open = Math.max(0, m.b - m.t), rnd01 = clamp(open / 5, 0, 1), N = 20, top: P2[] = [], bot: P2[] = [];
+  for (let i = 0; i <= N; i++) {
+    const x = -1 + (2 * i) / N, e = (1 - x * x) * (1 - rnd01) + Math.sqrt(1 - x * x) * rnd01, wv = m.wave * (1 - rnd01) * Math.sin(i * 0.95 + 0.4);
+    top.push([mx + x * m.w * u, my + (m.c + (m.t - m.c) * e + wv) * u]); bot.push([mx + x * m.w * u, my + (m.c + (m.b - m.c) * e + wv) * u]);
+  }
+  if (open < 1) return p.stroke(top, 4 * u);
+  const ring = [...top, ...bot.reverse()];
+  p.poly(ring, MOUTH, 0);
+  p.clip(ring, () => {
+    if (m.tongue > 0.05 || open > 9) p.ell(mx + u, my + (m.b + 1.5) * u, m.w * 0.55 * u, open * 0.36 * u, TONGUE, 0);
+    if (m.teeth > 0.05) { const h = m.teeth > 1 ? open : 3.4 * Math.min(1, m.teeth); p.poly([[mx - m.w * u, my + (Math.min(m.t, m.c) - 1) * u], [mx + m.w * u, my + (Math.min(m.t, m.c) - 1) * u], [mx + m.w * u, my + (m.t + h) * u], [mx - m.w * u, my + (m.t + h) * u]], WHITE, 0); }
+    if (m.teeth > 1.5) for (const j of [-1, 0, 1]) p.stroke([[mx + j * 6 * u, my + m.t * u], [mx + j * 6 * u, my + m.b * u]], 1.5 * u);
+  });
+  p.poly(ring, null, 3.2 * u);
+};
+/** the face of an acting character: from `a` to `b` by k (eyes shut on the way through, brows and mouth slide), talking
+ *  mouth on top, smooth blinks. k may pass 1 a little: the new expression pops, then settles. */
+const faceAct = (p: Pen, cx: number, cy: number, W: number, A: Act, expr: Expr, facing: number, look: number, lid: number, low: boolean,
+  skin: string, moustache?: string, stout = false) => {
+  const u = W / 100, a = FACE[A.from ?? expr], b = FACE[expr], k = A.k ?? 1, kc = clamp(k, 0, 1), F = k < 0.5 ? a : b;
+  const fx = cx + 7 * u * facing + (A.fx ?? 0) * u, fy = cy + (A.fy ?? 0) * u;
+  const same = a.eye[0] === b.eye[0] && a.eye[1] === b.eye[1];
+  const open = (same ? 1 : k < 0.5 ? 1 - 1.8 * k : 0.1 + 1.8 * (k - 0.5)) * (F.eye[0] === "happy" || F.eye[0] === "squeeze" ? 1 : 1 - 0.92 * clamp(lid, 0, 1)); // closed-smile eyes do not blink
+  const ang = p.rot ? p.rot[0] : 0, g = p.g;
+  const oI = a.brow[0] + (b.brow[0] - a.brow[0]) * k, oO = a.brow[1] + (b.brow[1] - a.brow[1]) * k;
+  for (const side of [-1, 1]) {
+    const x = fx + side * (F.eye[0] === "shock" ? 12 : 13) * u, kind = F.eye[(facing ? side === facing : side > 0) ? 1 : 0];
+    const [ex, ey] = p.P(x, fy), sy = Math.max(0.08, open);
+    if (open < 0.24 && kind !== "happy" && kind !== "squeeze") eye(p, "dash", x, fy + 1.5 * u, u, side, 0, skin); // shut: a full-weight line, never a hairline
+    else {
+    g.save(); g.translate(ex, ey); g.rotate(ang); g.scale(1 + 0.12 * (1 - Math.min(1, sy)), sy); g.rotate(-ang); g.translate(-ex, -ey);
+    eye(p, kind, x, fy, u, side, look * 1.4, skin);
+    g.restore(); }
+    // brows ride on the forehead, or just under a low fringe / cap so they never land on the hat
+    const by = fy - (low ? (F.eye[0] === "shock" ? 13.5 : 12) : 20) * u, m = low ? 0.55 : 1.15;
+    taper(p, [x - side * 8.5 * u, by + oI * m * u], [x + side * 8.5 * u, by + oO * m * u], 5 * u, 2.6 * u);
+  }
+  let m = mixM(MOUTHS[a.mouth], MOUTHS[b.mouth], k);
+  if (A.talk !== undefined) {
+    const v = clamp(A.talk, 0, 1), r = clamp(A.round ?? 0, 0, 1), w = clamp(m.w, 6, 12);
+    m = mixM({ ...m, w, b: m.t + Math.min(1.5, m.b - m.t), teeth: 0, tongue: 0, wave: 0 }, M(w * (1.05 - 0.5 * r), m.c * 0.5, m.t - 3 * v - 2 * r, m.t + 11 * v + 1, 0, 1 - r, 0.6), Math.min(1, v * 1.6));
+  }
+  const mx = fx + u * facing, my = fy + 20 * u;
+  mouthP(p, m, mx, my, u);
+  if (moustache) for (const s of [-1, 1])
+    taper(p, [mx + s * 1.5 * u, fy + 12.5 * u], [mx + s * (stout ? 19 : 15) * u, fy + (stout ? 10.5 : 15) * u], stout ? 5.5 * u : 4.5 * u, 1.6 * u, moustache);
+  if (expr === "nervous" && kc > 0.6) p.ell(cx + 40 * u * (facing || 1), cy - 22 * u + (A.sweat ?? 0) * 26 * u, 3 * u, 5 * u, "#9fd4ff", 2 * u);
+};
+
 /** profile face (facing screen-right): one eye, brow, nose tick, mouth near the front edge; no skin bump nose, no ear */
 const faceSide = (p: Pen, hx: number, hy: number, W: number, expr: Expr, lid: number, brim: boolean, skin: string, moustache?: string, stout = false) => {
   const u = W / 100, F = FACE[expr], ex = hx + 27 * u, ey = hy;
@@ -368,7 +432,8 @@ const hatBehind = (p: Pen, o: Outfit, H: Blob, cx: number, hc: number, light: nu
 };
 
 const hx_ = (cx: number, d: number) => cx + d;
-const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, light: number, seed: number, facing: number, side: boolean) => {
+const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, light: number, seed: number, facing: number, side: boolean, acting?: P2) => {
+  const drag = acting ?? [0, 0];
   const W = 2 * H.a, HH = 2 * H.b, u = W / 100, crown = hc - H.b, ow = 0.85 * 5 * u;
   const a = H.rot + rad(4 * (rnd(seed, 20) - 0.5)); // tilt with the head, +-2 deg extra
   const R = (pts: P2[]) => rotPts(pts, a, cx, hc);
@@ -398,7 +463,7 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
       p.ell(tx, ty, 7 * u, 7 * u, "#2b7a4b", 2.5 * u); // green tuft
     }
   } else if (o.hat === "cap" || o.hat === "hair") {
-    const cut = crown + (o.hat === "cap" ? 0.3 : 0.42) * HH;
+    const cut = crown + (o.hat === "cap" ? (acting ? 0.22 : 0.3) : 0.42) * HH; // acting: cap a little higher, so the brows can move under the visor
     const keep = (x: number, y: number) => y < cut || (side && o.hat === "hair" && x < cx - 6 * u && y < hc + 0.42 * H.b);
     // start the arc at the first kept point after a dropped one, so the kept run is contiguous and the cut closes it
     const n = hp.length, startIdx = Math.max(0, hp.findIndex(([x, y], i) => keep(x, y) && !keep(hp[(i + n - 1) % n][0], hp[(i + n - 1) % n][1])));
@@ -472,13 +537,14 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
   } else if (o.hat === "santa") {
     // red cone flopping to one side, white fur band, pompom
     const col = o.cap ?? "#d8323a", yb = crown + 0.24 * HH, s = side ? -1 : (facing || 1), deg = (a * 180) / Math.PI;
-    const cone = R([[cx - 50 * u, yb], [cx - 34 * u, yb - 0.38 * HH], [cx + s * 10 * u, yb - 0.62 * HH], [cx + s * 58 * u, yb - 0.5 * HH],
-      [cx + s * 66 * u, yb - 0.34 * HH], [cx + s * 34 * u, yb - 0.4 * HH], [cx + 46 * u, yb]]);
+    const [dx, dy] = [drag[0] * u, drag[1] * u]; // the floppy tip trails behind the head
+    const cone = R([[cx - 50 * u, yb], [cx - 34 * u, yb - 0.38 * HH], [cx + s * 10 * u + 0.45 * dx, yb - 0.62 * HH + 0.3 * dy], [cx + s * 58 * u + 0.9 * dx, yb - 0.5 * HH + 0.9 * dy],
+      [cx + s * 66 * u + dx, yb - 0.34 * HH + dy], [cx + s * 34 * u + 0.5 * dx, yb - 0.4 * HH + 0.4 * dy], [cx + 46 * u, yb]]);
     p.shadedFill(cone, col, mul(col, SH_CLOTH), light, 50 * u, 0.4);
     p.poly(cone, null, ow);
     const [bx, by] = R([[cx + (side ? 4 * u : 0), yb]])[0];
     p.ell(bx, by, 56 * u, 0.1 * HH, "#f6f3ee", ow, 0, 360, deg);
-    const [px, py] = R([[cx + s * 66 * u, yb - 0.3 * HH]])[0];
+    const [px, py] = R([[cx + s * 66 * u + 1.1 * dx, yb - 0.3 * HH + 1.1 * dy]])[0];
     p.ell(px, py, 12 * u, 12 * u, "#f6f3ee", ow * 0.8);
   } else if (o.hat === "bonnet") {
     const [bx, by] = R([[cx + (side ? 6 * u : 0), crown + 0.16 * HH]])[0];
@@ -495,6 +561,24 @@ export type Arms = [P2[], P2[]];
 /** "phone" / "phone_red": handset held to the ear by the screen-right hand */
 export type Prop = null | "icecream" | "shako" | ["hammer", number] | "beg" | "notebook" | "salute" | "hips" | "phone" | "phone_red";
 
+/** Acting layer (src/engine/perform.ts fills it in): hand targets with bending elbows, melting expressions, talking
+ *  mouth, trailing hat / hair. Hands: x in head widths from the body centre (+ = screen right), y in head heights from the
+ *  shoulder (+ = down). Hanging is about [0.46, 0.92]; the ear is [0.53, -0.5]. */
+export type Hold = "phone" | "phone_red";
+export type Act = {
+  L?: P2; R?: P2; hold?: Hold; /** handset angle in degrees (0 = upright at the ear) */ holdA?: number;
+  /** curly phone cord from the handset to this point (same units as the hands) */ cord?: P2; cordWave?: number;
+  /** screen-right / left hand points a finger along the forearm */ pointR?: number; pointL?: number;
+  from?: Expr; k?: number; talk?: number; round?: number; fx?: number; fy?: number; sweat?: number;
+  /** hat tip / hair tuft trailing [x, y] and hat hopping off the head, in % of the head width */ drag?: P2; hatUp?: number;
+};
+/** two-bone arm: elbow falls outward and down, stretches a little when the target is out of reach */
+const elbow = (S: P2, Hd: P2, side: number, l: number): P2 => {
+  const dx = Hd[0] - S[0], dy = Hd[1] - S[1], d = Math.max(1, Math.hypot(dx, dy)), nx = dy / d, ny = -dx / d;
+  const h = Math.sqrt(Math.max(0, l * l - Math.min(d / 2, l) ** 2)), s = clamp((nx * side + ny * 0.6) * 3, -1, 1);
+  return [(S[0] + Hd[0]) / 2 + nx * h * s, (S[1] + Hd[1]) / 2 + ny * h * s];
+};
+
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
   stout: { a: 118, torso: 1.15, legs: 1.32, tw: 0.92 },
@@ -506,6 +590,7 @@ export type FrontOpts = {
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
+  act?: Act;
 };
 
 const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
@@ -515,7 +600,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1 } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, act } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
@@ -614,7 +699,21 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
-  const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); };
+  // acting: the hands go where the performance puts them (over the torso, over the face or behind, by position)
+  const late: Arm[] = [];
+  if (act) for (const side of [-1, 1]) {
+    const h = side < 0 ? act.L : act.R; if (!h) continue;
+    const S = sh(side), Hd: P2 = [tcx + h[0] * W, S[1] + h[1] * HH], a: Arm = { pts: [S, elbow(S, Hd, side, 0.5 * HH), Hd], front: Math.abs(h[0]) < 0.36 };
+    const i = arms.findIndex((q) => Math.sign(q.pts[0][0] - tcx) === side); if (i >= 0) arms.splice(i, 1);
+    if (h[1] < -0.08 && Math.abs(h[0]) < 0.48) late.push(a); else arms.push(a);
+  }
+  const drawArm = (a: Arm) => {
+    const line = curve(a.pts[0], a.pts[1], a.pts[2], act ? 18 : 10);
+    if (act) { p.stroke(line, 9.4 * u, INK); p.stroke(line, 5.4 * u, mul(o.jacket, SH_CLOTH)); } else p.stroke(line, 5.2 * u, armCol);
+    const [, E, Q] = a.pts, pt = act && (a.pts[0][0] > tcx ? act.pointR : act.pointL);
+    if (pt) { const l = Math.hypot(Q[0] - E[0], Q[1] - E[1]) || 1; p.stroke([Q, [Q[0] + ((Q[0] - E[0]) / l) * 13 * u * pt, Q[1] + ((Q[1] - E[1]) / l) * 13 * u * pt]], 7 * u); p.stroke([Q, [Q[0] + ((Q[0] - E[0]) / l) * 13 * u * pt, Q[1] + ((Q[1] - E[1]) / l) * 13 * u * pt]], 3.4 * u, skin); }
+    if (act) p.ell(Q[0], Q[1], 6.6 * u, 6.2 * u, skin, 2.6 * u); else p.dot(Q[0], Q[1], 5.5 * u); // acting hands are skin-coloured mitts: they must read on any background
+  };
   // behind the body: rifle, sword, arms
   if (rifle) {
     p.band([R0, R1], "#7a4b2a", 5 * u, 1.5 * u, "round");
@@ -694,14 +793,37 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
   p.inkRing(hp, ow, thick);
   if (o.beard) beard(p, H, 300, hc, o.beard, ow);
-  hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
+  if (act) {
+    const up = o.hat === "hair" ? 0 : (act.hatUp ?? 0) * u, dr = act.drag ?? [0, 0];
+    if (o.hat === "hair") for (const [x, l] of [[-5, 13], [2, 17], [8, 11]]) { // tuft that trails behind the head
+      const r: P2 = [300 + x * u, crown + 3 * u]; p.stroke(curve(r, [r[0] + (x * 0.3 + 0.35 * dr[0]) * u, r[1] - 0.6 * l * u], [r[0] + (x * 0.8 + dr[0]) * u, r[1] - (l - 0.4 * dr[1]) * u]), 4.2 * u); }
+    hatOn(p, o, up ? hp.map(([x, y]) => [x, y - up] as P2) : hp, H, 300, hc - up, light, seed, facing, false, dr);
+  } else hatOn(p, o, hp, H, 300, hc, light, seed, facing, false);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "santa";
-  faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+  if (act) faceAct(p, 300, hc, W, act, expr, facing, look, lid, !!o.hat, skin, o.moustache, o.build === "stout");
+  else faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
   if (prop === "phone" || prop === "phone_red") {
     const c = prop === "phone_red" ? "#d8242f" : "#34343e", a: P2 = [300 + 47 * u, hc - 15 * u], b: P2 = [300 + 36 * u, hc + 33 * u], m: P2 = [300 + 60 * u, hc + 13 * u];
     p.stroke(curve(a, m, b), 12 * u, INK); p.stroke(curve(a, m, b), 8 * u, c);
     for (const e of [a, b]) { p.dot(e[0], e[1], 9.5 * u, INK); p.dot(e[0], e[1], 7.2 * u, c); }
     p.dot(300 + 54 * u, hc + 12 * u, 6.5 * u);
+  }
+  if (act) {
+    p.rot = A ? [rad(A), 300, hipY] : null;
+    for (const a of late) drawArm(a);
+    if (act.hold && act.R) { // the handset travels with the hand, trailing a curly cord
+      const S = sh(1), hx = tcx + act.R[0] * W, hy = S[1] + act.R[1] * HH, c = act.hold === "phone_red" ? "#d8242f" : "#34343e", an = rad(act.holdA ?? 0);
+      const [a, m, b] = rotPts([[hx - 7 * u, hy - 27 * u], [hx + 7 * u, hy + u], [hx - 16 * u, hy + 22 * u]], an, hx, hy);
+      if (act.cord) {
+        const e: P2 = [tcx + act.cord[0] * W, S[1] + act.cord[1] * HH], w = (act.cordWave ?? 0) * u, sag = Math.max(0, 0.5 * HH - 0.35 * Math.hypot(e[0] - b[0], e[1] - b[1]));
+        const base = curve(b, [(b[0] + e[0]) / 2 + 10 * u + w, (b[1] + e[1]) / 2 + sag], e, 90);
+        const coil = base.map(([x, y], i) => [x + 3.6 * u * Math.cos(i * 1.15), y + 2.6 * u * Math.sin(i * 1.15)] as P2);
+        p.stroke(coil, 4.4 * u, INK); p.stroke(coil, 2 * u, c);
+      }
+      p.stroke(curve(a, m, b), 12 * u, INK); p.stroke(curve(a, m, b), 8 * u, c);
+      for (const e of [a, b]) { p.dot(e[0], e[1], 9.5 * u, INK); p.dot(e[0], e[1], 7.2 * u, c); }
+      p.ell(hx + 3 * u, hy, 7 * u, 6.4 * u, skin, 2.6 * u);
+    }
   }
   p.rot = null;
 };

@@ -28,6 +28,7 @@ process.env.TEMP = process.env.TMP = process.env.TMPDIR = TMP;
 process.chdir(ROOT);
 
 const folderOf = (slug) => {
+  if (slug === "motion-lab") return "_lab"; // the engine's motion test (videos/_lab), drafts only
   const all = fs.readdirSync(path.join(ROOT, "videos")).filter((d) => /^\d{4}-\d{2}-\d{2}_/.test(d));
   const hit = all.filter((d) => d.slice(11) === slug);
   if (!hit.length) throw new Error(`no videos/<date>_${slug}/ folder (have: ${all.map((d) => d.slice(11)).join(", ")})`);

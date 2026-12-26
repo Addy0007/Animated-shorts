@@ -1,0 +1,23 @@
+// npm run pace -- <slug>   editor's rhythm check on the timeline, before any rendering (takes a second).
+import fs from "node:fs";
+import path from "node:path";
+import { buildSync } from "esbuild";
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), ".."), slug = process.argv[2];
+const dir = path.join(ROOT, "videos"), folder = slug === "motion-lab" ? "_lab" : fs.readdirSync(dir).filter((d) => d.slice(11) === slug).pop();
+if (!folder || !fs.existsSync(path.join(dir, folder, "scene/story.ts"))) { console.error(`no videos/<date>_${slug}/scene/story.ts`); process.exit(1); }
+const js = buildSync({ entryPoints: [path.join(dir, folder, "scene/story.ts")], bundle: true, format: "esm", write: false, logLevel: "error" }).outputFiles[0].text;
+const S = await import("data:text/javascript;base64," + Buffer.from(js).toString("base64"));
+const words = JSON.parse(fs.readFileSync(path.join(dir, folder, "voice/words.json"), "utf8")), FPS = 30;
+const len = S.SHOTS.map((s) => (s.b - s.a) / FPS), total = S.TOTAL / FPS, avg = len.reduce((a, b) => a + b, 0) / len.length;
+const sd = Math.sqrt(len.reduce((a, b) => a + (b - avg) ** 2, 0) / len.length), trans = Object.keys(S.TRANS ?? {}).length + Object.keys(S.XFADE ?? {}).length;
+const out = [], T = (ok, name, val, want) => out.push(`${ok ? "  ok  " : " LOOK "} ${name.padEnd(26)} ${String(val).padEnd(12)} ${ok ? "" : want}`);
+T(total >= 30 && total <= 45, "length", total.toFixed(1) + " s", "aim for 30-45 s, never over 60");
+T((words[0]?.s ?? 9) <= 0.3, "first word at", (words[0]?.s ?? NaN).toFixed(2) + " s", "start talking by 0.3 s");
+T(len[0] <= 2.2, "first cut at", len[0].toFixed(1) + " s", "cut or big change within 2 s");
+T(Math.max(...len) <= 3.6, "longest shot", `${Math.max(...len).toFixed(1)} s (#${S.SHOTS[len.indexOf(Math.max(...len))].id})`, "split it, or give it 2 reframes / reactions");
+T(avg >= 1.4 && avg <= 2.8, "average shot", avg.toFixed(1) + " s", "1.4-2.8 s");
+T(sd / avg >= 0.28, "rhythm variation", (sd / avg).toFixed(2), "too even: cluster quick cuts, then hold before the joke");
+T(trans >= 2 && trans <= 6, "designed transitions", trans, "3-5 with a reason (whip / into / drop / pull / crossfade)");
+T(total - (words.at(-1)?.e ?? 0) <= 1.3, "tail after last word", (total - (words.at(-1)?.e ?? 0)).toFixed(1) + " s", "end within ~1 s so it loops");
+const wpm = words.length / ((words.at(-1)?.e ?? 60) / 60); T(wpm >= 145 && wpm <= 190, "voice pace", wpm.toFixed(0) + " wpm", "145-190");
+console.log(`\n${slug}: ${len.length} shots\n${out.join("\n")}\n\n  ${len.map((l, i) => S.SHOTS[i].id + ":" + "#".repeat(Math.max(1, Math.round(l * 4)))).join("\n  ")}\n`);

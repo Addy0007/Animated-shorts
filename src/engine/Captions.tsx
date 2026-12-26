@@ -5,15 +5,16 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { FPS, SAFE, CAPTION_Y } from "./format";
+import { spring } from "./perform";
 
 export type Word = { w: string; s: number; e: number };
 export type CaptionStyle = {
   /** words (lower case, no punctuation) that always get the emphasis colour */
   emphasis?: string[];
   maxWords?: number;      // per card (default 3)
-  maxChars?: number;      // per card (default 22)
+  maxChars?: number;      // per card (default 17)
   y?: number;             // centre line (default CAPTION_Y)
-  size?: number;          // font px at 1080 wide (default 58)
+  size?: number;          // font px at 1080 wide (default 72)
   color?: string; active?: string; emph?: string;
   uppercase?: boolean;    // default true
 };
@@ -21,7 +22,7 @@ const norm = (w: string) => w.toLowerCase().replace(/[^a-z0-9']/g, "");
 
 /** split the words into caption cards: break on punctuation, pauses > 0.3 s, or when the card is full */
 export const toCards = (words: Word[], st: CaptionStyle = {}) => {
-  const maxW = st.maxWords ?? 3, maxC = st.maxChars ?? 22;
+  const maxW = st.maxWords ?? 3, maxC = st.maxChars ?? 17;
   const cards: Word[][] = [];
   let cur: Word[] = [];
   words.forEach((w, i) => {
@@ -46,28 +47,29 @@ export const Captions: React.FC<{ words: Word[]; style?: CaptionStyle }> = ({ wo
   }
   if (ci < 0) return null;
   const card = cards[ci];
-  const size = style.size ?? 58;
-  const pop = Math.min(1, (t - card[0].s) * FPS / 3); // 3-frame scale-in of the card
+  const size = style.size ?? 72;
+  const pop = spring(t - card[0].s + 1 / FPS, 5.2, 0.52); // springy scale-in of the card
   return (
     <AbsoluteFill>
       <div style={{
         position: "absolute", left: SAFE.left, width: SAFE.right - SAFE.left + 80, top: (style.y ?? CAPTION_Y) - size,
         display: "flex", flexWrap: "wrap", justifyContent: "center", gap: `${size * 0.05}px ${size * 0.42}px`,
-        transform: `scale(${0.85 + 0.15 * pop})`, transformOrigin: "50% 50%",
+        transform: `translateY(${(1 - pop) * size * 0.22}px) scale(${0.78 + 0.22 * pop})`, transformOrigin: "50% 50%",
       }}>
         {card.map((w, i) => {
           const on = t >= w.s && t < (card[i + 1]?.s ?? Infinity);
           const isE = emph.has(norm(w.w));
-          const k = on ? Math.min(1, (t - w.s) * FPS / 2) : 0;
+          // the spoken word swells and relaxes; the next word takes over as this one shrinks
+          const end = card[i + 1]?.s ?? Infinity, up = spring(t - w.s + 1 / FPS, 5, 0.45), dn = end === Infinity ? 0 : spring(t - end, 5, 1), k = up * (1 - dn);
           return (
             <span key={i} style={{
               fontFamily: "'Arial Black', 'Helvetica Neue', Helvetica, Arial, sans-serif", fontWeight: 900,
               fontSize: size, lineHeight: 1.12, letterSpacing: -1,
               textTransform: style.uppercase === false ? "none" : "uppercase",
               color: isE ? (style.emph ?? "#ff9a1f") : on ? (style.active ?? "#ffe14d") : (style.color ?? "#ffffff"),
-              WebkitTextStroke: `${size * 0.12}px #111`, paintOrder: "stroke fill",
-              textShadow: `0 ${size * 0.06}px ${size * 0.1}px rgba(0,0,0,0.55)`,
-              display: "inline-block", transform: `scale(${on ? 1.04 + 0.08 * (1 - k) : 1})`,
+              WebkitTextStroke: `${size * 0.17}px #17101f`, paintOrder: "stroke fill",
+              textShadow: `0 ${size * 0.07}px ${size * 0.04}px rgba(16,8,28,0.75), 0 0 ${size * 0.45}px rgba(16,8,28,0.5)`,
+              display: "inline-block", transform: `scale(${1 + 0.09 * k})`,
             }}>{w.w}</span>
           );
         })}

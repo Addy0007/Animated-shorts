@@ -56,7 +56,8 @@ export class World {
   private L: Lights[] = []; private fires: ((t: number) => void)[] = []; private alarmMat = hdr("#ff2a2a", 1); private alarms: THREE.Sprite[] = [];
   private redGlow = glow("#ff3a3a", 1.5, 0.8); private moonGlow = glow("#ffe6b0", 1300, 0.55); private blip = new THREE.Group(); private sweep: THREE.Mesh; private snow: THREE.Points;
 
-  constructor(_kit: Kit) {
+  /** `use` swaps the cast / cameras (videos/_lab re-stages this set) */
+  constructor(_kit: Kit, private use: { stage?: typeof stage; camAt?: typeof camAt } = {}) {
     const R = this.root;
     this.skyMat = new THREE.ShaderMaterial({
       uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() } },
@@ -176,12 +177,12 @@ export class World {
   private fx(i: number) { while (this.fxs.length <= i) this.fxs.push(new Fx(this.root)); return this.fxs[i]; }
 
   update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
-    const t = f / FPS, c = camAt(id, f);
+    const t = f / FPS, c = (this.use.camAt ?? camAt)(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
     cam.fov = c.fov; cam.near = THREE.MathUtils.clamp(cam.position.distanceTo(V(...c.look)) * 0.03, 0.02, 1.5); cam.far = 8000;
     cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
-    const atHome = [1, 5, 9].includes(id), atTable = id === 2 || id === 3, inSky = id === 4 || id === 14, atMod = id === 15, atBase = !atHome && !atTable && !inSky && !atMod, indoor = !inSky;
+    const atHome = [1, 5, 9, 24].includes(id), atTable = id === 2 || id === 3, inSky = id === 4 || id === 14, atMod = id === 15, atBase = !atHome && !atTable && !inSky && !atMod, indoor = !inSky;
     const red = id === 8 ? 0.5 + 0.5 * Math.sin((t - 13.05) * 11) : 0;
     const L = id === 8 && red > 0.35 ? ALARM : atBase ? BASEL : inSky ? NIGHT : COSY, K = LOOK.day;
     cam.layers.enable(NOINK);
@@ -227,7 +228,7 @@ export class World {
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1), fwd = V(0, 0, -1).applyQuaternion(cam.quaternion);
     const ci: CamX = { pos: cam.position, right, sun: sunDir, up, fwd, fov: cam.fov };
-    const st = stage(id, t, ci);
+    const st = (this.use.stage ?? stage)(id, t, ci);
     let n = 0;
     for (const p of st.places) {
       const a2 = this.actor(n++), s = p.scale ?? 1, sx = p.sx ?? 1, sy = p.sy ?? 1;

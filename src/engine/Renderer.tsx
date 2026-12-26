@@ -16,6 +16,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { BlendFunction, BloomEffect, EffectComposer, EffectPass, Pass, RenderPass, ToneMappingEffect, ToneMappingMode, Effect } from "postprocessing";
 import { InkPass, noInkFallback } from "./post/ink";
 import { LensBlur, GrainEffect } from "./post/lensblur";
+import { ShutterPass } from "./post/shutter";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./post/grade";
 import { Kit } from "./build";
 import { W, H } from "./format";
@@ -34,6 +35,8 @@ export type SceneDef = {
   dofAt: (f: number) => { cInf: number; focus?: (f: number) => V3 };
   /** light preset of a shot */
   lightOf: (id: number) => "day" | "golden";
+  /** motion blur: sub-frames to blend at frame f (1 = none), see transitions.ts. World.update must accept fractional frames */
+  blurAt?: (f: number) => number;
   /** optional 4-frame white flash (e.g. after the hook) */
   flashAt?: number;
   background?: string;
@@ -54,6 +57,8 @@ const makeBloom = () => {
   return b;
 };
 
+/** shutter length in frames: 0.6 = a little more than film's half frame, reads as cartoon smear */
+const SHUTTER = 0.6;
 const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 
 const useKit = (scene: SceneDef) => {
@@ -82,6 +87,7 @@ const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def
   // Remotion's single advance() per frame captured an empty canvas. Order: render -> ink -> lens pre -> lens main ->
   // [bloom + tone map + grade (+ grain)] merged, MSAA 4.
   const { gl, size } = useThree();
+  const shutter = useMemo(() => (def.blurAt ? new ShutterPass() : null), [def]);
   const composer = useMemo(() => {
     const c = new EffectComposer(gl, { multisampling: 4, frameBufferType: THREE.HalfFloatType });
     c.addPass(new RenderPass(scene, camera));
@@ -94,24 +100,33 @@ const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def
     if (on.grade) last.push(fx.grade);
     if (on.grain) last.push(fx.grain);
     c.addPass(new EffectPass(camera, ...last));
+    if (shutter) c.addPass(shutter);
     return c;
-  }, [gl, scene, camera, fx, on]);
+  }, [gl, scene, camera, fx, on, shutter]);
   useEffect(() => () => composer.dispose(), [composer]);
   useEffect(() => { composer.setSize(size.width, size.height); }, [composer, size.width, size.height]);
   useFrame((_, delta) => {
     const ac = gl.autoClear; gl.autoClear = false;
-    composer.render(delta);
+    const n = shutter ? Math.max(1, Math.round(def.blurAt!(f))) : 1;
+    for (let j = 0; j < n; j++) {
+      if (n > 1) pose(f + SHUTTER * ((j + 0.5) / n - 0.5)); // open around the frame
+      if (shutter) { shutter.index = j; shutter.count = n; }
+      composer.render(delta / n);
+    }
     gl.autoClear = ac;
   }, 1);
   const cam = camera as THREE.PerspectiveCamera;
-  target.copy(world.update(id, f, cam, scene));
-  noInkFallback(world.root);
-  // thin-lens focus: distance along the view axis to the shot's focus point (default: the camera's look target)
-  const d = def.dofAt(f);
-  cam.getWorldDirection(fwd);
-  if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
-  fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
-  fx.lens.cInf = d.cInf;
+  const pose = (at: number) => {
+    target.copy(world.update(id, at, cam, scene));
+    noInkFallback(world.root);
+    // thin-lens focus: distance along the view axis to the shot's focus point (default: the camera's look target)
+    const d = def.dofAt(at);
+    cam.getWorldDirection(fwd);
+    if (d.focus) fpt.set(...d.focus(at)); else fpt.copy(target);
+    fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
+    fx.lens.cInf = d.cInf;
+  };
+  pose(f);
   gradeFor(fx.grade, def.lightOf(id));
   fx.grain.seed = f; // deterministic per frame
   return (

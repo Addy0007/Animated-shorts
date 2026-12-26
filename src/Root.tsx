@@ -3,6 +3,7 @@
 import React from "react";
 import { AbsoluteFill, Composition } from "remotion";
 import { VIDEOS } from "../videos/registry";
+import lab from "../videos/_lab";
 import { SceneView } from "./engine/Renderer";
 import { Captions } from "./engine/Captions";
 import { FPS, W, H } from "./engine/format";
@@ -14,7 +15,7 @@ const CaptionLayer: React.FC<{ v: VideoDef }> = ({ v }) =>
 
 export const Root: React.FC = () => (
   <>
-    {VIDEOS.map((v) => (
+    {[...VIDEOS, lab].map((v) => (
       <React.Fragment key={v.slug}>
         <Composition id={v.slug} component={() => <SceneView def={v.scene} />} durationInFrames={v.scene.frames} fps={FPS} width={W} height={H}
           defaultProps={{ title: v.title, folder: v.folder, coverFrame: v.coverFrame ?? Math.round(v.scene.frames / 3), qa: v.qa ?? null, captions: v.captions !== false }} />

@@ -6,7 +6,7 @@ Read this file instead of exploring the code. Only open engine files when a chan
 
 ## Rules (from the user)
 - Format: 9:16, 1080x1920 @ 30 fps; final export 1440x2560. **Target 30-45 s, hard max 60 s. If the story needs more, split it into Part 1 / Part 2 (each 30-45 s, Part 1 ends on a cliffhanger, Part 2 opens with a one-line recap); never push the voice past the default speed to fit.**
-- English only. Burned-in word-by-word captions: yes (engine/Captions.tsx), small (58 px, ~37% smaller than the emu-war 92 px) and low (CAPTION_Y 1400).
+- English only. Burned-in word-by-word captions: yes (engine/Captions.tsx), 72 px (58 got lost on busy sets; user approved +25% on 2026-12-26) and low (CAPTION_Y 1400).
 - Niches: what-if, history, educational, science, psychology. Jokes are researched, real facts. Story, characters and
   voice are always our own; never copy or name the style-reference channel (../cartoon-3d-short/references).
 - **Check `STORIES.md` before picking a topic**: never make a story twice. Add ideas to its backlog.
@@ -17,16 +17,20 @@ Read this file instead of exploring the code. Only open engine files when a chan
 - "Just do it" once the script is approved. Save (commit) after every step; push to GitHub when a video is done.
 - Account/channel: **toonout.shorts** (Instagram + YouTube); profile pictures in ~/Desktop/Work/Vids/branding/. No on-video branding unless asked. Voice: clear and brisk (the user found the old 0.9 speed too slow, 2026-12-25). Kokoro (tools/voice/kokoro_tts.py): `npm run voice -- <slug> adam` for most videos (speed 1.0), `nicole` for whisper/spooky ones (speed 1.15); pauses are built in (0.2 s between sentences, 0.4 s between script lines, so put each beat on its own line), and the dead air Kokoro adds is trimmed. Delete voice/voice.wav before re-voicing. Karen -r 160 is only a fallback. The user will upgrade audio later.
 
+**How a short must look and move: `.claude/skills/toonout-short/SKILL.md` (the `toonout-short` skill). Read it before writing a shot list, animating or reviewing.**
+
 ## Layout
 ```
 STORIES.md              every story made + idea backlog (status updated by the tools)
 src/engine/             FIXED: Renderer.tsx (3D picture + post chain), Captions.tsx, camera.ts (cuts, glides, pushK,
-                        dolly/zoom, kicks, DOF), timeline.ts (shots, crossfades), cards.ts (2D characters as lit cards),
+                        dolly/zoom, kicks, DOF), timeline.ts (shots, crossfades), perform.ts (acting beats, springs, lip sync), transitions.ts (whip / into / drop + motion blur),
+                        stagehand.ts (puts a stage on screen), cards.ts (2D characters as lit cards),
                         build.ts (geometry, houses, trees), look/ (shading, lights, painted textures), post/ (ink, lens
                         blur, colour grade), format.ts (size, fps, safe zone, caption line), video.ts (VideoDef)
 src/library/            GROWS: characters/ (people.ts outfits + poses, animals.ts), environments/, sounds/, LIBRARY.md
 src/Root.tsx            registers every video automatically (videos/registry.ts is generated: never edit it)
 videos/_template/       copied by `npm run new`
+videos/_lab/            motion lab: reference scene + engine regression test (`motion-lab`, drafts only, never posted)
 videos/<YYYY-MM-DD>_<slug>/
   index.ts              VideoDef: slug, title, captions (emphasis words), cover frame, QA hints
   script.md             facts + sources + script      upload.md   title / description / hashtags
@@ -44,13 +48,14 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 | New video folder + STORIES row | `npm run new -- <slug> "<Title>" <category>` |
 | Voice → word timings | write `voice/script.txt`, then `npm run voice -- <slug>` (uses an existing voice.wav, else macOS say) |
 | Soundtrack | `npm run mix -- <slug>` (runs the video's audio/mix.py) |
+| Rhythm check (instant) | `npm run pace -- <slug>` |
 | Test stills (with captions) | `npm run still -- <slug> 60,300,900 [scale]` → `.work/stills/<slug>/` |
 | Draft 540x960 with audio | `npm run draft -- <slug>` → `.work/drafts/` |
 | Final + deliver + clean | `npm run render -- <slug>` (QA runs; scratch is deleted afterwards) |
 | Fix captions only | `npm run recaption -- <slug>` (no 3D re-render) |
 | After posting | `npm run posted -- <slug> [yt\|ig\|both]` (fills STORIES.md, deletes extras/) |
 | Videos on the phone (same Wi-Fi) | `npm run phone` → open the printed http://<mac-ip>:8765 (tools/phone_server.py) |
-| Upload to YouTube (only after the user approves in chat) | `npm run yt -- <slug> [--public\|--private\|--at 2026-12-21T18:00]` (tools/yt_upload.py; secrets in ~/.config/toonout/, never in git; `--login` once, `--check`). Then `npm run yt -- <slug> --comment` posts upload.txt's pinned-comment text (own token, yt_token_comment.json; the API cannot pin: pin it in the YouTube app) |
+| Upload to YouTube: **NOT USED since 2026-12-26, the user uploads by hand** (API uploads got ~0 views) | `npm run yt -- <slug> [--public\|--private\|--at 2026-12-21T18:00]` (tools/yt_upload.py; secrets in ~/.config/toonout/, never in git; `--login` once, `--check`). Then `npm run yt -- <slug> --comment` posts upload.txt's pinned-comment text (own token, yt_token_comment.json; the API cannot pin: pin it in the YouTube app) |
 | Studio / typecheck / clean | `npm run studio` · `npm run typecheck` · `npm run clean` |
 
 ## Making a video (pipeline)
@@ -71,7 +76,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 - **No bare walls or floors**: painted materials (cosy.ts wallpaper / wood / rug, panels), something behind every head.
 - **Real light sources in frame**: string lights, screens, lamps, fire, windows (`hdr()`, `glow()`, `pool()`, `Lights`).
 - **Contrast of colours**: the hero's clothes must pop against the wall (yellow on teal, not blue on dark blue).
-- **Characters act**: hands hold the prop (`prop: "phone"`…), sway + squash on hits, a new expression every beat. Never arms down.
+- **Characters act**: `perform()` beats for every human (skill section 2), a new beat every 0.5-1 s. Never arms down.
 - **~2-3 s per shot, camera always moving**; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
 - **Text only as short `fxShout` lettering** (1-2 words, a few times); no boxes, never repeat the caption.
 - Look at stills at full size before the draft, then at the draft in motion.

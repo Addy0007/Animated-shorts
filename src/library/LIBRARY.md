@@ -22,6 +22,14 @@ drawings), then re-render the sheet: `node tools/stills.mjs .work/sheet library-
 Poses / props (FrontOpts/SideOpts): stand, walk, push, sit; props hips, beg, salute, notebook, wave …; expressions
 grin, stern, nervous, smug …
 
+### Acting (use this for every new video) — `src/engine/perform.ts`
+`perform(t, beats, opts)` drives `bodyFront` through its `act` option: hand targets (`HANDS`), melting expressions, lip sync, handset +
+curly cord (`hold`, `cord`), pointing finger, trailing Santa hat / hair tuft, hopping hat. **`TOON`** = the channel mascot (red cap, orange
+shirt). First used: videos/_lab.
+
+### Depth — `environments/depth.ts`
+`focusVeil` (dark veil behind the hero), `foreground` (blurred leaves / pine / cable / shoulder / blob in front of the lens). First used: videos/_lab.
+
 ## Animals — `characters/animals.ts`
 | Item | Notes | First used |
 |---|---|---|
