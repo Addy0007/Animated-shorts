@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { Beat, PerformOpts, perform, spring, track } from "../../../src/engine/perform";
 import { CamInfo, Stage, blob, person, q, setLightName } from "../../../src/engine/cards";
 import { focusVeil, foreground } from "../../../src/library/environments/depth";
-import { DAD, Outfit, Pen, TOON, fxPuff } from "../../../src/library/characters/people";
+import { DAD, Outfit, Pen, TOON } from "../../../src/library/characters/people";
 import { fxShout } from "../../../src/library/characters/labels";
 import { fxSpeech } from "../../../src/library/characters/bubbles";
 import { fxDrop } from "../../../src/library/characters/leafy";
@@ -47,7 +47,7 @@ const clock = (out: Stage, cam: CamX, t: number, v = 0.7, size = 0.62, u = 0) =>
   const k = t < 2 ? 1 + 0.9 * Math.max(0, 1 - spring(t - 1.3, 4, 0.42)) : 1 + 0.02 * Math.sin(t * 40); if (t > 1.3) pin(out, cam, `clk|${txt}|${s < 60}`, 800, 360, (p) => fxShout(p, txt, s < 60 ? "#ff5a4a" : "#ffd23a"), u, v, size * k, 0.01 * Math.sin(t * 9));
 };
 const sunCard = (out: Stage, p: V3, w: number, t: number, puff = 0, rot = 0) => { const pf = q(puff, 40), sp = q(t * 0.35 % 0.4488, 60), l = t > 0.4 && t % 2.3 < 0.12 ? 1 : 0; fx(out, `sun|${pf}|${sp}|${l}`, 1000, 1000, (g) => fxSunFace(g, pf, sp, l), p, w, rot); };
-const puff = (out: Stage, t: number, t0: number, p: V3, w: number, dur = 0.55) => { const u = (t - t0) / dur; if (u <= 0 || u >= 1) return; const k = q(u, 14); fx(out, `pf|${k}`, 400, 400, (g) => fxPuff(g, k), p, w * (0.55 + 0.7 * u), 0, true); };
+const puff = (out: Stage, t: number, t0: number, p: V3, w: number, dur = 0.55) => { const u = (t - t0) / dur; if (u <= 0 || u >= 1) return; const k = q((1 - u) * 0.75, 10); fx(out, `sm|${k}`, 200, 200, (g) => fxSmoke(g, "255,250,240", k), p, w * (0.5 + 0.8 * u), u, true); };
 const HEAT: Outfit = { ...TOON, skin: "#ffb08a" }, COLD: Outfit = { ...TOON, skin: "#c4dcf6" }, ICE: Outfit = { ...TOON, skin: "#a4d4f4" }, ICEDAD: Outfit = { ...DAD, skin: "#a4d4f4" };
 
 export const BED = at(G, 0, 0.46, 0), DADP = at(G, -2.3, 0, -1.2), POT = at(G, -2.98, 0, -0.95);
@@ -72,14 +72,14 @@ const B16: Beat[] = [{ t: 25.6, expr: "teeth" as never, L: [0.16, 0.3], R: [-0.1
 B16[0].expr = "pained";
 const B17: Beat[] = [{ t: 0, expr: "pained", L: [0.16, 0.3], R: [-0.16, 0.36], lean: 3, head: 5 }], D17: Beat[] = [{ t: 0, expr: "whistle", L: [-0.72, 0.4], R: "up", head: -6, lean: -4 }];
 const B21: Beat[] = [{ t: 36.6, expr: "smile_closed", L: "hips", R: "hips", look: 1, head: 3 }, { t: 37.25, expr: "relief_open", L: "cheer", R: "cheer", head: -8, lean: -5, hop: 0.05 }, { t: 38.2, expr: "smile_closed", L: "hips", R: [0.7, 0.05], head: 8, lean: 4 }];
-const B22: Beat[] = [{ t: 38.9, expr: "smile_closed", L: "hips", R: "hips", head: 5, lean: 2 }, { t: 39.5, expr: "neutral", head: 0, lean: 0, look: 0 }, { t: 39.95, expr: "nervous", look: 1, head: 9, lean: -3, R: "chin", speed: 0.8 }, { t: 40.14, expr: "shock", L: "cheek", R: "cheek", hop: 0.06, lean: -6 }];
+const B22: Beat[] = [{ t: 38.9, expr: "smile_closed", L: "hips", R: "hips", head: 5, lean: 2 }, { t: 39.5, expr: "neutral", head: 0, lean: 0, look: 0 }, { t: 39.95, expr: "nervous", look: 1, head: 9, lean: -3, R: "chin", speed: 0.8 }, { t: 40.2, expr: "shock", L: "cheek", R: "cheek", hop: 0.06, lean: -6 }];
 const CRIT = ["#ff8ac0", "#8ae06a", "#ffb84a", "#9a8aff", "#5ad8e0"];
 
 export const stage = (id: number, t: number, cam: CamX): Stage => {
   const out: Stage = { places: [], fx: [] }; setLightName("day");
   if (id === 1 || id === 23) {
     if (id === 23) { sunCard(out, SPACE, 3.6, 0.0, 0); return out; }
-    if (t < POP) { const u = cl((t - 0.12) / 0.8), pf = u * u * (3 - 2 * u); sunCard(out, at(SPACE, 0.03 * pf * Math.sin(t * 70), 0, 0), 3.6 * (1 + 0.24 * pf + 0.03 * pf * Math.sin(t * 50)), t, pf, 0.03 * pf * Math.sin(t * 44)); }
+    if (t < POP) { const u = cl((t - 0.08) / 0.74), pf = u * u * (3 - 2 * u); sunCard(out, at(SPACE, 0.03 * pf * Math.sin(t * 70), 0, 0), 3.6 * (1 + 0.24 * pf + 0.03 * pf * Math.sin(t * 50)), t, pf, 0.03 * pf * Math.sin(t * 44)); }
     else { const u = t - POP, e = 1 - Math.exp(-3.2 * u); fx(out, `gone|${q(t * 0.3, 20)}`, 1000, 1000, (p) => fxGone(p, q(t * 0.3, 20)), at(SPACE, 0, 0, -0.2), 3.6 * spring(u - 0.1, 3, 0.5));
       for (let i = 0; i < 26; i++) { const a = i * 2.4, r = 0.7 + (3.4 + 1.6 * Math.sin(i * 7)) * e; fx(out, `shd|${i % 6}`, 200, 200, (p) => fxShard(p, i % 6), at(SPACE, Math.cos(a) * r, Math.sin(a) * r - 0.9 * u * u, 0.3 + (i % 5) * 0.35 * e), (0.62 + 0.26 * Math.sin(i * 3)) * Math.max(0, 1 - u * 0.9), i + u * 7 * (i % 2 ? 1 : -1)); }
       clock(out, cam, t, 0.02, 0.86); }
@@ -99,7 +99,7 @@ export const stage = (id: number, t: number, cam: CamX): Stage => {
   else if (id === 6) {
     focusVeil(out, cam, at(G, 0, 1.0, 0), 0.55); const h = act(out, cam, t, 10, TOON, "toon", BED, B6, { sit: true, shadow: false })(1), sq = q(cl((t - 9.86) / 0.1) * cl((10.3 - t) / 0.2), 10), rot = 1.05 * cl((t - 9.5) / 0.25) * cl((10.7 - t) / 0.3) + 0.05;
     held(out, cam, `scr|${sq}`, 300, 500, (p) => fxSunscreen(p, sq), h, 0.24, rot, [0, -0.1]);
-    if (t > 9.98) { const u = spring(t - 9.98, 5, 0.4); fx(out, "cream", 400, 400, (p) => fxCream(p, 1), at(BED, 0.02 + 0.02 * Math.sin(t * 5), 0.72 - 0.05 * cl(t - 10.1), 0.12), 0.36 * u, 0.2); fx(out, `eyc|${q(t % 1.1 < 0.1 ? 1 : 0, 1)}`, 400, 200, (p) => { fxEyesDark(p, t % 1.1 < 0.1 ? 1 : 0.15); }, at(BED, 0.01, 0.76, 0.16), 0.24 * cl((t - 10.38) * 8)); }
+    if (t > 9.98) { const u = spring(t - 9.98, 5, 0.4); fx(out, "cream", 400, 400, (p) => fxCream(p, 1), at(BED, 0.01 * Math.sin(t * 5), 0.69 - 0.04 * cl(t - 10.1), 0.12), 0.54 * u, 0.2); fx(out, `eyc|${q(t % 1.1 < 0.1 ? 1 : 0, 1)}`, 400, 200, (p) => { fxEyesDark(p, t % 1.1 < 0.1 ? 1 : 0, [0, 0], 14); }, at(BED, 0.0, 0.72, 0.16), 0.3 * cl((t - 10.38) * 8)); }
     clock(out, cam, t, 0.76, 0.42);
   } else if (id === 7) {
     focusVeil(out, cam, at(G, 0, 1.0, 0), 0.6, "90,20,10"); lolly(out, cam, act(out, cam, t, 10, HEAT, "heat", BED, B7, { sit: true, shadow: false })(1), cl((t - 10.9) / 1.2), -0.15 - 0.5 * cl((t - 11.7) * 2));
@@ -125,11 +125,11 @@ export const stage = (id: number, t: number, cam: CamX): Stage => {
     act(out, cam, t, 10, TOON, "toon", at(RIDE, 0, 1.52, 0), B15, { wind: 22, shadow: false }); shout(out, cam, t, 23.86, "30 KM/S", 0, 0.68, 0.9, "#6ad8ff", 0.05);
   } else if (id === 16) {
     act(out, cam, t, 10, COLD, "cold", at(G, 0, 0, 1.3), B16); const u = q(cl((t - 27.2) / 0.35), 12), hy = 0.86; if (u > 0) fx(out, `icc|${u}`, 600, 200, (p) => fxIcicles(p, u), at(G, 0.02, hy - 0.06, 1.42), 0.36);
-    for (let i = 0; i < 3; i++) { const b = 26.0 + i * 0.72, k = (t - b) / 0.8; if (k > 0 && k < 1) { const kk = q(k, 14); fx(out, `pf|${kk}`, 400, 400, (g) => fxPuff(g, kk), at(G, 0.2 + 0.3 * k, 0.95 + 0.16 * k, 1.5), 0.2 + 0.24 * k, 0, true); } }
+    for (let i = 0; i < 3; i++) { const b = 26.0 + i * 0.72, k = (t - b) / 0.8; if (k > 0 && k < 1) { const kk = q((1 - k) * 0.7, 10); fx(out, `sm|${kk}`, 200, 200, (g) => fxSmoke(g, "255,250,240", kk), at(G, 0.2 + 0.3 * k, 0.95 + 0.16 * k, 1.5), 0.2 + 0.24 * k, 0, true); } }
   } else if (id === 17) {
     act(out, cam, 1, 10, ICE, "ice", at(G, 0.52, 0.02, 1.4), B17, { life: 0 }); dad(out, cam, 1, D17, ICEDAD, "icedad", false, at(G, -0.78, 0, 1.2));
-    const s = 1 + 0.03 * Math.exp(-6 * Math.max(0, t - 28.9)) * Math.sin((t - 28.9) * 40) * (t > 28.9 ? 1 : 0); fx(out, "iceb", 600, 900, (p) => fxIceBlock(p), at(G, 0.52, 0.74, 1.6), 1.05 * s, 0, true, 1.62 * s); fx(out, "iceb", 600, 900, (p) => fxIceBlock(p), at(G, -0.84, 1.1, 1.45), 1.5 * s, 0, true, 2.4 * s);
-    shout(out, cam, t, 28.92, "-70°C", 0, 0.7, 0.86, "#7ae0ff", -0.04);
+    const s = 1 + 0.03 * Math.exp(-6 * Math.max(0, t - 29.1)) * Math.sin((t - 29.1) * 40) * (t > 29.1 ? 1 : 0); fx(out, "iceb", 600, 900, (p) => fxIceBlock(p), at(G, 0.52, 0.74, 1.6), 1.05 * s, 0, true, 1.62 * s); fx(out, "iceb", 600, 900, (p) => fxIceBlock(p), at(G, -0.84, 1.1, 1.45), 1.5 * s, 0, true, 2.4 * s);
+    shout(out, cam, t, 29.12, "-70°C", 0, 0.7, 0.86, "#7ae0ff", -0.04);
   } else if (id === 18) {
     act(out, cam, 1, 10, ICE, "ice", at(SEA, 0.1, 20.85, -1.2), B17, { life: 0, shadow: false }); fx(out, "iceb", 600, 900, (p) => fxIceBlock(p), at(SEA, 0.1, 21.58, -0.98), 1.15, 0, true, 1.62); party(out, t, 5);
     for (let i = 0; i < 9; i++) { const ph = q((t * 1.1 + i * 0.31) % 1, 20), k = i % 3; fx(out, `je|${k}|${ph}`, 300, 500, (p) => jelly(p, ["#8fe8ff", "#ff9ad8", "#ffd86a"][k], ph), at(SEA, [-0.85, 0.75, 0.05][k] + 0.12 * Math.sin(t * 2 + i), 17.5 - i * 1.65 + 0.15 * Math.sin(t * 3 + i), -0.6 - k * 0.7), 0.85 - k * 0.12, 0.12 * Math.sin(t * 2.4 + i), true); }
@@ -139,7 +139,7 @@ export const stage = (id: number, t: number, cam: CamX): Stage => {
     fx(out, `cr0|${ph}|${tk}|${l}|${lx}`, 500, 500, (p) => critter(p, CRIT[0], ph, "puzzled", lx, l, tk), at(SEA, 0, 0.72 + 0.02 * Math.sin(t * 5), 0.3), 0.95, -0.12 * spring(t - 35.2, 3, 0.4));
     const s = spring(t - 35.5, 3.4, 0.45); fx(out, "wsun", 640, 440, (p) => fxSpeech(p, "What's\na sun?", { tail: 0 }), at(SEA, 0.04, 1.44, 0.35), 0.88 * s, 0.02 * Math.sin(t * 3));
   } else if (id === 21 || id === 22) {
-    sunCard(out, at(ROOM, 0.82, 1.86, -2.1), 0.72, t, id === 22 && t > 40.3 ? 0.3 * cl((t - 40.3) * 4) : 0); act(out, cam, t, 10, TOON, "toon", at(ROOM, -0.32, 0, -1), id === 21 ? B21 : B22);
+    sunCard(out, at(ROOM, 0.82, 1.86, -2.1), 0.72, t, id === 22 && t > 40.3 ? 0.3 * cl((t - 40.3) * 4) : 0); act(out, cam, t, id === 21 ? 10 : 12, TOON, "toon", at(ROOM, -0.32, 0, -1), id === 21 ? B21 : B22, { life: id === 21 ? 1 : 0.6 });
   }
   return out;
 };

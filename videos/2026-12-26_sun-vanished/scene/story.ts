@@ -16,7 +16,7 @@ export const { shotAt, layersAt } = makeTimeline(SHOTS, XFADE);
 
 export const SPACE: V3 = [0, 0, 0], EAR: V3 = [0.7, -5.3, 0], RIDE: V3 = [200, 0, 0], MOONP: V3 = [400, 0, 0];
 export const G: V3 = [2000, 0, 0], SEA: V3 = [4000, 0, 0], ROOM: V3 = [6000, 0, 0];
-export const POP = 0.95, SNAP = 21.72, MOONOFF = 17.78, CLICK = 14.95;
+export const POP = 0.84, SNAP = 21.72, MOONOFF = 17.78, CLICK = 14.95;
 
 const at = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
 const sm = (x: number) => { const u = Math.max(0, Math.min(1, x)); return u * u * (3 - 2 * u); };
@@ -56,7 +56,7 @@ export const CAMS: Record<number, Key[]> = {
   22: go(22, [at(ROOM, -0.18, 0.95, -1), 0.12, 0.02, 2.8], [at(ROOM, 0.82, 1.86, -2.1), 0.0, 0.0, 1.9], 0, [40.42, [at(ROOM, -0.28, 0.98, -1), 0.04, 0.02, 2.3]]),
   23: [{ f: 0, s: (f) => ({ pos: [0, 0.1, 7.2 + 0.5 * (TOTAL - f) / 20], look: [0, 0.1, 0], fov: 38, roll: 0 }) }],
 };
-export const KICKS: [number, number][] = [[POP, 1], [9.98, 0.4], [12.53, 0.4], [13.33, 0.4], [14.3, 0.4], [SNAP, 0.9], [28.9, 0.7]];
+export const KICKS: [number, number][] = [[POP, 1], [9.98, 0.4], [12.53, 0.4], [13.33, 0.4], [14.3, 0.4], [SNAP, 0.9], [29.1, 0.7]];
 export const TRANS: Record<number, Trans> = { 2: { kind: "drop" }, 14: { kind: "pull" }, 18: { kind: "drop" }, 21: { kind: "whip", dir: 1 }, 23: { kind: "into" } };
 export const FAST: [number, number][] = [[POP - 0.03, POP + 0.2], [9.9, 10.05], [SNAP - 0.02, SNAP + 0.25]];
 export const { camAt, blurAt } = makeTransitions(makeCams(CAMS, makeKicks(KICKS)).camAt, SHOTS, TRANS, FAST);

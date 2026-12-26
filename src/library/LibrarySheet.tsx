@@ -8,6 +8,8 @@ import { fxFlag } from "./characters/flags";
 import { GRANDMA, GRANDPA, STUDENT, SANTA } from "./characters/people";
 import { reindeer, sleigh, fxGift } from "./characters/christmas";
 import { COLONEL, airman } from "./characters/people";
+import { fxSunFace, fxMoonFace } from "./characters/cosmos";
+import { critter, jelly } from "./characters/deepsea";
 import { fxNews, fxRotary, fxRadar, fxTablet } from "./characters/retro";
 import { trex, sauropod, shrew, dinosauroid, fern, fxCrown } from "./characters/dinos";
 type Cell = (p: Pen) => void;
@@ -29,6 +31,7 @@ const CELLS: Cell[] = [
   (p) => bodyFront(p, COLONEL, { mode: "stand", expr: "stern", seed: 5 }), (p) => bodyFront(p, airman(2), { mode: "stand", expr: "grin", seed: 2 }),
   (p) => { p.g.translate(60, 220); p.g.scale(0.6, 0.6); fxNews(p, 1, 1); }, (p) => { p.g.translate(50, 400); p.g.scale(1, 1); fxRotary(p, "#c8202c"); },
   (p) => { p.g.translate(50, 300); p.g.scale(0.85, 0.85); fxRadar(p, 0.8, 1); }, (p) => { p.g.translate(0, 360); p.g.scale(0.86, 0.86); fxTablet(p, 0.4); },
+  (p) => { p.g.translate(0, 250); p.g.scale(0.6, 0.6); fxSunFace(p); }, (p) => { p.g.translate(0, 250); p.g.scale(0.72, 0.72); fxMoonFace(p, "caught", 0.8); }, (p) => { p.g.translate(50, 300); critter(p); }, (p) => { p.g.translate(100, 200); p.g.scale(1.3, 1.3); jelly(p); },
 ];
 const COLS = 7, W = 1080 / COLS, H = W * 5 / 3;
 export const Sheet: React.FC = () => {

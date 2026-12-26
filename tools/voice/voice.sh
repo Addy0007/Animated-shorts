@@ -24,5 +24,6 @@ fi
 ffmpeg -y -v error -i $DIR/voice.wav -ar 16000 -ac 1 -c:a pcm_s16le $DIR/_16k.wav
 whisper-cli -m $ROOT/models/ggml-base.en.bin -f $DIR/_16k.wav -ml 1 -sow -oj -of $DIR/whisper_raw -np
 $ROOT/.venv/bin/python $ROOT/tools/voice/align.py $DIR
+$ROOT/.venv/bin/python $ROOT/tools/voice/snap.py $DIR
 rm -f $DIR/_16k.wav $DIR/whisper_raw.json
 printf "voice: %.2f s -> %s/words.json\n" $(ffprobe -v error -show_entries format=duration -of csv=p=0 $DIR/voice.wav) $DIR

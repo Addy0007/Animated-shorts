@@ -83,6 +83,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 
 ## Mac notes
 - @react-three/postprocessing v3 renders blank frames under Remotion: Renderer.tsx builds its own EffectComposer. Keep it.
+- `voice.sh` ends with `tools/voice/snap.py`: whisper put sentence-final words up to 0.5 s late, snap spreads words over the real speech stretches.
 - Word timings use whisper.cpp (`whisper-cli`, model `models/ggml-base.en.bin`); faster-whisper does not build on Python 3.15.
 - Python tools use `.venv/` (numpy, scipy, pillow). Final scale must be 1.3333333333333333 (1.3333 is rejected).
 - Renders use `gl: angle` (Metal); set `REMOTION_GL=swiftshader` if a render comes out blank.

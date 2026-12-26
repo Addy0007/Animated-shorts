@@ -53,6 +53,12 @@ shirt). First used: videos/_lab.
 ## Plant people — `characters/leafy.ts`
 `greenOf(outfit)` (green skin), `fxLeafWings` (droop 0..1, any colour), `fxLeaf`, `fxSun` (smug / sunglasses), `fxBattery` (pct + label), `fxReceipt`, `fxCross`, `fxDrop` / `fxFlake` (rain / snow). First used: photosynthesis.
 
+## Space cast + sunny day — `characters/cosmos.ts`
+`fxSunFace` (puff 0..1 = swelling before it pops), `fxGone` (dashed outline), `fxShard`, `fxMoonFace` (smug / caught, dim), `fxPriceTag`, `fxPhoton` (light particle, panic), `fxEyesDark` (eyes in the dark; `ol` on light ground), `fxLolly` (melt), `fxSunscreen`, `fxCream`, `fxCan`, `fxFlower` (frozen), `fxIceBlock` / `fxPhoton` / `fxSmoke` (need soft cards), `fxIcicles`, `fxSweat`. First used: sun-vanished
+
+## Deep sea — `characters/deepsea.ts`
+`critter` (round microbe, dance phase, happy / smile / puzzled, talk), `tubeWorm`, `jelly` (soft card). First used: sun-vanished
+
 ## Labels + crowd — `characters/labels.ts`
 `fxTag(text, fill)` (600×260 rounded tag, `\n` for two lines: "1 km", "LESS THAN\n1 km³", "NO GAPS"), `fxMark(t)` (pulsing target ring, 300×300), `paintCrowd` (tiled heads-and-shoulders texture for a solid "everyone" block). First used: everyone-in-a-box.
 

@@ -78,8 +78,8 @@ pop = lambda t0, lu=-15: ev(t0, E.tick_pop(rng(int(t0 * 100))), lu)
 for t0 in (1.85, 20.4, 30.2, 36.85, 40.65): wh(t0, 0.6, -14)           # designed transitions
 for t0 in (3.45, 5.6, 7.7, 9.25, 10.95, 12.48, 13.3, 14.2, 23.6, 25.82, 35.0): wh(t0, 0.3, -23)
 # the sun swells and pops
-ev(0.1, D.squeak(rng(1), 420), -20); ev(0.42, D.squeak(rng(2), 560), -19); ev(0.7, D.squeak(rng(3), 720), -18)
-ev(0.94, D.poof(rng(4)), -8); ev(0.95, E.emu_boom(rng(5), 1.0), -11); ev(1.02, X.jingle(rng(6), 9), -18); ev(1.3, P.stamp(rng(7)), -13)
+ev(0.1, D.squeak(rng(1), 420), -20); ev(0.42, D.squeak(rng(2), 560), -19); ev(0.64, D.squeak(rng(3), 720), -18)
+ev(0.83, D.poof(rng(4)), -8); ev(0.84, E.emu_boom(rng(5), 1.0), -11); ev(0.91, X.jingle(rng(6), 9), -18); ev(1.3, P.stamp(rng(7)), -13)
 # the clock ticks all day, faster and faster
 t = 2.2
 while t < 12.4:
@@ -102,7 +102,7 @@ ev(23.6, G.breeze(2.2, rng(24), 1.0, 0.4, 1500), -16); ev(23.86, P.stamp(rng(25)
 ev(25.8, G.breeze(4.4, rng(27), 1.0, 0.3, 700), -21)
 for i in range(14): ev(25.95 + i * 0.085, E.heel_click(rng(300 + i)), -26, 0.2)
 for i in range(5): ev(27.2 + i * 0.06, G.clink(rng(30 + i)), -19)
-ev(28.15, D.glass_tap(rng(36)), -15); ev(28.92, P.stamp(rng(37)), -10); ev(28.92, G.wood_crack(rng(38)), -17)
+ev(28.15, D.glass_tap(rng(36)), -15); ev(29.12, P.stamp(rng(37)), -10); ev(29.12, G.wood_crack(rng(38)), -17)
 # dive and party
 ev(30.35, G.splash_big(rng(39)), -14); ev(30.8, G.bubbles(6.0, rng(40), 14), -23)
 for i in range(12): ev(32.65 + i * 0.238, D.squeak(rng(50 + i), 800 + 150 * (i % 4)), -25, (i % 5 - 2) / 3)
