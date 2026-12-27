@@ -37,6 +37,15 @@ shirt). First used: videos/_lab.
 | `rabbit` | hopping, phase | emu-war |
 | `pigeon` | flapping, phase | emu-war |
 
+## Attention lab — `characters/lab.ts`
+| Name | What | First video |
+|---|---|---|
+| `gorilla` | person in a gorilla suit with a zip, front view, soles y 975: `L`/`R` hands, `step`, `look`, `tilt`, `bob`, `blink`, `mouth` | invisible-gorilla |
+| `coolRex` | `trex` with sunglasses (1500×1000); dance = `bob` + `arms` + flipping the card (`rex()` in invisible-gorilla cast.ts) | invisible-gorilla |
+| `fxBall` | 200×200 ball, "red" (star) or "basket", any spin angle | invisible-gorilla |
+| `fxScan` | 1000×800 lung scan with nodules and a hidden gorilla (`gor` 0..1) | invisible-gorilla |
+| `fxTape` | 540×960 stripes of a tape running backwards, frames 0..5 | invisible-gorilla |
+
 ## Prehistoric — `characters/dinos.ts` (WIDE ones use a 1500×1000 design space: give them a wide card, see dino-asteroid world.ts)
 | Item | Notes | First used |
 |---|---|---|
@@ -120,6 +129,7 @@ the sun past the hero so the shadow runs toward the lens. A wall behind the cast
 | Cosy interiors + light | `environments/cosy.ts` | materials `wallpaper()`, `wood()`, `rug()`, `tbox()`; light `hdr()` (blooms), `glow()` sprite, `pool()` on floors, `Lights` (coloured bulbs, `.string()`, `.twinkle(t)`); things `fancyTree()`, `present()`, `fireplace()` (returns the fire update), `nightWindow()` |
 | Winter / Christmas | `environments/props/winter.ts` | `snowHouse()` (snowy roof + chimney, returns the chimney top), `HouseCrowd` (instanced houses for hundreds of pop-ins), `snowPine()`, `xmasTree()` (baubles + twinkle lights + star) |
 | Rooms | `environments/rooms.ts` | `room()` open-front room, `bx()` box helper (living room + classroom in no-ww2) |
+| Lift hall 1999, viewing room, scan room, 24-doctor risers, shop sign that changes its name | `videos/2026-12-27_invisible-gorilla/scene/world.ts` | small sets built with `shell()` (wallpaper + floor + trim), `poster()`, `signTex()` |
 | **Shopping street** | `environments/street.ts` | `street(root, { clear })`: 6 shop fronts, pavement, road, houses across, trees, lamps, bench, hydrant, letter box; `night(true)` lights lamps and windows. Cast at z -2.2 .. 0.8; camera az 0.5 .. 1.0 looks down the street. First used: template, look-lab |
 | Generic | `src/engine/build.ts` | `house()`, `addVeg()` trees/bushes (round, fat, tall, cone, bush, hedge), boxes, `Batch` |
 

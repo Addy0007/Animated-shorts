@@ -9,8 +9,9 @@ const video: VideoDef = {
   folder: "2026-12-27_invisible-gorilla",
   title: "You Will Miss This",
   scene,
+  coverFrame: 20,
   words,
-  captions: { emphasis: [] }, // words that always get the accent colour, e.g. ["lost", "birds"]
+  captions: { emphasis: ["Six.", "dinosaur?", "gorilla", "Half", "never", "Twenty", "skips", "three"] },
   qa: {
     shots: SHOTS.map(({ id, a, b }) => ({ id, a, b: Math.min(b, TOTAL) })),
     xfade: SHOTS.filter((s) => XFADE[s.id]).map((s) => [s.a - XFADE[s.id] / 2, s.a + XFADE[s.id] / 2] as [number, number]),

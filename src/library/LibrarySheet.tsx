@@ -12,6 +12,7 @@ import { fxSunFace, fxMoonFace } from "./characters/cosmos";
 import { critter, jelly } from "./characters/deepsea";
 import { fxNews, fxRotary, fxRadar, fxTablet } from "./characters/retro";
 import { trex, sauropod, shrew, dinosauroid, fern, fxCrown } from "./characters/dinos";
+import { coolRex, fxBall, fxScan, gorilla } from "./characters/lab";
 type Cell = (p: Pen) => void;
 const CELLS: Cell[] = [
   (p) => emuSide(p, { pose: "stand" }), (p) => emuSide(p, { pose: "walk", phase: 0.25 }), (p) => emuSide(p, { pose: "run", phase: 0.1 }),
@@ -32,8 +33,9 @@ const CELLS: Cell[] = [
   (p) => { p.g.translate(60, 220); p.g.scale(0.6, 0.6); fxNews(p, 1, 1); }, (p) => { p.g.translate(50, 400); p.g.scale(1, 1); fxRotary(p, "#c8202c"); },
   (p) => { p.g.translate(50, 300); p.g.scale(0.85, 0.85); fxRadar(p, 0.8, 1); }, (p) => { p.g.translate(0, 360); p.g.scale(0.86, 0.86); fxTablet(p, 0.4); },
   (p) => { p.g.translate(0, 250); p.g.scale(0.6, 0.6); fxSunFace(p); }, (p) => { p.g.translate(0, 250); p.g.scale(0.72, 0.72); fxMoonFace(p, "caught", 0.8); }, (p) => { p.g.translate(50, 300); critter(p); }, (p) => { p.g.translate(100, 200); p.g.scale(1.3, 1.3); jelly(p); },
+  (p) => gorilla(p, {}), (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); coolRex(p, { expr: "smug" }); }, (p) => { p.g.translate(100, 300); p.g.scale(2, 2); fxBall(p, "red", 0.3); }, (p) => { p.g.translate(100, 300); p.g.scale(2, 2); fxBall(p, "basket", 0.3); }, (p) => { p.g.translate(0, 300); p.g.scale(0.6, 0.6); fxScan(p); },
 ];
-const COLS = 7, W = 1080 / COLS, H = W * 5 / 3;
+const COLS = 9, W = 1080 / COLS, H = W * 5 / 3;
 export const Sheet: React.FC = () => {
   const ref = useRef<HTMLCanvasElement>(null);
   const [h] = React.useState(() => delayRender("sheet"));
