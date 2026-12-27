@@ -49,7 +49,7 @@ export const CAMS: Record<number, Key[]> = {
 };
 export const KICKS: [number, number][] = [];
 export const TRANS: Record<number, Trans> = { 7: { kind: "drop", dir: -1 }, 17: { kind: "whip", dir: 1 }, 20: { kind: "pull" } };
-export const FAST: [number, number][] = [[BUMP - 0.1, BUMP + 0.08]];
+export const FAST: [number, number][] = []; // none: motion blur smeared the faces (user rule: no visible blur)
 export const SHAKES: [number, number, number?][] = [[BUMP, 0.5, 0.4], [GRAB + 0.05, 0.4, 0.4], [35.3, 0.45, 1.6]];
 const cut = makeTransitions(makeCams(CAMS, makeKicks(KICKS)).camAt, SHOTS, TRANS, FAST);
 export const camAt = withShake(cut.camAt, SHAKES), blurAt = cut.blurAt;

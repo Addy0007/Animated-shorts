@@ -59,7 +59,7 @@ export const fxWatch = (p: Pen, o: WatchOpts) => {
     g.beginPath(); g.moveTo(-20, 290); if (o.bare) { for (const [x, y] of [[330, 290], [420, 345], [330, 400], [450, 455], [350, 520], [470, 580], [340, 630], [410, 710]]) g.lineTo(x, y); } else { g.lineTo(215, 290); g.lineTo(215, 710); } g.lineTo(-20, 710); g.closePath(); g.fill(); ink(26);
     if (!o.bare) { g.fillStyle = "rgba(20,10,40,.16)"; g.fillRect(150, 303, 52, 394); }
   }
-  if (o.bare) return;
+  if (o.bare) { g.save(); g.strokeStyle = "rgba(200,40,60,.85)"; g.lineWidth = 13; g.setLineDash([44, 30]); g.lineCap = "round"; g.beginPath(); g.roundRect(545, 325, 390, 350, 80); g.stroke(); g.restore(); return; } // dashed: where a watch should be
   const strap = (y: number, h: number) => { rr(500, y, 400, h, 46); g.fillStyle = "#4a4468"; g.fill(); ink(24); g.fillStyle = "rgba(255,255,255,.10)"; g.fillRect(530, y + 20, 40, h - 40); g.fillStyle = INK; for (const k of [0.3, 0.7]) { g.beginPath(); g.arc(700, y + k * h, 13, 0, 7); g.fill(); } };
   if (o.loose) { strap(20, 260); strap(720, 260); } else { strap(255, 120); strap(625, 120); }
   rr(330, 185, 740, 630, 130); const m = g.createLinearGradient(330, 185, 1070, 815); m.addColorStop(0, "#fffaf0"); m.addColorStop(0.5, "#dcd2c4"); m.addColorStop(1, "#a89cae"); g.fillStyle = m; g.fill(); ink(28);

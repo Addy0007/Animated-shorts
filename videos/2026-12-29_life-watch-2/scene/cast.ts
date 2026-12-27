@@ -53,7 +53,7 @@ export const stage = (id: number, t: number, cam: CamX): Stage => {
     kid(T_Y, add(FRONT, -0.22, 0, 0), id === 17 ? [{ t: T, expr: "nervous", L: "hips", R: "chest", look: 0.9 }, { t: CATCH, R: [0.8, 0.08], L: "shrug", expr: "terror", lean: -7, speed: 1.8 }] : [{ t: T, expr: "angry", R: [0.8, 0.08], L: "shrug", lean: -8, look: 0.8 }, { t: TEAR - 0.02, R: "chest", L: "hips", lean: -3, expr: "shock", speed: 1.8 }]);
     if (id === 18) debris(out, t, { at: add(FRONT, 0.35, 1.0, 0.1), t0: TEAR, n: 9, power: 0.55, size: 0.09, cols: [GUARD.jacket, "#2c3564", "#f2c84a"], ground: 0 });
   }
-  if (id === 19) bigWatch(out, cam, { text: "", bare: true, sleeve: GUARD.jacket }, 0, 0.14, 1.35 + 0.05 * (t - T), -0.06);
+  if (id === 19) bigWatch(out, cam, { text: "", bare: true, sleeve: GUARD.jacket }, 0, 0.1, 1.95 + 0.06 * (t - T), -0.06);
   if (id === 20) { const off = t >= RIP; kid(off ? TOON : T_Y, FRONT, [{ t: T, expr: "suspicious", R: [0.24, 0.3], L: "hips" }, { t: 29.65, L: [0.06, 0.36], expr: "angry", speed: 1.5 }, { t: RIP - 0.03, L: "cheer", R: "out", expr: "panic", hop: 0.06, speed: 2 }]);
     if (off) { const u = t - RIP; card(out, "myw", 600, 600, (q) => { q.g.save(); q.g.scale(2, 2); fxDrop(q, "#4a4468", "00:03"); q.g.restore(); }, add(FRONT, -0.12 - 0.5 * u, 1.35 + 2.2 * u - 4.5 * u * u, 0.25 + 0.3 * u), 0.3, 9 * u); } }
   if (id === 21) bigWatch(out, cam, { text: "00:03", col: RED, loose: true }, 0, 0.2 + 0.12 * Math.abs(Math.sin(clamp01((t - T) / 0.3) * Math.PI)), 1.3, 0.16);

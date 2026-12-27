@@ -49,7 +49,7 @@ export const stage = (id: number, t: number, cam: CamX): Stage => {
   if (id === 10) {
     const x = 2.6 - 4.6 * clamp01((t - 16.95) / 1.35), hit = t > BUMP; act(out, cam, t, 55, wear(THIEF, GREEN), "thief", add(ST, x, 0, -0.45), [{ t: T, expr: "suspicious", L: "chest", R: "belly", look: -0.8, lean: -9 }, { t: BUMP, expr: "smug" }], { walk: 6 });
     kid(hit && t > BUMP + 0.35 ? T_R : T_G, add(ST, 0, 0, -0.95), [{ t: T, expr: "whistle", L: "hips", R: "pockets", look: -0.4 }, { t: BUMP, expr: "shock", L: "shrug", R: "shrug", x: -0.16, lean: -11, hit: 0.16, speed: 1.8 }, { t: 18.1, expr: "angry", lean: 0, x: 0, look: -1, R: "up", L: "hips" }]);
-    flow(out, t, add(ST, 0.1, 0.9, -0.6), add(ST, -0.9, 0.95, -0.3), BUMP, BUMP + 0.4, { n: 34, size: 0.14, dur: 0.45 }); if (hit) dustKick(out, t, { at: add(ST, 0, 0, -0.9), t0: BUMP });
+    flow(out, t, add(ST, 0.22, 0.78, -0.6), add(ST, -0.95, 0.85, -0.3), BUMP, BUMP + 0.4, { n: 22, size: 0.13, dur: 0.45, lift: -0.04, spread: 0.15 }); if (hit) dustKick(out, t, { at: add(ST, 0, 0, -0.9), t0: BUMP });
   }
   if (id === 11) { kid(T_R, add(ST, 0, 0, -0.7), [{ t: T, expr: "neutral", R: [0.3, 0.12], L: "hips", look: 0.5 }, { t: 18.78, expr: "terror", speed: 1.6 }]); }
   if (id === 12) bigWatch(out, cam, { text: clock(180 - Math.max(0, t - 19.55)), label: "MINUTES", col: RED }, shiver(1), 0.12, 1.62, 0.05);

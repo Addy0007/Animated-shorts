@@ -55,7 +55,7 @@ export const CAMS: Record<number, Key[]> = {
 };
 export const KICKS: [number, number][] = [];
 export const TRANS: Record<number, Trans> = { 10: { kind: "into" }, 12: { kind: "whip", dir: -1 }, 28: { kind: "pull" } };
-export const FAST: [number, number][] = [[CATCH - 0.08, CATCH + 0.06], [RIP - 0.04, RIP + 0.1]];
+export const FAST: [number, number][] = []; // none: motion blur smeared the faces (user rule: no visible blur)
 export const SHAKES: [number, number, number?][] = [[SLAM, 0.8, 0.5], [CATCH, 0.45, 0.35], [TEAR, 0.35, 0.3], [30.95, 0.25, 0.25], [37.15, 0.35, 1.2]];
 const cut = makeTransitions(makeCams(CAMS, makeKicks(KICKS)).camAt, SHOTS, TRANS, FAST);
 export const camAt = withShake(cut.camAt, SHAKES), blurAt = cut.blurAt;
