@@ -141,6 +141,9 @@ if (cmd === "new") {
     const ix = path.join(ROOT, "videos", folder, "scene/index.ts");
     if (fs.existsSync(ix) && /cast:\s*"rich"/.test(fs.readFileSync(ix, "utf8")) && !fs.existsSync(path.join(ROOT, "src/library/characters/rich.local.ts")))
       throw new Error("rich.local.ts is missing: this video would render with the old plain characters. Restore the file first.");
+    if (/cast:\s*"rich"/.test(fs.readFileSync(ix, "utf8")) && !flags.has("--wobbly")) { // user rule: people must not wobble
+      try { sh("node", [path.join(ROOT, "tools/wobble.mjs"), slug]); } catch { console.error("STOPPED: people wobble too much (see above). Calm the beats, then render again. Nothing was rendered."); process.exit(1); }
+    }
     for (const t of ["pace.mjs", "frame.mjs"]) { try { sh("node", [path.join(ROOT, "tools", t), slug]); } catch { console.log(`(${t} could not run)`); } }
   }
   const work = path.join(WORK, final ? folder : "drafts");

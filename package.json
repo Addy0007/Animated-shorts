@@ -13,6 +13,7 @@
     "recaption": "node tools/short.mjs recaption",
     "pace": "node tools/pace.mjs",
     "frame": "node tools/frame.mjs",
+    "wobble": "node tools/wobble.mjs",
     "posted": "node tools/short.mjs posted",
     "clean": "node tools/short.mjs clean",
     "typecheck": "node tools/registry.mjs && tsc -p .",

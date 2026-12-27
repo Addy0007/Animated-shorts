@@ -53,6 +53,8 @@ export const CAMS: Record<number, Key[]> = {
 export const KICKS: [number, number][] = [];
 export const TRANS: Record<number, Trans> = { 9: { kind: "pull" }, 14: { kind: "whip", dir: 1 }, 17: { kind: "into" } };
 export const FAST: [number, number][] = [];
+/** shots the wobble check skips, with the reason */
+export const WOBBLE_OK: Record<number, string> = { 7: "the tape runs backwards at 3x speed" };
 export const SHAKES: [number, number, number?][] = THUMP.map((t) => [t, 0.28, 0.3]);
 const cut = makeTransitions(makeCams(CAMS, makeKicks(KICKS)).camAt, SHOTS, TRANS, FAST);
 export const camAt = withShake(cut.camAt, SHAKES), blurAt = cut.blurAt;

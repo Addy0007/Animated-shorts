@@ -28,7 +28,7 @@ gesture) and the voice ends within 1 s of the end, so the replay is seamless.
 Check with `npm run pace -- <slug>`; fix or justify every LOOK line.
 
 ## 2. Acting: `src/engine/perform.ts` (never `person()` with a bare expression)
-Write beats, not poses. The engine adds the wind-up, arcs, overshoot, settle, late head / hat / hair, blinks and idle life.
+Write beats, not poses. The engine adds a small wind-up, arcs, a clean stop, late hat / hair and blinks.
 ```ts
 const HERO: Beat[] = [
   { t: 0, expr: "smile", L: "hips", R: "hips" },
@@ -39,7 +39,15 @@ const HERO: Beat[] = [
 act(out, cam, t, 50, COLONEL, "col", at, HERO, { talk: lipsync(words, 5.1, 6.4) }); // act() is in the template's cast.ts
 ```
 - Hands: `hang hips ear chest belly chin cheek face up cheer out shrug point pointUp desk salute stop` or `[x, y]`.
-- **A beat every 0.5-1 s for the hero.** Look first, then the head, then the body, then the hand: stagger them 2-4 frames.
+- **No wobble (user rule, 2026-12-27).** People snap into a pose and HOLD it. `perform()` does that by default; do not work around it:
+  - Hero: one clear pose change every 1-1.5 s, on a word. Between them only blinks, a look, or a new expression.
+  - Everyone else holds still. At most one reaction per shot, usually just the face.
+  - `lean` / `head` only when they mean something, one per pose, never alternating left-right. `hop` / `hit`: one per shot at most.
+  - No `Math.sin` sway on anybody who is not dancing, walking or shaking on purpose. This includes animals and costumes: the check cannot see them.
+  - `bounce` (0-0.5) loosens ONE big reaction; never set it for a whole video.
+  - `npm run wobble -- <slug>` measures it (max 3.5 swings per person per second); the final render refuses to start above that. A shot may be skipped only
+    through `WOBBLE_OK` in story.ts, with a real reason. Then watch the draft **in motion** (consecutive frames), stills hide wobble.
+- Order inside a pose change: look first, then the head, then the hand, 2-4 frames apart.
 - Three-step action: anticipation (pull back) -> action -> reaction. A big reaction needs a still moment before it.
 - `hop` 0.05-0.12 for surprise or joy, `hit` for impacts, `speed` 1.4-2 for snaps and 0.5-0.7 for heavy or sad.
 - One hero moves big; others react 2-4 frames later and smaller. Never everybody in sync.

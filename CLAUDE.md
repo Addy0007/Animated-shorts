@@ -9,7 +9,7 @@ The ten videos up to 2026-12-26 stay as they are: do not re-render or fix them. 
 - `cast: "rich"`, real shadows, a mood per scene, `settled()` cameras, sound with 2-4 music drops. `npm run new` sets all of this up: keep it on.
 - **Models to learn from:** the template, `look-lab`, `motion-lab`; for pacing, sun-vanished and santa-hotline. Never copy the pacing, sets or mixes of
   the other eight: first cut after 3.3-8 s, bare walls, flat music.
-- Before a final render: `npm run pace`, `npm run frame` and the mix report have no unexplained LOOK line (`npm run render` prints pace and frame again).
+- Before a final render: `npm run wobble`, `npm run pace`, `npm run frame` and the mix report have no unexplained LOOK line (`npm run render` prints pace and frame again).
 - `src/library/characters/rich.local.ts` draws the rich cast. It is private and git-ignored: never commit, paste or upload it. If it is missing the
   cast falls back to classic with a warning: stop and tell the user, do not render.
 
@@ -61,6 +61,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 | Soundtrack | `npm run mix -- <slug>` (runs the video's audio/mix.py) |
 | Rhythm check (instant) | `npm run pace -- <slug>` |
 | Framing check (instant): cut heads, faces behind captions, early camera moves | `npm run frame -- <slug>` |
+| Wobble check (instant): do people sway or jiggle? Blocks the final render | `npm run wobble -- <slug>` |
 | Test stills (with captions) | `npm run still -- <slug> 60,300,900 [scale]` → `.work/stills/<slug>/` |
 | Draft 540x960 with audio | `npm run draft -- <slug>` → `.work/drafts/` |
 | Final + deliver + clean | `npm run render -- <slug>` (QA runs; scratch is deleted afterwards) |
@@ -88,7 +89,8 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 - **No bare walls or floors**: painted materials (cosy.ts wallpaper / wood / rug, panels), something behind every head.
 - **Real light sources in frame**: string lights, screens, lamps, fire, windows (`hdr()`, `glow()`, `pool()`, `Lights`).
 - **Contrast of colours**: the hero's clothes must pop against the wall (yellow on teal, not blue on dark blue).
-- **Characters act**: `perform()` beats for every human (skill section 2), a new beat every 0.5-1 s. Never arms down.
+- **Characters act**: `perform()` beats for every human (skill section 2), a clear new pose every 1-1.5 s for the hero, the others hold still. Never arms down.
+- **No wobble** (user rule, 2026-12-27): people snap into a pose and hold it. `npm run wobble` must pass; the final render refuses to start otherwise. Never use `--wobbly` without the user's OK.
 - **Real shadows** under everyone who stands on a floor, and one clear mood per scene (`AIR`).
 - **~2-3 s per shot**; the camera lands still, makes one move, then drifts (`settled`), never a dead frame; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
 - **Text only as short `fxShout` lettering** (1-2 words, a few times); no boxes, never repeat the caption.

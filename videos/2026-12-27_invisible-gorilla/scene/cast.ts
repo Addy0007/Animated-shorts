@@ -43,16 +43,18 @@ const PL: { o: Outfit; key: string; p: V3; hy: number }[] = [
   { o: TOON, key: "toon", p: at(ST, -0.98, 0, 0), hy: 0.74 }, { o: LEO, key: "leo", p: at(ST, 1.2, 0, -0.1), hy: 1.02 }, { o: GUS, key: "gus", p: at(ST, -0.55, 0, -1.35), hy: 1.02 }];
 const HOLD: Partial<Beat> = { L: [-0.19, 0.42], R: [0.19, 0.42] };
 const LOOK = [[0, 1, 0.5], [-1, 0, -0.5], [-0.8, 0.8, 0]]; // where player i looks when j has the ball
+const READY: Partial<Beat> = { L: [-0.34, 0.28], R: [0.34, 0.28] }, TOSS: Partial<Beat> = { L: [-0.42, -0.4], R: [0.42, -0.4] };
+/** throw, arms down, catch, hold: nothing else moves, so the eye can count the ball */
 const beatsOf = (i: number): Beat[] => {
-  const b: Beat[] = [{ t: 0, expr: i === 0 ? "grin" : "smile", ...(i === 0 ? HOLD : { L: [-0.35, 0.2], R: [0.35, 0.2] }), look: LOOK[i][0] }, { t: 4.65, expr: "smile", lean: i === 1 ? -3 : 3, crouch: 0.15 }];
-  if (i === 1) b.push({ t: 3.95, expr: "grin", hop: 0.06, L: "stop", R: "stop" }, { t: 4.4, crouch: 0.2, lean: 4 }); if (i === 2) b.push({ t: 4.1, expr: "smile", L: "stop", R: "stop", hop: 0.05 }, { t: 4.5, crouch: 0.2 }); if (i === 0) b.push({ t: 4.0, head: 6, expr: "smug" }, { t: 4.35, head: -5, hop: 0.04 });
+  const b: Beat[] = [{ t: 0, expr: i === 0 ? "grin" : "smile", ...(i === 0 ? HOLD : READY), look: LOOK[i][0] }];
+  if (i === 0) b.push({ t: 4.1, expr: "smug" });
   THROW.forEach((s, k) => {
     const from = k % 3, to = (k + 1) % 3;
-    if (i === from) b.push({ t: s - 0.16, L: [-0.22, 0.6], R: [0.22, 0.6], crouch: 0.3, lean: 0, speed: 1.8 }, { t: s - 0.02, L: [-0.42, -0.55], R: [0.42, -0.55], crouch: 0, lean: LOOK[i][to] * 7, look: LOOK[i][to], hop: 0.05, speed: 2, expr: "grin" }, { t: s + 0.36, L: [-0.35, 0.25], R: [0.35, 0.25], crouch: 0.12, lean: 0 });
-    else if (i === to) b.push({ t: s + 0.12, L: [-0.34, 0.05], R: [0.34, 0.05], look: LOOK[i][from], expr: "smile", speed: 1.6 }, { t: s + FLY, ...HOLD, hit: 0.1, expr: "grin", speed: 2 });
+    if (i === from) b.push({ t: s - 0.04, ...TOSS, look: LOOK[i][to], expr: "grin", speed: 1.6 }, { t: s + 0.34, ...READY });
+    else if (i === to) b.push({ t: s, look: LOOK[i][from] }, { t: s + FLY - 0.06, ...HOLD, speed: 1.6 });
     else b.push({ t: s + 0.2, look: LOOK[i][to] });
   });
-  if (i === 0) b.push({ t: 9.1, expr: "laugh", hop: 0.08 }); else b.push({ t: 9.1, L: "cheer", R: "cheer", hop: 0.07, expr: "laugh" });
+  b.push(i === 0 ? { t: 9.1, expr: "laugh", hop: 0.06 } : { t: 9.1, L: "cheer", R: "cheer", expr: "laugh" });
   return b.sort((x, y) => x.t - y.t);
 };
 const BEATS = [0, 1, 2].map(beatsOf);
@@ -75,8 +77,8 @@ const passes = (out: Stage, cam: CamX, t: number, bounce = false) => {
   const P = 0.8, k = Math.floor(t / P), u = clamp01((t / P - k) / 0.6);
   for (const team of [0, 1]) { const a = team * 3 + (k % 3), b = team * 3 + ((k + 1) % 3), A = at(HALL, TEAM[a][2], 1.15, TEAM[a][3] + 0.16), B = at(HALL, TEAM[b][2], 1.0, TEAM[b][3] + 0.16), p = mix(A, B, u); p[1] += (bounce ? -3.6 : 1.1) * u * (1 - u); ball(out, p, 0.28, t * 6 + team, "basket"); }
   TEAM.forEach(([o, key, x, z], i) => {
-    const n = i % 3, b: Beat[] = [{ t: 0, expr: "smile", L: [-0.35, 0.2], R: [0.35, 0.2] }];
-    for (let m = k - 3; m <= k + 1; m++) { const f = ((m % 3) + 3) % 3, T = m * P; if (f === n) b.push({ t: T, L: [-0.4, -0.4], R: [0.4, -0.4], hop: 0.04, expr: "grin", speed: 1.8 }, { t: T + 0.35, L: [-0.35, 0.2], R: [0.35, 0.2] }); if ((f + 1) % 3 === n) b.push({ t: T + 0.46, L: [-0.18, 0.36], R: [0.18, 0.36], hit: 0.07, expr: "smile", speed: 1.8 }); }
+    const n = i % 3, b: Beat[] = [{ t: 0, expr: "smile", ...READY }];
+    for (let m = k - 3; m <= k + 1; m++) { const f = ((m % 3) + 3) % 3, T = m * P; if (f === n) b.push({ t: T, ...TOSS, expr: "grin", speed: 1.6 }, { t: T + 0.34, ...READY }); if ((f + 1) % 3 === n) b.push({ t: T + 0.42, ...HOLD, speed: 1.6 }); }
     act(out, cam, t, 70 + i, o, key, at(HALL, x, 0, z), b.sort((p, r) => p.t - r.t));
   });
 };
@@ -98,31 +100,31 @@ export const stage = (id: number, t: number, cam: CamX): Stage => {
     act(out, cam, t, 60, TOON, "toon", at(ST, 0, 0, -0.8), [{ t: 0, expr: "smile", L: [-0.45, -0.15], R: [0.45, -0.15] }, { t: 0.46, ...HOLD, hit: 0.14, expr: "grin", speed: 2 }, { t: 0.72, lean: 5, head: 6, expr: "smug" }]); ball(out, p, 0.17 + 0.16 * clamp01(u * 3), t * 7);
   }
   if (id === 2) {
-    PL.forEach((p, i) => act(out, cam, t, 60 + i, p.o, p.key, i === 2 ? at(ST, 0.12, 0, -1.5) : i === 1 ? at(ST, 0.95, 0, -0.1) : p.p, i === 0 ? [{ t: 1, expr: "grin", L: "hips", R: [0.44, -0.75] }, { t: 1.5, hop: 0.05 }, { t: 1.95, head: 7, expr: "smile_closed" }] : i === 1 ? [{ t: 1, expr: "smile", L: "hips", R: "hips", look: -0.8 }, { t: 1.35, expr: "laugh", L: "cheer", R: "cheer", hop: 0.07 }, { t: 1.9, L: "stop", R: "stop", crouch: 0.2 }] : [{ t: 1, expr: "neutral", L: "chin", R: "belly", look: -0.6 }, { t: 1.55, expr: "grin", L: "stop", R: "stop", crouch: 0.2, hop: 0.05 }]));
+    PL.forEach((p, i) => act(out, cam, t, 60 + i, p.o, p.key, i === 2 ? at(ST, 0.12, 0, -1.5) : i === 1 ? at(ST, 0.95, 0, -0.1) : p.p, i === 0 ? [{ t: 1, expr: "grin", L: "hips", R: [0.44, -0.75] }, { t: 1.95, expr: "smile_closed" }] : i === 1 ? [{ t: 1, expr: "smile", L: "hips", R: "hips", look: -0.8 }, { t: 1.35, expr: "laugh", L: "cheer", R: "cheer" }] : [{ t: 1, expr: "neutral", L: "chin", R: "belly", look: -0.6 }, { t: 1.6, expr: "grin" }]));
     ball(out, at(PL[0].p, 0.21, 1.31 + 0.03 * Math.abs(Math.sin(t * 9)), 0.1), 0.33, t * 16); // spinning on the finger
   }
   if (id === 3) {
     const u = clamp01((t - 2.48) / 0.72), y = 0.74 + 0.78 * 4 * u * (1 - u);
-    act(out, cam, t, 60, TOON, "toon", at(ST, 0, 0, -0.7), [{ t: 2.3, expr: "smile", ...HOLD, look: 0 }, { t: 2.34, crouch: 0.2, speed: 2 }, { t: 2.46, L: [-0.52, -0.62], R: [0.52, -0.62], crouch: 0, expr: "smile", head: -6, speed: 2 }, { t: 3.18, ...HOLD, hit: 0.13, expr: "grin", head: 4, speed: 2 }, { t: 3.5, expr: "smug", lean: 4 }]); ball(out, at(ST, 0, y, -0.52), 0.33, t * 5);
+    act(out, cam, t, 60, TOON, "toon", at(ST, 0, 0, -0.7), [{ t: 2.3, expr: "smile", ...HOLD, look: 0 }, { t: 2.46, L: [-0.52, -0.62], R: [0.52, -0.62], expr: "smile", speed: 1.6 }, { t: 3.14, ...HOLD, hit: 0.1, expr: "grin", speed: 1.6 }, { t: 3.5, expr: "smug", head: 4 }]); ball(out, at(ST, 0, y, -0.52), 0.33, t * 5);
   }
   if (id === 4 || id === 7 || id === 8) game(out, cam, takeAt(id, t));
   if (id === 7) { const k = Math.floor(t * 15) % 6; pin(out, cam, `tape|${k}`, 540, 960, (p) => fxTape(p, k), 0, 0, 1.04); out.fx[out.fx.length - 1].soft = true; pin(out, cam, "rew", 800, 360, (p) => { const g = p.g; g.lineJoin = "round"; for (const x of [250, 470]) { g.beginPath(); g.moveTo(x + 170, 60); g.lineTo(x, 180); g.lineTo(x + 170, 300); g.closePath(); g.strokeStyle = "#1d1420"; g.lineWidth = 44; g.stroke(); g.strokeStyle = "#ffffff"; g.lineWidth = 18; g.stroke(); g.fillStyle = "#ffd23a"; g.fill(); } }, 0, 0.62, 0.34); }
   if (id === 8) { const g = takeAt(id, t), s = clamp01((t - 15.9) / 0.15) * (1 - clamp01((t - 16.75) / 0.12)); if (s > 0) { const n = Math.floor(t * 12) % 6; fx(out, `mk|${n}`, 300, 300, (p) => { const c = p.g; c.lineCap = "round"; for (const [w, k] of [[30, "#1d1420"], [17, "#ffd23a"]] as [number, string][]) { c.beginPath(); c.ellipse(150, 150, 118 + 3 * Math.sin(n * 2), 112, 0.1 * n, 0.3, 6.25); c.lineWidth = w; c.strokeStyle = k; c.stroke(); } }, at(ST, 0.33, 0.86, -2.2), 1.8 * (0.6 + 0.4 * s), 0, 1.6 * (0.6 + 0.4 * s)); } void g; }
   if (id === 5) { act(out, cam, t, 60, TOON, "toon", at(ST, 0, 0, -0.4), T5); ball(out, at(ST, 0.2, 0.68, -0.24), 0.33, 0.4); act(out, cam, t, 61, LEO, "leo", at(ST, 1.25, 0, -2.0), [{ t: 9.5, expr: "laugh", L: "cheer", R: "cheer" }, { t: 10.4, expr: "smile", L: "hips", R: "hips", look: -0.7 }]); act(out, cam, t, 62, GUS, "gus", at(ST, -1.15, 0, -2.2), [{ t: 9.5, expr: "grin", L: "belly", R: "up" }, { t: 10.5, R: "chin", expr: "smile_closed" }]); }
-  if (id === 6) { const k = smooth((t - 12.75) / 0.3) * (1 - smooth((t - 13.65) / 0.25)); if (k > 0) rex(out, cam, t, at(ST, 2.5 - 1.2 * k, 0, -1.7), 0.8, { head: -6 + 8 * Math.sin(t * 7), dance: 0 }); act(out, cam, t, 60, TOON, "toon", at(ST, 0, 0, -0.4), T6); }
+  if (id === 6) { const k = smooth((t - 12.75) / 0.3) * (1 - smooth((t - 13.65) / 0.25)); if (k > 0) rex(out, cam, t, at(ST, 2.5 - 1.2 * k, 0, -1.7), 0.8, { head: -4, dance: 0 }); act(out, cam, t, 60, TOON, "toon", at(ST, 0, 0, -0.4), T6); }
   if (id === 9) { passes(out, cam, t); shout(out, cam, t, 17.4, "1999", 0, 0.76, 0.5); }
   if (id === 10) { // suit goes on: arms up, look left, look right, zip
     const s = spring(t - 20.95, 3.4, 0.4), L: P2 = [96 + 40 * s, 740 - 330 * s], R: P2 = [504 - 40 * s, 740 - 330 * s];
-    ape(out, cam, at(HALL, 0, 0, 0.4), { L: t < 20.95 ? [96, 740] : L, R: t < 20.95 ? [504, 740] : R, look: t < 20.55 ? -0.8 : t < 20.95 ? 0.8 : 0, tilt: t < 20.95 ? 5 * Math.sin((t - 20.1) * 6) : 6 * Math.sin((t - 20.95) * 11), bob: 16 * Math.abs(Math.sin((t - 20.95) * 8)) * (t > 20.95 ? 1 : 0.2), mouth: t > 20.95 ? 0.9 : 0, blink: t % 1.7 < 0.1 });
+    ape(out, cam, at(HALL, 0, 0, 0.4), { L: t < 20.95 ? [96, 740] : L, R: t < 20.95 ? [504, 740] : R, look: t < 20.55 ? -0.8 : t < 20.95 ? 0.8 : 0, tilt: 0, bob: t > 20.95 && t < 21.25 ? 18 * Math.sin((Math.PI * (t - 20.95)) / 0.3) : 0, mouth: t > 20.95 ? 0.9 : 0, blink: t % 1.7 < 0.1 });
     act(out, cam, t, 80, white(MAX), "wMax", at(HALL, -1.08, 0, -1.3), [{ t: 20.1, expr: "suspicious", L: "hips", R: "chin", look: 0.8 }, { t: 21.05, expr: "shock", L: "cheek", R: "cheek", hop: 0.08 }]); act(out, cam, t, 81, black(BOSS), "bBoss", at(HALL, 1.08, 0, -1.4), [{ t: 20.1, expr: "deadpan", L: "hips", R: "hips", look: -0.8 }, { t: 21.1, expr: "smug", R: "up", L: "hips" }]); }
   if (id === 11) {
     const w = smooth((t - 22.3) / 0.85), x = 2.9 * (1 - w), th = THUMP.findIndex((a, i) => t < (THUMP[i + 1] ?? 25.55)), on = t > 24.3, n = THUMP.filter((a) => t >= a - 0.06).length, hit = (s: number): P2 => { const l = THUMP.filter((_, i) => i % 2 === s).map((a) => Math.abs(t - a)), d = Math.min(...l), c = on ? smooth(1 - d / 0.13) : 0, u = on ? smooth((t - 24.3) / 0.2) : 0; return [s ? 540 - 150 * c - 20 * u : 60 + 150 * c + 20 * u, 740 - 190 * u + 10 * c]; }; void th;
-    passes(out, cam, t, true); ape(out, cam, at(HALL, x, 0, -0.85), { L: hit(0), R: hit(1), step: w < 1 ? Math.sin(t * 13) : 0, bob: on ? 10 * (n % 2) : w < 1 ? 12 * Math.abs(Math.sin(t * 13)) : 0, look: w < 0.95 ? -0.9 : t < 23.5 ? -0.6 : 0, mouth: on ? 0.85 : 0, tilt: w < 1 ? 4 * Math.sin(t * 13) : 0, blink: t > 23.62 && t < 23.72 }, 1.02);
+    passes(out, cam, t, true); ape(out, cam, at(HALL, x, 0, -0.85), { L: hit(0), R: hit(1), step: w < 1 ? Math.sin(t * 13) : 0, bob: on ? 10 * (n % 2) : w < 1 ? 12 * Math.abs(Math.sin(t * 13)) : 0, look: w < 0.95 ? -0.9 : t < 23.5 ? -0.6 : 0, mouth: on ? 0.85 : 0, tilt: w < 1 ? 1.5 * Math.sin(t * 13) : 0, blink: t > 23.62 && t < 23.72 }, 1.02);
     if (on) for (const a of THUMP) soundRings(out, t, { at: at(HALL, 0, 0.98, -0.7), t0: a, t1: a + 0.01, r: 0.95 });
   }
   if (id === 12) CREW.forEach(([o, k], i) => { const r = i < 3 ? 1 : 0, x = (i % 3 - 1) * 0.86 + (r ? 0 : 0.05), y = r ? 0.98 : 0.36, z = r ? -1.75 : -0.4, s = SEE[i];
     act(out, cam, t, 90 + i, o, k, at(TV, x, y, z), s ? [{ t: T, expr: "neutral", L: "belly", R: "belly" }, { t: 25.85 + 0.09 * i, expr: "terror", R: "point", L: "cheek", pointR: true, hop: 0.12, speed: 1.6 }, { t: 26.8, expr: "panic", R: "head", L: "head", pointR: false }] : [{ t: T, expr: "neutral", L: "belly", R: [0.3, 0.05], pointR: true, look: -0.7 }, { t: 26.1 + 0.07 * i, look: 0.7, R: [0.42, -0.1], head: 4 }, { t: 26.55 + 0.05 * i, look: -0.7, R: [0.3, 0.05], head: -4, expr: "smile_closed" }], { sit: true, shadow: false }); });
-  if (id === 13) act(out, cam, t, 93, BOSS, "boss", at(TV, 0.1, 0, 0.5), [{ t: 27.5, expr: "deadpan", L: "hips", R: "hips" }, { t: 27.8, expr: "suspicious", R: "stop", L: "hips", head: -7, lean: -4 }, { t: 28.35, expr: "smug", R: "pointUp", pointR: true, head: 6, look: 0.6 }, { t: 28.75, R: "hips", pointR: false, look: 0, expr: "deadpan" }, { t: 29.35, expr: "whistle", lean: 6 }, { t: 29.62, expr: "terror", L: "head", R: "head", hop: 0.14, lean: -6, speed: 1.8 }]);
+  if (id === 13) act(out, cam, t, 93, BOSS, "boss", at(TV, 0.1, 0, 0.5), [{ t: 27.5, expr: "deadpan", L: "hips", R: "hips" }, { t: 27.8, expr: "suspicious", R: "stop" }, { t: 28.75, R: "hips", expr: "deadpan" }, { t: 29.62, expr: "terror", L: "head", R: "head", hop: 0.12, speed: 1.6 }], { bounce: 0.15 });
   if (id === 14 || id === 16) {
     const gor = id === 14 ? 0.34 + 0.3 * q(smooth((t - 31.7) / 0.6), 6) : 0.64; fx(out, `scan|${gor}`, 1000, 800, (p) => fxScan(p, gor), at(SCAN, 0, 2.14, -2.6), 2.6);
     if (id === 14) act(out, cam, t, 95, DOCX[1], "doc1", at(SCAN, -0.78, 0, -1.3), [{ t: T, expr: "neutral", R: "chin", L: "hips", look: 0.8 }, { t: 30.95, R: [0.85, -0.5], pointR: true, expr: "suspicious", lean: 4, look: 1 }, { t: 31.7, R: "chin", pointR: false, head: 6 }]);
@@ -134,7 +136,7 @@ export const stage = (id: number, t: number, cam: CamX): Stage => {
     act(out, cam, t, 100 + i, o, `doc${i}`, at(DOCS, (i % 6 - 2.5) * 0.54 + (r % 2 ? 0.07 : -0.03), r * 0.62, z), yes ? [{ t: T, expr: "neutral" }, { t: 34.15 + 0.06 * (i % 4), expr: "grin", R: "cheer", pointR: true, hop: 0.14 }] : [{ t: T, expr: "neutral" }, { t: at0, expr: i % 2 ? "deadpan" : "sad", L: "shrug", R: "shrug", head: i % 2 ? 7 : -7 }, { t: 34.3, look: i % 2 ? -0.7 : 0.7, L: "hang", R: "hang" }], { scale: 0.86, shadow: r === 0 });
     if (yes) { const s = spring(t - 34.15 - 0.06 * (i % 4), 4, 0.42); if (s > 0.02) fx(out, "tick", TICK, TICK, (p) => fxTick(p), at(DOCS, (i % 6 - 2.5) * 0.54 + (r % 2 ? 0.07 : -0.03) + 0.2, r * 0.62 + 1.72, z + 0.12), 0.42 * s); } });
   if (id === 17) { act(out, cam, t, 60, TOON, "toon", at(ST, -0.62, 0, -0.5), T17); rex(out, cam, t, at(ST, 0.4, 0, -1.7), 0.68, { dance: 1, dir: -1 }); }
-  if (id === 18) { rex(out, cam, t, at(ST, 1.42, 0, -0.95), 0.9, { head: -4 + 5 * Math.sin(t * 8), roar: t > 39.2 && t < 39.8 ? 0.6 : 0, dir: -1 }); act(out, cam, t, 60, TOON, "toon", at(ST, 0.02, 0, -0.4), T18); }
+  if (id === 18) { rex(out, cam, t, at(ST, 1.42, 0, -0.95), 0.9, { head: -4, roar: t > 39.2 && t < 39.8 ? 0.6 : 0, dir: -1 }); act(out, cam, t, 60, TOON, "toon", at(ST, 0.02, 0, -0.4), T18); }
   if (id >= 19) {
     rex(out, cam, t, at(ST, 0.62, 0, -2.3), 0.72, { head: -14 * smooth((t - 41.4) / 0.3), dance: id === 20 ? 1 : 0, dir: -1 }); act(out, cam, t, 60, TOON, "toon", at(ST, -0.62, 0, -2.1), id === 19 ? T19 : [{ t: T, expr: "neutral", R: "pointUp", pointR: true, L: "hips", head: -8 }, { t: 43.8, expr: "shock", L: "head", R: "head", pointR: false, hop: 0.12 }]);
   }

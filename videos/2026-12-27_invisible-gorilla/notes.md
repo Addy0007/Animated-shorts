@@ -37,5 +37,9 @@ catches. Lift music in the lift hall. Drops: before "Six", around "dinosaur?", b
 ## New library items made for this video
 - `characters/lab.ts` (shown on the library sheet): `gorilla` (suit), `coolRex`, `fxBall`, `fxScan`, `fxTape`
 
+## Wobble (v2)
+The user saw people wobbling in v1: 8.7 visible swings per person per second. Calm acting in the engine, throw / catch / hold only in the game and the lift hall,
+no idle sway on gorilla and dinosaur: 3.1. Check: `npm run wobble`.
+
 ## Final
 Rendered 2026-12-27: 44.8 s, 1440x2560, -15.0 LUFS, 1344 frames, nothing frozen or black. QA "pop" at frame 391 = TOON's hop on the shrug (fine). Speech recognition on the final file reads every line ("lung" comes back as "long", also from the raw voice).

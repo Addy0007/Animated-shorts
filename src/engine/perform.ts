@@ -1,6 +1,6 @@
 // Acting. A performance is a list of beats ("at 1.2 s the right hand grabs, the face turns to shock"); perform() turns it into
-// a pose per frame with the animator's rules built in: a small wind-up before every move, arcs, a springy overshoot, a soft
-// settle, and parts that follow late (body, then head, then hat). Everything is a pure function of time, so frames can render
+// a pose per frame with the animator's rules built in: a small wind-up before every move, arcs, a tiny overshoot, then a
+// still hold, and parts that follow late (body, then head, then hat). Everything is a pure function of time, so frames can render
 // in any order and motion blur can sample between frames.
 import type { Act, Expr, FrontOpts, Hold } from "../library/characters/people";
 import { lidAt } from "./cards";
@@ -27,7 +27,7 @@ export type Beat = {
   /** 1 = normal, 2 = twice as fast (snap), 0.5 = slow and heavy */
   speed?: number;
 };
-export type PerformOpts = { i?: number; /** idle life 0..2 */ life?: number; talk?: (t: number) => { open: number; round: number } | null };
+export type PerformOpts = { i?: number; /** idle life 0..2 */ life?: number; /** 0 = snaps into the pose and holds it (default), 1 = rubbery (videos up to 2026-12-26). At most 0.5, for one big reaction */ bounce?: number; talk?: (t: number) => { open: number; round: number } | null };
 
 const clamp = (x: number, a: number, b: number) => Math.max(a, Math.min(b, x));
 /** 0 -> 1 spring from rest: f = speed in Hz, z = damping (0.3 bouncy, 0.6 firm, 1 no overshoot) */
@@ -46,30 +46,44 @@ export const track = (t: number, keys: [number, number, number?][], f = 3, z = 0
   return v;
 };
 
+/** "calm" = the default (user rule, 2026-12-27: people wobbled too much); "classic" videos keep the bouncy motion they were made with */
+let BOUNCE = 0;
+export const setActing = (a: "calm" | "classic") => { BOUNCE = a === "classic" ? 1 : 0; };
+
 const hand = (p: HandPose, side: number): P2 => { if (typeof p !== "string") return p; const [x, y] = HANDS[p]; return [side * x, y]; };
 /** slow, never-repeating idle noise -1..1 */
 const drift = (t: number, s: number) => 0.6 * Math.sin(t * 1.9 + s * 2.1) + 0.4 * Math.sin(t * 3.17 + s * 4.7);
 
 export const perform = (t: number, beats: Beat[], o: PerformOpts = {}): { fo: Partial<FrontOpts>; x: number; y: number; sx: number; sy: number } => {
-  const i = o.i ?? 0, life = o.life ?? 1;
+  const i = o.i ?? 0, B = clamp(o.bounce ?? BOUNCE, 0, 1), mix = (calm: number, loose: number) => calm + (loose - calm) * B, life = (o.life ?? 1) * mix(0.18, 1), wk = mix(0.035, 0.09);
   const num = (n: "lean" | "head" | "look" | "x" | "crouch") => { const k: [number, number, number?][] = [[-1e3, 0]]; for (const b of beats) if (b[n] !== undefined) { if (k.length === 1 && b === beats[0]) k[0][1] = b[n]!; else k.push([b.t, b[n]!, b.speed]); } return k; };
   const arm = (n: "L" | "R") => {
     const side = n === "L" ? -1 : 1, ks: [number, P2, number][] = [[-1e3, hand("hang", side), 1]];
     for (const b of beats) if (b[n]) { if (ks.length === 1 && b === beats[0]) ks[0][1] = hand(b[n]!, side); else ks.push([b.t, hand(b[n]!, side), b.speed ?? 1]); }
-    const v: P2 = [track(t, ks.map(([a, p, s]) => [a, p[0], s] as [number, number, number]), 3.1, 0.55), track(t, ks.map(([a, p, s]) => [a, p[1], s] as [number, number, number]), 3.1, 0.55)];
+    const v: P2 = [track(t, ks.map(([a, p, s]) => [a, p[0], s] as [number, number, number]), 3.1, mix(0.78, 0.55), wk), track(t, ks.map(([a, p, s]) => [a, p[1], s] as [number, number, number]), 3.1, mix(0.78, 0.55), wk)];
     for (let j = 1; j < ks.length; j++) { // hands travel on arcs, bowing outward
       const [a, p, s] = ks[j], d = Math.hypot(p[0] - ks[j - 1][1][0], p[1] - ks[j - 1][1][1]), u = clamp(((t - a) * s) / 0.24, 0, 1); v[0] += side * 0.16 * d * Math.sin(Math.PI * u);
     }
     return [v[0] + 0.012 * life * drift(t, i + side), v[1] + 0.014 * life * drift(t + 0.8, i + side * 3)] as P2;
   };
-  const leanAt = (x: number) => track(x, num("lean"), 2.3, 0.5) + 0.7 * life * drift(x, i);
-  const headAt = (x: number) => track(x - 0.05, num("head"), 2.7, 0.45) + 0.35 * (leanAt(x - 0.07) - leanAt(x)) + 1.3 * life * drift(x * 0.9, i + 5);
+  const leanAt = (x: number) => track(x, num("lean"), 2.3, mix(0.8, 0.5), wk) + 0.7 * life * drift(x, i);
+  const headAt = (x: number) => track(x - 0.05, num("head"), 2.7, mix(0.8, 0.45), wk) + mix(0.12, 0.35) * (leanAt(x - 0.07) - leanAt(x)) + 1.3 * life * drift(x * 0.9, i + 5);
   // face: the change is centred on the beat, the new expression overshoots a touch
   let from: Expr = beats[0]?.expr ?? "neutral", expr = from, te = -1e3;
   for (const b of beats) if (b.expr && b.expr !== expr && t >= b.t - 0.07) { from = expr; expr = b.expr; te = b.t; }
-  const ke = te < -999 ? 1 : (() => { const u = (t - te + 0.07) / 0.15; return u < 1 ? u * u * (3 - 2 * u) : 1 + 0.16 * Math.sin((u - 1) * 2.6) * Math.exp(-(u - 1) * 1.5); })();
+  const ke = te < -999 ? 1 : (() => { const u = (t - te + 0.07) / 0.15; return u < 1 ? u * u * (3 - 2 * u) : 1 + mix(0.05, 0.16) * Math.sin((u - 1) * 2.6) * Math.exp(-(u - 1) * 1.5); })();
   // vertical: hops (crouch, air, squash landing) and hits
-  const vert = (x: number) => {
+  const vert = (x: number) => { const a = classicVert(x), c = B < 1 ? calmVert(x) : a; return { y: a.y, s: c.s + (a.s - c.s) * B }; };
+  // calm: one small dip before a hop, one squash on landing (or on a hit), then nothing
+  const calmVert = (x: number) => {
+    let s = 0; const dip = (q: number, len: number) => (q > 0 && q < len ? Math.sin((Math.PI * q) / len) ** 2 : 0);
+    for (const b of beats) {
+      if (b.hop) { const T = Math.sqrt((8 * b.hop) / 14); s += 0.03 * dip(x - b.t, T) - 0.05 * dip(x - b.t + 0.13, 0.15) - Math.min(0.08, 0.6 * b.hop) * dip(x - b.t - T + 0.02, 0.24); }
+      if (b.hit) s -= 0.5 * b.hit * dip(x - b.t, 0.24);
+    }
+    return { s: s + 0.004 * Math.sin(x * 2.2 + i) };
+  };
+  const classicVert = (x: number) => {
     let y = 0, s = 0;
     for (const b of beats) {
       if (b.hop) { const T = Math.sqrt((8 * b.hop) / 14), u = (x - b.t) / T; // cartoon gravity 14 m/s2
@@ -82,7 +96,7 @@ export const perform = (t: number, beats: Beat[], o: PerformOpts = {}): { fo: Pa
   };
   const V = vert(t), late = vert(t - 0.06);
   // the hat / hair trails the head: difference between where the head is and where it was
-  const hx = (x: number) => track(x, num("x"), 2.4, 0.6) * 90 + leanAt(x) * 2.2 + headAt(x) * 1.1, hy = (x: number) => { const v = vert(x); return -(v.y * 90 + v.s * 170); };
+  const hx = (x: number) => track(x, num("x"), 2.4, mix(0.85, 0.6), wk) * 90 + leanAt(x) * 2.2 + headAt(x) * 1.1, hy = (x: number) => { const v = vert(x); return -(v.y * 90 + v.s * 170); };
   const drag: P2 = [clamp((hx(t - 0.1) - hx(t)) * 1.5, -26, 26), clamp((hy(t - 0.08) - hy(t)) * 1.1, -26, 26)];
   const surprise = expr === "shock" && te > -999 ? Math.max(0, t - te) : -1;
   const hatUp = Math.max(0, 1.1 * (late.y - V.y) * 60 + (surprise >= 0 && surprise < 0.34 ? 20 * Math.sin((Math.PI * surprise) / 0.34) : 0));
@@ -94,11 +108,11 @@ export const perform = (t: number, beats: Beat[], o: PerformOpts = {}): { fo: Pa
   }
   const R = arm("R"), L = arm("L"), tk = o.talk?.(t);
   const act: Act = { L, R, from, k: ke, drag, hatUp, pointR: pR, pointL: pL, sweat: (t * 0.7 + i * 0.3) % 1, fx: 0.5 * track(t - 0.02, num("look"), 4, 0.7) * 5, fy: tk ? -0.8 * tk.open : 0 };
-  if (beats.some((b) => b.crouch !== undefined)) act.crouch = clamp(track(t, num("crouch"), 2.6, 0.55), 0, 1.1);
+  if (beats.some((b) => b.crouch !== undefined)) act.crouch = clamp(track(t, num("crouch"), 2.6, mix(0.85, 0.55), wk), 0, 1.1);
   if (tk) { act.talk = tk.open; act.round = tk.round; }
   if (hold) { act.hold = hold; act.holdA = -86 * clamp((R[1] + 0.42) / 0.85, 0, 1); if (cord) { act.cord = cord; act.cordWave = 14 * (hx(t - 0.12) - hx(t)) / 10 + 3 * Math.sin(t * 9) * Math.exp(-3 * Math.max(0, t - (beats.find((b) => b.hold)?.t ?? t))); } }
   const s = clamp(V.s, -0.3, 0.3);
-  return { fo: { mode: "stand", expr, act, tilt: leanAt(t), headTilt: headAt(t), look: clamp(track(t, num("look"), 4.5, 0.8, 0), -1, 1), blink: blink(t, i, te) }, x: track(t, num("x"), 2.4, 0.6), y: V.y, sx: 1 - 0.7 * s, sy: 1 + s };
+  return { fo: { mode: "stand", expr, act, tilt: leanAt(t), headTilt: headAt(t), look: clamp(track(t, num("look"), 4.5, 0.8, 0), -1, 1), blink: blink(t, i, te) }, x: track(t, num("x"), 2.4, mix(0.85, 0.6), wk), y: V.y, sx: 1 - 0.7 * s, sy: 1 + s };
 };
 /** smooth lids from the shared blink schedule; no blink on top of an expression change */
 const blink = (t: number, i: number, te: number) => {
