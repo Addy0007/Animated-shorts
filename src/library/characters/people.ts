@@ -619,6 +619,12 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
   p.stroke([a, b], w, col);
 };
 
+/** head of a front view in the 600 x 1000 design: [x, y, radius, what hat or hair adds above] (tools/frame.mjs checks the framing with it) */
+export const headOf = (o: Outfit, fo: FrontOpts, seed: number): [number, number, number, number] => {
+  const Bd = BUILD[o.build ?? "adult"], b = headBlob(seed, Bd.a, fo.facing ?? 0).b, HH = 2 * b, sit = fo.mode === "sit";
+  const bot = sit ? 975 - 0.2 * HH : 975 - Bd.legs * HH + (fo.act?.crouch ?? 0) * Bd.legs * 0.62 * HH, y = bot - Bd.torso * HH - b, tall = (o.hat ?? "").startsWith("shako") || o.hat === "santa";
+  return [300 + Math.sin(rad(fo.tilt ?? 0)) * (bot - y), y, Bd.a, (tall ? 0.9 : o.hat ? 0.35 : 0.1) * Bd.a];
+};
 /** run fn with the pen's rotation, the origin at (x, y) and s pixels per rich unit */
 const richAt = (p: Pen, x: number, y: number, s: number, fn: (g: CanvasRenderingContext2D) => void) => {
   const g = p.g, r = p.rot; g.save();

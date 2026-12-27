@@ -49,6 +49,30 @@ export const makeKicks = (kicks: [number, number][]) => (t: number) => {
   return a;
 };
 
+/** where the camera stands around a point: look, azimuth, elevation (radians), distance, lens, roll */
+export type Orbit = { look: V3; az?: number; el?: number; d: number; fov?: number; roll?: number };
+export const orbit = (o: Orbit): Shot => {
+  const az = o.az ?? 0, el = o.el ?? 0.03;
+  return { look: o.look, pos: [o.look[0] + o.d * Math.sin(az) * Math.cos(el), o.look[1] + o.d * Math.sin(el), o.look[2] + o.d * Math.cos(az) * Math.cos(el)], fov: o.fov ?? 38, roll: o.roll ?? 0 };
+};
+/** the calm shot: lands settled (only a breath of drift for `hold` s so the eye finds the face), makes ONE eased move of `dur` s from a to
+ *  b, then drifts on. t0..t1 = seconds of the shot; `at` = when the move starts (put it on the word), default t0 + hold. drift = share
+ *  of the way that the slow drift covers. */
+export const settled = (a: Orbit, b: Orbit, t0: number, t1: number, o: { hold?: number; dur?: number; at?: number; drift?: number } = {}): Key => ({ f: 0, s: (f) => {
+  const t = f / FPS, dr = o.drift ?? 0.18, u = dr * clamp01((t - t0) / (t1 - t0)) + (1 - dr) * glide((t - (o.at ?? t0 + (o.hold ?? 0.45))) / (o.dur ?? 0.8));
+  const m = (x: number, y: number) => x + (y - x) * u, w = (k: "az" | "el" | "fov" | "roll", z: number) => m(a[k] ?? z, b[k] ?? z);
+  return orbit({ look: a.look.map((v, i) => m(v, b.look[i])) as V3, az: w("az", 0), el: w("el", 0.03), d: a.d * (b.d / a.d) ** u, fov: w("fov", 38), roll: w("roll", 0) });
+} });
+/** the ground shakes: [time s, strength 0.3 small .. 1 blast, seconds]. Wrap camAt with it. Smooth and dying away, for blasts, landings
+ *  and thunder; makeKicks stays the tool for a hard 7-frame hit. */
+export const withShake = (camAt: (id: number, f: number) => Cam, hits: [number, number, number?][]) => (id: number, f: number): Cam => {
+  const c = camAt(id, f), t = f / FPS; let x = 0, y = 0;
+  for (const [t0, g, s = 0.7] of hits) { const u = t - t0; if (u < 0 || u > s) continue; const k = g * (1 - u / s) ** 2; x += k * (Math.sin(u * 61) + 0.5 * Math.sin(u * 97 + 1)); y += k * (Math.sin(u * 73 + 2) + 0.5 * Math.sin(u * 109)); }
+  if (!x && !y) return c;
+  const d = Math.hypot(c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]), m = 0.028 * d * Math.tan((c.fov * Math.PI) / 360), rx = (c.look[2] - c.pos[2]) / d, rz = -(c.look[0] - c.pos[0]) / d;
+  return { ...c, look: [c.look[0] + rx * x * m, c.look[1] + y * m, c.look[2] + rz * x * m], roll: c.roll + 0.006 * x };
+};
+
 /** camAt(shotId, f) and keyEnd(shotId, f) from per-shot key lists + an impact-kick function */
 export const makeCams = (cams: Record<number, Key[]>, kickAt: (t: number) => number = () => 0) => {
   const camAt = (id: number, f: number): Cam => {

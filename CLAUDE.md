@@ -24,13 +24,15 @@ Read this file instead of exploring the code. Only open engine files when a chan
 STORIES.md              every story made + idea backlog (status updated by the tools)
 src/engine/             FIXED: Renderer.tsx (3D picture + post chain), Captions.tsx, camera.ts (cuts, glides, pushK,
                         dolly/zoom, kicks, DOF), timeline.ts (shots, crossfades), perform.ts (acting beats, springs, lip sync), transitions.ts (whip / into / drop + motion blur),
+                        atmos.ts (real shadows, sun, mood, weather per shot: opt-in with SceneDef.atmosOf),
                         stagehand.ts (puts a stage on screen), cards.ts (2D characters as lit cards),
                         build.ts (geometry, houses, trees), look/ (shading, lights, painted textures), post/ (ink, lens
                         blur, colour grade), format.ts (size, fps, safe zone, caption line), video.ts (VideoDef)
 src/library/            GROWS: characters/ (people.ts outfits + poses, animals.ts), environments/, sounds/, LIBRARY.md
 src/Root.tsx            registers every video automatically (videos/registry.ts is generated: never edit it)
 videos/_template/       copied by `npm run new`
-videos/_lab/            motion lab: reference scene + engine regression test (`motion-lab`, drafts only, never posted)
+videos/_lab/            motion lab: reference scene + engine regression test (`motion-lab`, drafts only, never posted);
+                        look.ts = `look-lab`: shadows, moods, weather, blast, calm camera
 videos/<YYYY-MM-DD>_<slug>/
   index.ts              VideoDef: slug, title, captions (emphasis words), cover frame, QA hints
   script.md             facts + sources + script      upload.md   title / description / hashtags
@@ -49,6 +51,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 | Voice → word timings | write `voice/script.txt`, then `npm run voice -- <slug>` (uses an existing voice.wav, else macOS say) |
 | Soundtrack | `npm run mix -- <slug>` (runs the video's audio/mix.py) |
 | Rhythm check (instant) | `npm run pace -- <slug>` |
+| Framing check (instant): cut heads, faces behind captions, early camera moves | `npm run frame -- <slug>` |
 | Test stills (with captions) | `npm run still -- <slug> 60,300,900 [scale]` → `.work/stills/<slug>/` |
 | Draft 540x960 with audio | `npm run draft -- <slug>` → `.work/drafts/` |
 | Final + deliver + clean | `npm run render -- <slug>` (QA runs; scratch is deleted afterwards) |

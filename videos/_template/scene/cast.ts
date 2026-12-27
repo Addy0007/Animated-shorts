@@ -1,8 +1,8 @@
-// Who acts in each shot: beats per character (src/engine/perform.ts), a veil behind the hero, something in front of the lens.
+// Who acts in each shot: beats per character (src/engine/perform.ts). Helpers: depth.ts (veil behind
+// the hero, things in front of the lens, on-screen text), impact.ts (blast, smoke, fire, debris, sound rings, dust at the feet).
 import * as THREE from "three";
 import { Beat, PerformOpts, perform } from "../../../src/engine/perform";
 import { CamInfo, Stage, blob, person, setLightName } from "../../../src/engine/cards";
-import { focusVeil } from "../../../src/library/environments/depth";
 import { Outfit, TOON } from "../../../src/library/characters/people";
 import type { V3 } from "./story";
 
@@ -24,6 +24,6 @@ const HERO: Beat[] = [
 export const stage = (id: number, t: number, cam: CamX): Stage => {
   const out: Stage = { places: [], fx: [] };
   setLightName("day");
-  if (id === 1) { focusVeil(out, cam, [0, 1.1, 0], 0.5); act(out, cam, t, 10, TOON, "toon", [0, 0, 0], HERO); }
+  if (id === 1) { act(out, cam, t, 10, TOON, "toon", [0, 0, -0.8], HERO); }
   return out;
 };

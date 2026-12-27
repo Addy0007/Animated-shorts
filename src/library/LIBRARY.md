@@ -93,6 +93,15 @@ classic look of the videos up to 2026-12-26. Same skeleton, so hands, props, pho
 ## Gadgets — `characters/labels.ts`
 `fxPhone` (300×500 smartphone), `fxRadio` (500×360 old valve radio). First used: no-ww2.
 
+## Things that happen: `environments/impact.ts`
+Push into any shot's Stage; seconds of the film; all shown in `look-lab`. `boom` (flash, fireball, smoke, debris, ring; pair with `withShake`,
+a reaction 2-4 frames later and a boom sound), `debris`, `shockRing`, `smoke` (steady), `fire`, `soundRings`, `dustKick` (landing, hard stop).
+
+## Light, mood, weather: `src/engine/atmos.ts` (SceneDef `atmosOf`, per shot)
+`{ shadows, sun, mood, weather, strength, wind, ground, snowCover, lightning }`. mood: day dawn golden dusk night overcast storm; weather: rain
+snow fog leaves dust embers. It lies over ANY set; without `atmosOf` a video renders exactly as before. `sunBehind(cam, az, el)` puts
+the sun past the hero so the shadow runs toward the lens. A wall behind the cast blocks that sun: come from the open side.
+
 ## Icons / effect cards
 - `people.ts`: `fxNote`, `fxBurst`, `fxSplash`, `fxPuff`, `fxStars`, `fxCreak`, `fxRing`, `fxSign`, `fxCloud`, `fxShadow`,
   `fxContact`, `fxPlank`, `fxDrum`, `fxBlob`
@@ -111,6 +120,7 @@ classic look of the videos up to 2026-12-26. Same skeleton, so hands, props, pho
 | Cosy interiors + light | `environments/cosy.ts` | materials `wallpaper()`, `wood()`, `rug()`, `tbox()`; light `hdr()` (blooms), `glow()` sprite, `pool()` on floors, `Lights` (coloured bulbs, `.string()`, `.twinkle(t)`); things `fancyTree()`, `present()`, `fireplace()` (returns the fire update), `nightWindow()` |
 | Winter / Christmas | `environments/props/winter.ts` | `snowHouse()` (snowy roof + chimney, returns the chimney top), `HouseCrowd` (instanced houses for hundreds of pop-ins), `snowPine()`, `xmasTree()` (baubles + twinkle lights + star) |
 | Rooms | `environments/rooms.ts` | `room()` open-front room, `bx()` box helper (living room + classroom in no-ww2) |
+| **Shopping street** | `environments/street.ts` | `street(root, { clear })`: 6 shop fronts, pavement, road, houses across, trees, lamps, bench, hydrant, letter box; `night(true)` lights lamps and windows. Cast at z -2.2 .. 0.8; camera az 0.5 .. 1.0 looks down the street. First used: template, look-lab |
 | Generic | `src/engine/build.ts` | `house()`, `addVeg()` trees/bushes (round, fat, tall, cone, bush, hedge), boxes, `Batch` |
 
 When a second video reuses a set from a video's `world.ts`, move that part into `environments/<name>/`.

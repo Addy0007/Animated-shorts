@@ -9,6 +9,7 @@
 // NOTE: we build our own postprocessing EffectComposer synchronously: @react-three/postprocessing v3 builds its
 // composer one render late, so Remotion captured blank frames.
 import { setCastLook, type CastLook } from "./castlook";
+import { Atmosphere, gradeOf, type Atmos } from "./atmos";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
@@ -20,7 +21,7 @@ import { LensBlur, GrainEffect } from "./post/lensblur";
 import { ShutterPass } from "./post/shutter";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./post/grade";
 import { Kit } from "./build";
-import { W, H } from "./format";
+import { FPS, W, H } from "./format";
 import type { V3 } from "./math";
 
 /** What a video's scene folder provides to the renderer (see videos/_template/scene). */
@@ -43,6 +44,8 @@ export type SceneDef = {
   background?: string;
   /** how people are drawn: "rich" (detailed hair, clothes, faces) or "classic" (default: the look of every video up to 2026-12-26) */
   cast?: CastLook;
+  /** shadows of the cast, sun, time of day and weather per shot (engine/atmos.ts); f = frame of the film */
+  atmosOf?: (id: number, f: number) => Atmos | undefined;
 };
 
 /** A/B switches for test stills only (Remotion inputProps `{ post: { ink: false, ... } }`); everything is on by default. */
@@ -71,11 +74,14 @@ const useKit = (scene: SceneDef) => {
   return kit;
 };
 
+/** the shot's atmosphere; inputProps `{ atmos: {...} }` lays one over any video (A/B test stills only) */
+const atmosAt = (def: SceneDef, id: number, f: number): Atmos => ({ ...def.atmosOf?.(id, f), ...(getInputProps() as { atmos?: Atmos }).atmos });
 const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def }) => {
   setCastLook(def.cast);
   const f = useCurrentFrame();
   const { camera, scene } = useThree();
   const world = useMemo(() => def.makeWorld(kit), [kit, def]);
+  const air = useMemo(() => new Atmosphere(world.root), [world]);
   const target = useMemo(() => new THREE.Vector3(), []);
   const on = useMemo(toggles, []);
   const fx = useMemo(() => ({
@@ -116,7 +122,7 @@ const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def
     const ac = gl.autoClear; gl.autoClear = false;
     const n = shutter ? Math.max(1, Math.round(def.blurAt!(f))) : 1;
     for (let j = 0; j < n; j++) {
-      if (n > 1) pose(f + SHUTTER * ((j + 0.5) / n - 0.5)); // open around the frame
+      if (n > 1 || def.atmosOf) pose(f + SHUTTER * ((j + 0.5) / n - 0.5) * (n > 1 ? 1 : 0)); // open around the frame
       if (shutter) { shutter.index = j; shutter.count = n; }
       composer.render(delta / n);
     }
@@ -124,7 +130,10 @@ const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def
   }, 1);
   const cam = camera as THREE.PerspectiveCamera;
   const pose = (at: number) => {
+    const a = atmosAt(def, id, at);
+    air.before(a);
     target.copy(world.update(id, at, cam, scene));
+    air.after(a, scene, cam, target, at / FPS);
     noInkFallback(world.root);
     // thin-lens focus: distance along the view axis to the shot's focus point (default: the camera's look target)
     const d = def.dofAt(at);
@@ -136,7 +145,7 @@ const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def
     for (const p of lensPasses) (p.fullscreenMaterial as unknown as { copyCameraSettings: (c: THREE.Camera) => void }).copyCameraSettings(cam);
   };
   pose(f);
-  gradeFor(fx.grade, def.lightOf(id));
+  gradeFor(fx.grade, gradeOf(atmosAt(def, id, f)) ?? def.lightOf(id));
   fx.grain.seed = f; // deterministic per frame
   return (
     <>

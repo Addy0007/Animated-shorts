@@ -5,7 +5,7 @@
 // are unlit cards. Cards, effects and blobs live on the NOINK layer so the world ink pass never outlines their quads.
 // A video's cast.ts builds a Stage (places + fx) per shot and frame with person(), blob(), viewOf(), lidAt() ...
 import * as THREE from "three";
-import { Pen, bodyFront, bodySide, fxShadow, fxContact, Outfit, FrontOpts, SideOpts } from "../library/characters/people";
+import { Pen, bodyFront, bodySide, headOf, fxShadow, fxContact, Outfit, FrontOpts, SideOpts } from "../library/characters/people";
 import { FPS } from "./format";
 import { clamp01 } from "./math";
 import { NOINK } from "./post/ink";
@@ -67,6 +67,7 @@ export const ROOTS = new Set<THREE.Object3D>();
  *  when world.ts says so (golden). Drawn after the contact blobs (renderOrder 1). */
 export class Actor {
   mesh: THREE.Mesh; mat: THREE.MeshLambertMaterial; dmat: THREE.MeshDepthMaterial; r: Req | null = null;
+  /** stands in for the card in the shadow map, turned to the sun (castActors) */ caster: THREE.Mesh | null = null;
   constructor(parent: THREE.Object3D, geo: THREE.BufferGeometry = BODY) {
     this.mat = cardShade(new THREE.MeshLambertMaterial({ map: blank, alphaTest: 0.5, side: THREE.DoubleSide }));
     this.mat.alphaToCoverage = false; // A2C + MSAA left 1 px sky-depth seams on blurred far cards (POST)
@@ -77,6 +78,7 @@ export class Actor {
     this.mesh.onBeforeRender = (r) => { const rt = r.getRenderTarget(); CARD_K.uPx.value = (rt ? rt.height : r.domElement.height) / 1920; };
     this.mesh.castShadow = false; this.mesh.receiveShadow = true; this.mesh.visible = false;
     this.mesh.rotation.order = "YXZ"; this.mesh.renderOrder = 1; this.mesh.layers.set(NOINK);
+    this.mesh.userData.actor = this;
     parent.add(this.mesh);
     ROOTS.add(parent);
   }
@@ -112,6 +114,7 @@ export type Place = {
   key: string; draw: (p: Pen) => void; x: number; y: number; z: number;
   scale?: number; mirror?: boolean; yaw?: number; geo?: "body" | "swing"; roll?: number; size?: [number, number, number];
   /** squash and stretch about the feet */ sx?: number; sy?: number;
+  /** where the head is in the drawing [x, y, radius, hat or hair above it], for tools/frame.mjs */ head?: [number, number, number, number];
 };
 export type FxPlace = { key: string; cw: number; ch: number; draw: (p: Pen) => void; x: number; y: number; z: number; w: number; h: number; flat?: boolean; rot?: number; soft?: boolean };
 /** sun = world direction TOWARD the sun (optional: when absent the scene's shadow-casting light is used) */
@@ -128,6 +131,27 @@ export const tier = (d: number): [number, number, number] =>
 
 // ---------------- light ----------------
 export const SUN = new THREE.Vector3(0.5, 0.75, -0.4).normalize();
+/** engine/atmos.ts moves the sun of a shot: painted light and ground shadows follow */
+let SUN_OVER: THREE.Vector3 | null = null, REAL = false;
+export const setSunOverride = (v: [number, number, number] | null) => { SUN_OVER = v ? new THREE.Vector3(...v).normalize() : null; };
+/** real shadows of the cast are on: blob() leaves out its painted tail */
+export const setRealShadows = (on: boolean) => { REAL = on; };
+// invisible itself; three.js takes the cut-out (map + alphaTest) of a shadow from this material, so each caster owns one
+const casterMat = () => new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: THREE.DoubleSide, alphaTest: 0.5 });
+/** every visible card throws its own outline on the set. A copy turned to the sun does it, so the shadow is never a thin line; the cards
+ *  themselves take no shadow (faces stay readable). */
+export const castActors = (root: THREE.Object3D, sun: THREE.Vector3, on: boolean, cam: THREE.Camera) => {
+  const list: Actor[] = []; root.traverse((o) => { if (o.userData.actor) list.push(o.userData.actor as Actor); });
+  const yaw = Math.atan2(sun.x, sun.z), rx = cam.matrixWorld.elements[0], rz = cam.matrixWorld.elements[2], flip = Math.cos(yaw) * rx - Math.sin(yaw) * rz < 0 ? -1 : 1;
+  for (const a of list) {
+    a.mesh.receiveShadow = !on;
+    if (!on) { if (a.caster) a.caster.visible = false; continue; }
+    a.mesh.castShadow = false;
+    if (!a.caster) { a.caster = new THREE.Mesh(a.mesh.geometry, casterMat()); a.caster.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, alphaTest: 0.5, map: a.dmat.map, side: THREE.DoubleSide }); a.caster.castShadow = true; a.caster.layers.set(NOINK); a.mesh.parent!.add(a.caster); }
+    (a.caster.material as THREE.MeshBasicMaterial).map = a.dmat.map;
+    const c = a.caster; c.visible = a.mesh.visible; c.position.copy(a.mesh.position); c.scale.copy(a.mesh.scale); c.scale.x *= flip; c.rotation.order = "YXZ"; c.rotation.set(0, yaw, a.mesh.rotation.z * flip);
+  }
+};
 export const tmp = new THREE.Vector3();
 export let LNAME: "day" | "golden" = "day";
 export const sunOf = (root: THREE.Object3D) => {
@@ -150,7 +174,7 @@ export const findSun = (cam: CamInfo, out: THREE.Vector3) => {
 };
 /** canvas angle the sun comes FROM on an upright card facing the camera, in 45-degree steps (small texture cache) */
 export const light2D = (cam: CamInfo, mirror: boolean) => {
-  const sx = SUN.dot(cam.right) * (mirror ? -1 : 1), sy = -SUN.y;
+  const S = SUN_OVER ?? SUN, sx = S.dot(cam.right) * (mirror ? -1 : 1), sy = -S.y;
   return Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) * (Math.PI / 4);
 };
 
@@ -192,7 +216,7 @@ export const person = (cam: CamInfo, who: Who, x: number, y: number, z: number, 
   return {
     key, x, y, z, scale, mirror, tierKey: `${w}`,
     draw: (p) => (view.side ? bodySide(p, who.o, s2) : bodyFront(p, who.o, f2)),
-    size: [w, h, k],
+    size: [w, h, k], head: headOf(who.o, fo, seed),
   };
 };
 
@@ -204,9 +228,9 @@ export const TAIL: [number, number, number] = [0.42, 0.44, 0.62];
 export const toSrgb = (v: number) => { const c = clamp01(v); return c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055; };
 export const hexOf = (c: [number, number, number], k: number) => "#" + c.map((v) => Math.round(255 * toSrgb(1 - (1 - v) * k)).toString(16).padStart(2, "0")).join("");
 export const blob = (out: Stage, x: number, y: number, z: number, sc = 1, k = 1) => {
-  const hl = Math.hypot(SUN.x, SUN.z) || 1, ox = -SUN.x / hl, oz = -SUN.z / hl, rot = Math.atan2(-ox, -oz);
-  if (LNAME === "day") {
-    const el = Math.asin(Math.min(0.99, Math.max(0.1, SUN.y)));
+  const S = SUN_OVER ?? SUN, hl = Math.hypot(S.x, S.z) || 1, ox = -S.x / hl, oz = -S.z / hl, rot = Math.atan2(-ox, -oz);
+  if (LNAME === "day" && !REAL) {
+    const el = Math.asin(Math.min(0.99, Math.max(0.1, S.y)));
     const len = Math.min(2.4, Math.max(0.5, 1.6 / Math.tan(el))) * sc, h = len + 0.55 * sc, c = 0.3 * h; // feet at v = .2 of the card
     const tc = hexOf(TAIL, k);
     out.fx.push({ key: `blob|shadow|${tc}`, cw: 128, ch: 256, draw: (p) => fxShadow(p, tc), x: x + ox * c, y: y + 0.018, z: z + oz * c,

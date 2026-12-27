@@ -80,8 +80,15 @@ Each transition gets a whoosh in the mix, peaking on the cut.
 - **Mascot `TOON`** (red cap, orange shirt: the profile picture): put them in every video as witness, victim or the one who asks
   the question. Never change the colours.
 
+### Light, weather and the calm camera (living example: `npm run draft -- look-lab`)
+- **Camera:** `settled(a, b, t0, t1, { at })`: the shot lands still for 0.45 s so the eye finds the face, makes ONE move, then drifts. Put `at`
+  on the word that matters. Keep `pushK` for tension and `makeKicks` for a hard hit.
+- **Shadows on** (`AIR[id].shadows`) in every shot with a floor. Sun to the side or past the hero; never flat from behind the camera.
+- **One mood per scene**, changed only when the story changes. Weather needs a reason; one weather video in three at most.
+- **An impact is a chain:** cause, 2-4 frames, reaction, dust, silence. `boom` + `withShake` + face. Once per video, or it stops counting.
+
 ## 5. Review like an editor (in this order, fix before the final render)
-1. `npm run pace`, then stills of every shot at full size: focus, hands, crop, eyeline, veil edges.
+1. `npm run pace` and `npm run frame` (heads cut, faces behind captions, early camera moves, shot sizes), then stills of every shot at full size: focus, hands, crop, eyeline, veil edges.
 2. `npm run draft`, then look at the MOTION: tile consecutive frames of each key action
    (`ffmpeg -i draft.mp4 -vf "select='between(n,A,B)',scale=300:-1,tile=7x3" -fps_mode vfr -frames:v 1 x.jpg`).
    Look for pops (a pose or face that changes in one frame), dead shots (tiles all alike) and hands lost on a dark ground.

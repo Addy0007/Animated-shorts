@@ -12,6 +12,7 @@
     "render": "node tools/short.mjs render",
     "recaption": "node tools/short.mjs recaption",
     "pace": "node tools/pace.mjs",
+    "frame": "node tools/frame.mjs",
     "posted": "node tools/short.mjs posted",
     "clean": "node tools/short.mjs clean",
     "typecheck": "node tools/registry.mjs && tsc -p .",
