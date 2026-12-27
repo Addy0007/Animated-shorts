@@ -2,7 +2,7 @@ TITLE (max ~60 chars, hook first):
 What If Your Watch Was Your Life? ⌚ Part 1 #shorts #whatif
 
 YOUTUBE DESCRIPTION:
-Everyone is born with a watch. When it hits zero, you die. So what do you do with three minutes left?
+What if everyone was born with a timer on their wrist? When it hits zero, you die. So what do you do with three minutes left?
 A short fictional story in two parts. Look closely: there is a clue hidden in this one. 👀
 Part 2 comes out tomorrow.
 #shorts #whatif #story #animation #plottwist

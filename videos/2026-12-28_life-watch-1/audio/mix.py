@@ -10,7 +10,8 @@ from master import at, finish
 import instruments as I, sfx_gen as G, dino_gen as D, emu_gen as E, xmas_gen as X, phone_gen as P, time_gen as C
 
 words = json.load(open(os.path.join(HERE, "..", "voice", "words.json")))
-DUR = 41.0  # = CUT[-1] in scene/story.ts
+OPEN = 31 / 30  # every time below is story time = video time - OPEN (the first line got longer, see scene/story.ts)
+DUR = 41.0 + OPEN
 BUMP, GRAB, ZERO = 17.62, 33.3, 37.6  # same moments as scene/story.ts
 N = ns(DUR); r = rng(1); F = I.m2f
 x, sr = read_wav(os.path.join(HERE, "..", "voice", "voice.wav")); assert sr == SR
@@ -18,10 +19,11 @@ v = x.mean(0)[:N]; voice = np.zeros(N); voice[:len(v)] = v; voice = st(voice); V
 
 music, sfx = np.zeros((2, N)), np.zeros((2, N))
 def note(t, y, g=1.0, p=0.0):
+    t += OPEN
     if 0 <= t < DUR: place(music, pan(y, p) if np.asarray(y).ndim == 1 else y, t, g)
 def ev(t, y, lu, p=0.0):
     """effect at t; lu = loudness against the voice: -8 a blast, -15 clear, -24 a detail"""
-    y = np.asarray(y, float); y = pan(y, p) if y.ndim == 1 else y; m = momentary_max(y)
+    t += OPEN; y = np.asarray(y, float); y = pan(y, p) if y.ndim == 1 else y; m = momentary_max(y)
     if np.isfinite(m) and 0 <= t < DUR: place(sfx, y * dbg(V + lu - m), t, 1.0)
 wh = lambda t, d=0.5, lu=-15: ev(max(0, t - 0.3 * d), G.whoosh(d, rng(int(t * 77)), 0.3, 250, 2800), lu)  # peaks on the cut
 T = lambda w, n=1, end=False: at(words, w, n, end)  # T("click") = when the voice says it
@@ -37,7 +39,7 @@ def clockwork(t0, t1, step=0.25, g=1.0, tune=True):
         if tune and M[k % 32]: note(t, I.pluck(F(M[k % 32]), 0.7, r, 0.4, 0.7), 0.55 * g, 0.2); note(t, I.vibes(F(M[k % 32]), 0.4, r, 0.5), 0.25 * g, 0.2)
         if k % 4 == 2: note(t, I.brush(0.4, r), 0.35 * g, 0.1)
         t += step; k += 1
-clockwork(0.0, 15.05)
+clockwork(-1.0, 15.05)
 # one day left: the same clock, slower and lower
 def low(t0, t1, step, base, g=1.0):
     t, k = t0, 0
@@ -65,7 +67,7 @@ note(40.27, I.timpani(F(38), 0.9, r, 1.0), 1.0); note(40.27, I.brass(F(38), 0.5,
 
 # ---- effects
 wh(10.85); wh(26.45, 0.5, -12); wh(30.9, 0.5, -17)
-ev(0.3, X.boing(rng(4), 0.5, 330), -17); ev(1.0, C.beep(2093, 0.07), -17); ev(2.92, I.timpani(F(36), 0.8, r, 0.9), -13); ev(2.3, C.beep(880, 0.14), -18)
+ev(0.08 - OPEN, X.boing(rng(4), 0.5, 330), -17); ev(1.0 - OPEN, C.beep(2093, 0.07), -17); ev(1.63 - OPEN, C.beep(1046, 0.16), -16); ev(2.92, I.timpani(F(36), 0.8, r, 0.9), -13); ev(2.3, C.beep(880, 0.14), -18)
 ev(4.72, G.whoosh(0.4, rng(5), 0.3, 500, 4000), -16); ev(4.8, E.paper_flutter(0.7, rng(6)), -17)
 for i, m in enumerate((84, 88, 91)): ev(5.8 + 0.09 * i, I.glock(F(m), 0.6, r, 0.5), -16)
 ev(5.75, C.shimmer(0.7, rng(7), False, 18), -22); ev(7.86, C.beep(1318, 0.1), -16); ev(8.27, E.chew(rng(8)), -11); ev(9.75, P.stamp(rng(9)), -11); ev(9.84, G.whoa(rng(10), 330, 0.5), -15)
@@ -83,4 +85,4 @@ ev(ZERO, C.alarm(0.75), -13); ev(38.95, C.snore(rng(31), 1.0), -13, 0.1); ev(40.
 
 drops = [(BUMP - 0.02, 18.72), (26.02, 26.58), (ZERO - 0.55, 38.72), (39.75, 40.26)]
 lifts = [(23.2, 25.9, 4), (33.4, ZERO - 0.56, 6)]
-finish(HERE, words, voice, music, sfx, drops, lifts)
+finish(HERE, words, voice, music, sfx, [(a + OPEN, b + OPEN) for a, b in drops], [(a + OPEN, b + OPEN, g) for a, b, g in lifts])

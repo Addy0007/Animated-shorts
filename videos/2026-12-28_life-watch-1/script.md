@@ -1,4 +1,4 @@
-# "What If Your Watch Was Your Life? (Part 1)" — script v1 (approved by the user 2026-12-27)
+# "What If Your Watch Was Your Life? (Part 1)" — script v2 (v1 approved 2026-12-27; same day the user asked for a "What if everyone was born with a timer" opening)
 Category: what-if, FICTION (nothing here is a fact; never present it as one) | Format: 1080x1920 @ 30 fps, final 1440x2560
 
 ## Where it comes from
@@ -11,7 +11,7 @@ the man who sleeps with 900 years, and the twist that the watch is a debt meter 
 - Nobody is SHOWN dying in Part 1. Keep it that way if anything is changed.
 
 ## Script
-Everyone is born with a watch. When it hits zero, you die.
+What if everyone was born with a timer on their wrist? When it hits zero, you die.
 So nobody uses money. You pay with time.
 A burger? Twenty minutes. Rent? Two weeks.
 The Time Bank guards always wear long sleeves. Nobody asks why.

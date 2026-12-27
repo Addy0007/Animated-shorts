@@ -7,7 +7,7 @@ import { dustKick } from "../../../src/library/environments/impact";
 import { BANK, DOOR, NURS, ST } from "../../../src/library/environments/timecity";
 import { BOSS, GUS, IVY, LEO, MAX, TOON } from "../../../src/library/characters/people";
 import { type CamX, GOLD, GREEN, GUARD, GUARD2, OFF, RED, SLEEPER, THIEF, act, add, baby, bigWatch, card, clock, flow, fxBurger, fxCash, shout, snore, wear } from "../../../src/library/characters/watches";
-import { BUMP, CUT, GRAB, ZERO, type V3 } from "./story";
+import { BUMP, CUT, GRAB, OPEN, TIMER, ZERO, type V3 } from "./story";
 export type { CamX };
 
 const T_G = wear(TOON, GREEN), T_R = wear(TOON, RED), SEAT: V3 = add(ST, 0.45, 0.46, -1.45), SPOT: V3 = add(ST, -0.46, 0, -1.05);
@@ -16,10 +16,12 @@ const HIS: V3 = add(ST, 0.06, 1.0, -1.2), MINE: V3 = add(ST, -0.06, 1.0, -0.95);
 const SLEEP: Beat[] = [{ t: 0, expr: "asleep", L: [-0.72, 0.42], R: "belly", head: 9, lean: 0 }];
 const old = (out: Stage, cam: CamX, t: number, watch: string, beats = SLEEP, breath = 0) => { act(out, cam, t, 40, wear(SLEEPER, watch), "old", SEAT, beats, { sit: true }); const p = out.places[out.places.length - 1]; p.sy = (p.sy ?? 1) * (1 + breath); };
 
-export const stage = (id: number, t: number, cam: CamX): Stage => {
+export const stage = (id: number, videoT: number, cam: CamX): Stage => {
+  const t = videoT - OPEN; // story time
   const out: Stage = { places: [], fx: [] }; setLightName("day"); const T = CUT[id - 1];
   const kid = (o: typeof TOON, p: V3, b: Beat[], e = {}) => act(out, cam, t, 60, o, "toon", p, b, e);
-  if (id === 1) { const w = t > 0.72 ? 1 : 0, f = spring(t - 0.05, 3.2, 0.5); card(out, `baby|${w}|${Math.round(f * 40)}|${t < 1.0 ? 0 : 1}`, 1400, 1400, (p) => { p.g.save(); p.g.scale(2, 2); baby(p, { wake: w, fist: Math.round(f * 40) / 40, text: t < 1.0 ? "80:00" : "79:59" }); p.g.restore(); }, add(NURS, 0, 1.08, -0.42), 1.36); }
+  if (id === 1 && t >= TIMER) { const k = 1 - spring(t - TIMER + 0.04, 4, 0.7); bigWatch(out, cam, { text: "80", label: "YEARS LEFT", col: GREEN, sleeve: "#a9dcf5" }, -0.9 * k, 0.12, 1.62 + 0.06 * (t - TIMER), 0.03); }
+  if (id === 1 && t < TIMER) { const w = videoT > 0.72 ? 1 : 0, f = spring(videoT - 0.05, 3.2, 0.5); card(out, `baby|${w}|${Math.round(f * 40)}|${videoT < 1.0 ? 0 : 1}`, 1400, 1400, (p) => { p.g.save(); p.g.scale(2, 2); baby(p, { wake: w, fist: Math.round(f * 40) / 40, text: videoT < 1.0 ? "80:00" : "79:59" }); p.g.restore(); }, add(NURS, 0, 1.08, -0.42), 1.36); }
   if (id === 2) kid(T_G, add(ST, -0.52, 0, -1.7), [{ t: T, expr: "neutral", L: "hips", R: "hang", look: 0.9 }, { t: 2.32, expr: "nervous", R: "chest", L: "chest" }, { t: 2.92, expr: "terror", L: "cheek", R: "cheek", hop: 0.09, speed: 1.5, look: 0 }]);
   if (id === 3) {
     act(out, cam, t, 50, wear(MAX, GREEN), "max", add(ST, 0.42, 0.12, -1.85), [{ t: T, expr: "smile", L: "desk", R: "desk", look: -0.7 }, { t: 3.95, expr: "deadpan", R: "desk", L: "stop" }, { t: 4.66, L: [-0.9, 0.05], speed: 1.8, expr: "smug" }, { t: 5.0, L: "hips" }]);
