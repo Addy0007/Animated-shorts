@@ -18,6 +18,9 @@ export type Outfit = {
   jacket: string; pants: string; boots: string; hat?: string | null; belt?: string | null; buttons?: string; rifle?: boolean;
   sash?: string; sword?: boolean; moustache?: string; skin?: string; head?: number; cap?: string; hair?: string; dress?: string;
   build?: Build; beard?: string;
+  // only the rich look reads these (setCastLook); left out, it picks clothes and hair that fit the rest of the outfit
+  wear?: "zip" | "coat" | "cardigan" | "stripes" | "suit" | "vest" | "tunic"; hairdo?: "quiff" | "bob" | "curls" | "part" | "fringe" | "tufts" | "bald";
+  glasses?: boolean; tie?: string; scarf?: string;
 };
 type P2 = [number, number];
 
@@ -34,6 +37,17 @@ export const mix = (a: string, b: string, t: number) => {
   const ch = (s: number) => Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t).toString(16).padStart(2, "0");
   return `#${ch(16)}${ch(8)}${ch(0)}`;
 };
+
+// ---------------- the two looks of the cast ----------------
+// "classic" is drawn in this file. "rich" (real hair, clothes, 26 faces) comes from rich.local.ts, which is private and not in git;
+// without that file everything falls back to classic. This file keeps the skeleton for both, so hands, props and lip sync match.
+/** drawn round the middle of the head, head radius = 100 units; yaw in radians / 0.95, light and rot in radians */
+export type RichHead = { o: Outfit; expr: Expr; act?: Act; look: number; lid: number; yaw: number; light: number; rot: number; seed: number; skin: string; drag: P2; hatUp: number };
+/** drawn from the neck down: h = height, w = half width, same units */
+export type RichBody = { o: Outfit; h: number; w: number; yaw: number; light: number };
+export type RichPainter = { body: (g: CanvasRenderingContext2D, b: RichBody) => void; head: (g: CanvasRenderingContext2D, h: RichHead) => void; face: (g: CanvasRenderingContext2D, h: RichHead) => void; hat: (g: CanvasRenderingContext2D, h: RichHead) => boolean };
+let RICH: RichPainter | null = null;
+export const setPainter = (p: RichPainter | null) => { RICH = p; };
 /** deterministic per-character random in [0, 1) */
 const rnd = (seed: number, k: number) => { const x = Math.sin(seed * 127.1 + k * 311.7) * 43758.5453; return x - Math.floor(x); };
 const rotPts = (pts: P2[], a: number, cx: number, cy: number): P2[] =>
@@ -236,7 +250,8 @@ const DEF_LIGHT = rad(-120);
 
 // ---------------- faces ----------------
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
-  | "pained" | "smile" | "smile_closed" | "lick";
+  | "pained" | "smile" | "smile_closed" | "lick"
+  | "deadpan" | "smug" | "mean" | "terror" | "panic" | "angry" | "suspicious" | "sad" | "tired" | "asleep" | "wink";
 type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "spiral";
 type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
 /** eyes [back, front], brows [inner, outer] offsets in u (+ = down), mouth kind */
@@ -255,6 +270,11 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   smile: { eye: ["dot", "dot"], brow: [0, -1], mouth: "smirk" },
   smile_closed: { eye: ["happy", "happy"], brow: [0, -1], mouth: "smile" },
   lick: { eye: ["dot", "dot"], brow: [0, -1], mouth: "lick" },
+  // made for the rich look; the classic look shows its nearest relative
+  deadpan: { eye: ["lid", "lid"], brow: [0, 0], mouth: "dash" }, smug: { eye: ["lid", "lid"], brow: [2, -4], mouth: "smirk" }, mean: { eye: ["lid", "lid"], brow: [5, -4], mouth: "teeth" },
+  terror: { eye: ["shock", "shock"], brow: [-9, -7], mouth: "O" }, panic: { eye: ["shock", "shock"], brow: [-8, -2], mouth: "teeth" }, angry: { eye: ["lid", "lid"], brow: [5, -4], mouth: "teeth" },
+  suspicious: { eye: ["slit", "lid"], brow: [2, -2], mouth: "dash" }, sad: { eye: ["lid", "lid"], brow: [-4, 2], mouth: "frown" }, tired: { eye: ["slit", "slit"], brow: [0, 0], mouth: "dash" },
+  asleep: { eye: ["dash", "dash"], brow: [0, 0], mouth: "o" }, wink: { eye: ["dot", "dash"], brow: [-1, -1], mouth: "smirk" },
 };
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k);
 const eyeKind = (k: EyeK, lid: number): EyeK =>
@@ -571,6 +591,7 @@ export type Act = {
   /** screen-right / left hand points a finger along the forearm */ pointR?: number; pointL?: number;
   from?: Expr; k?: number; talk?: number; round?: number; fx?: number; fy?: number; sweat?: number;
   /** hat tip / hair tuft trailing [x, y] and hat hopping off the head, in % of the head width */ drag?: P2; hatUp?: number;
+  /** 0 = standing, 1 = deep crouch (duck, slump, brace) */ crouch?: number;
 };
 /** two-bone arm: elbow falls outward and down, stretches a little when the target is out of reach */
 const elbow = (S: P2, Hd: P2, side: number, l: number): P2 => {
@@ -598,6 +619,22 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
   p.stroke([a, b], w, col);
 };
 
+/** run fn with the pen's rotation, the origin at (x, y) and s pixels per rich unit */
+const richAt = (p: Pen, x: number, y: number, s: number, fn: (g: CanvasRenderingContext2D) => void) => {
+  const g = p.g, r = p.rot; g.save();
+  if (r) { g.translate(r[1] + (r[3] ?? 0), r[2] + (r[4] ?? 0)); g.rotate(r[0]); g.translate(-r[1], -r[2]); }
+  g.translate(x, y); g.scale(s, s); fn(g); g.restore();
+};
+/** head, beard, hat and face of the rich look; the classic hats sit on it too */
+const richHead = (p: Pen, R: RichPainter, h: RichHead, H: Blob, cx: number, hc: number, ow: number, side: boolean) => {
+  const s = H.a / 101, o = h.o, L = h.light, T = thickAngle(L); h.rot = p.rot ? p.rot[0] : 0;
+  hatBehind(p, o, H, cx, hc, L, T, ow, side); richAt(p, cx, hc, s, (g) => R.head(g, h)); if (o.beard) beard(p, H, cx, hc, o.beard, ow, side ? 0.25 * H.a : 0);
+  let own = false; richAt(p, cx, hc, s, (g) => { own = R.hat(g, h); });
+  if (!own && o.hat && o.hat !== "hair") hatOn(p, o, blobPts(cx, hc - h.hatUp * s, { ...H, asym: 0, rot: 0 }), { ...H, asym: 0, rot: 0 }, cx, hc - h.hatUp * s, L, h.seed, 0, side, h.drag);
+  richAt(p, cx, hc, s, (g) => R.face(g, h));
+};
+const richSkin = (c: string) => mix(c, "#fff3dc", 0.4);
+
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
     light = DEF_LIGHT, facing = 0, seed = 1, act } = opts;
@@ -606,7 +643,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
   // body bob 5 % (march) / 3 % (stroll) of the height, lowest at contact (phase 0 and 0.5)
   const bob = mode === "march" ? 0.025 * tall * Math.cos(2 * two * phase) : mode === "stroll" ? 0.015 * tall * Math.cos(2 * two * phase) : 0;
-  const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob;
+  const low = act?.crouch && mode !== "sit" ? act.crouch * Bd.legs * 0.62 * HH : 0; // knees give, everything above comes down
+  const torsoBot = mode === "sit" ? sole - 0.2 * HH : sole - Bd.legs * HH + bob + low;
   const chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hipY = torsoBot - 0.12 * HH;
   const thick = thickAngle(light), ow = 5 * u;
   const legCol = mix(o.pants, INK, 0.55), armCol = mix(o.jacket, INK, 0.5), footCol = o.boots;
@@ -639,7 +677,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     for (const [side, ph] of [[-1, 0], [1, 0.5]] as const) {
       const up = Math.max(0, Math.sin(two * (phase + ph))) * L;
       const hx = 300 + side * 15 * u, fx = 300 + side * 22 * u, fy = sole - 4 * u - up;
-      const k: P2 = [(hx + fx) / 2 + side * (1.5 * u + up * 0.16), (hipY + fy) / 2 - up * 0.08];
+      const k: P2 = [(hx + fx) / 2 + side * (1.5 * u + up * 0.16 + low * 0.55), (hipY + fy) / 2 - up * 0.08];
       p.stroke(curve([hx, hipY], k, [fx, fy]), legW, legCol);
       footStroke(p, [fx - side * 3 * u, fy], [fx + side * 13 * u, fy + 0.5 * u], footW, footCol);
     }
@@ -708,11 +746,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     if (h[1] < -0.08 && Math.abs(h[0]) < 0.48) late.push(a); else arms.push(a);
   }
   const drawArm = (a: Arm) => {
-    const line = curve(a.pts[0], a.pts[1], a.pts[2], act ? 18 : 10);
-    if (act) { p.stroke(line, 9.4 * u, INK); p.stroke(line, 5.4 * u, mul(o.jacket, SH_CLOTH)); } else p.stroke(line, 5.2 * u, armCol);
+    const line = curve(a.pts[0], a.pts[1], a.pts[2], act ? 18 : 10), full = act || RICH;
+    if (full) { p.stroke(line, 9.4 * u, INK); p.stroke(line, 5.4 * u, mul(o.jacket, SH_CLOTH)); } else p.stroke(line, 5.2 * u, armCol);
     const [, E, Q] = a.pts, pt = act && (a.pts[0][0] > tcx ? act.pointR : act.pointL);
     if (pt) { const l = Math.hypot(Q[0] - E[0], Q[1] - E[1]) || 1; p.stroke([Q, [Q[0] + ((Q[0] - E[0]) / l) * 13 * u * pt, Q[1] + ((Q[1] - E[1]) / l) * 13 * u * pt]], 7 * u); p.stroke([Q, [Q[0] + ((Q[0] - E[0]) / l) * 13 * u * pt, Q[1] + ((Q[1] - E[1]) / l) * 13 * u * pt]], 3.4 * u, skin); }
-    if (act) p.ell(Q[0], Q[1], 6.6 * u, 6.2 * u, skin, 2.6 * u); else p.dot(Q[0], Q[1], 5.5 * u); // acting hands are skin-coloured mitts: they must read on any background
+    if (full) p.ell(Q[0], Q[1], 6.6 * u, 6.2 * u, RICH ? richSkin(skin) : skin, 2.6 * u); else p.dot(Q[0], Q[1], 5.5 * u); // acting hands are skin-coloured mitts: they must read on any background
   };
   // behind the body: rifle, sword, arms
   if (rifle) {
@@ -725,7 +763,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   }
   for (const a of arms) if (!a.front) drawArm(a);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
-  if (dress) {
+  const ry = 0.42 * look + 0.28 * facing;
+  if (RICH) { const s = H.a / 101, top = chin - 0.02 * HH; richAt(p, tcx, top, s, (g) => RICH!.body(g, { o, h: ((dress ? sole - 0.35 * HH : torsoBot) - top) / s, w: (0.93 * T.a) / s, yaw: 0.5 * ry, light })); }
+  else if (dress) {
     const D: Blob = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 0.006, seed: seed + 9 };
     const dp = blobPts(300, sole - 0.35 * HH - D.b, D);
     p.gradFill(dp, o.dress!, mul(o.dress!, SH_CLOTH), light);
@@ -788,6 +828,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   // ---- head: rotates with the body, plus its own tilt about the chin ----
   const Ah = A + headTilt, [cpx, cpy] = rotAbout([300, chin], rad(A), [300, hipY]);
   p.rot = Ah ? [rad(Ah), 300, chin, cpx - 300, cpy - chin] : null;
+  if (RICH) richHead(p, RICH, { o, expr, act, look, lid, yaw: ry, light, rot: 0, seed, skin: richSkin(skin), drag: act?.drag ?? [0, 0], hatUp: 2 * (act?.hatUp ?? 0) }, H, 300, hc, ow, false);
+  else {
   hatBehind(p, o, H, 300, hc, light, thick, ow, false);
   const hp = blobPts(300, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
@@ -802,6 +844,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "santa";
   if (act) faceAct(p, 300, hc, W, act, expr, facing, look, lid, !!o.hat, skin, o.moustache, o.build === "stout");
   else faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout");
+  }
   if (prop === "phone" || prop === "phone_red") {
     const c = prop === "phone_red" ? "#d8242f" : "#34343e", a: P2 = [300 + 47 * u, hc - 15 * u], b: P2 = [300 + 36 * u, hc + 33 * u], m: P2 = [300 + 60 * u, hc + 13 * u];
     p.stroke(curve(a, m, b), 12 * u, INK); p.stroke(curve(a, m, b), 8 * u, c);
@@ -926,7 +969,10 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     far = [S, [(S[0] + hN[0]) / 2 - 4 * u, (S[1] + hN[1]) / 2 - 0.02 * HH], [hN[0] - 6 * u, hN[1] - 0.08 * HH]];
   } else if (rifle) { near = [S, [S[0] - 4 * u, S[1] + 0.42 * HH], B0]; far = mode === "march" ? swingArm(rad(30) * nearFwd) : swingArm(0); }
   else { near = swingArm(rad(-30) * nearFwd); far = mode === "march" ? swingArm(rad(30) * nearFwd) : null; }
-  if (far) { p.stroke(curve(far[0], far[1], far[2]), 5.2 * u, farArm); p.dot(far[2][0], far[2][1], 5.5 * u); }
+  const sleeve = (a: [P2, P2, P2]) => { p.stroke(curve(a[0], a[1], a[2]), 9.4 * u, INK); p.stroke(curve(a[0], a[1], a[2]), 5.4 * u, mul(o.jacket, SH_CLOTH)); p.ell(a[2][0], a[2][1], 6.6 * u, 6.2 * u, richSkin(skin), 2.6 * u); };
+  if (far && RICH) sleeve(far); else if (far) { p.stroke(curve(far[0], far[1], far[2]), 5.2 * u, farArm); p.dot(far[2][0], far[2][1], 5.5 * u); }
+  if (RICH) { const s = H.a / 101, top = chin - 0.02 * HH; richAt(p, tcx, top, s, (g) => RICH!.body(g, { o, h: (torsoBot - top) / s, w: (0.98 * T.a) / s, yaw: 0.9, light })); }
+  else {
   p.gradFill(tp, o.jacket, mul(o.jacket, SH_CLOTH), light);
   p.clip(tp, () => {
     if (o.belt) p.band([[tcx - 0.65 * T.a, chin - 0.05 * HH], [tcx + 0.75 * T.a, torsoBot - 0.1 * HH]], o.belt!, 5.5 * u, 1.8 * u);
@@ -934,13 +980,15 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     if (!o.dress) for (let i = 0; i < 3; i++) { const y = chin + 0.16 * HH + i * 0.24 * HH; p.dot(tcx + 0.8 * T.a, y, 3 * u, INK); p.dot(tcx + 0.8 * T.a, y, 2.2 * u, o.buttons ?? shade(o.jacket, 0.7)); }
   });
   p.inkRing(tp, ow, thick);
+  }
   if (rifle) {
     p.band([B0, B1], "#7a4b2a", 5 * u, 1.5 * u, "round");
     p.band([lerp2(B0, B1, 0.6), B1], "#8d949c", 2.4 * u, 1.2 * u, "round");
   }
-  p.stroke(curve(near[0], near[1], near[2]), 5.2 * u, armCol); p.dot(near[2][0], near[2][1], 5.5 * u);
+  if (RICH) sleeve(near); else { p.stroke(curve(near[0], near[1], near[2]), 5.2 * u, armCol); p.dot(near[2][0], near[2][1], 5.5 * u); }
   // ---- head ----
   const hx = 300 + 4 * u;
+  if (RICH) { richHead(p, RICH, { o, expr, look: 0.3, lid, yaw: 0.72, light, rot: 0, seed, skin: richSkin(skin), drag: [0, 0], hatUp: 0 }, H, hx, hc, ow, true); p.rot = null; return; }
   hatBehind(p, o, H, hx, hc, light, thick, ow, true);
   const hp = blobPts(hx, hc, H);
   p.shadedFill(hp, skin, mul(skin, SH_SKIN), light, H.a);
@@ -1165,3 +1213,11 @@ export const SANTA: Outfit = { jacket: "#d8323a", pants: "#d8323a", boots: "#2a2
 export const COLONEL: Outfit = { jacket: "#56708f", pants: "#56708f", boots: "#1e1c22", hat: "peaked", cap: "#4a6280", buttons: "#e8c45a", build: "stout", skin: "#f2c49c" };
 export const airman = (v: number): Outfit => ({ jacket: "#6a84a4", pants: "#56708f", boots: "#1e1c22", hat: "hair", hair: ["#3a2a22", "#6a4a30", "#2a2a2a", "#c08a40"][v % 4],
   skin: ["#f5c9a0", "#ecd0b6", "#c99067", "#8a5a3a"][v % 4], buttons: "#c9ccd2" });
+
+// ---- The channel's regulars for the rich look (they work in the classic look too, only plainer) ----
+export const MAX: Outfit = { jacket: "#1fa5a1", pants: "#2c3148", boots: "#2a2224", hat: "hair", hair: "#b4552a", hairdo: "quiff", wear: "zip", glasses: true };
+export const IVY: Outfit = { jacket: "#e8625a", dress: "#e8625a", scarf: "#f2b53c", pants: "#3a3040", boots: "#2a2224", hat: "hair", hair: "#3f3552", hairdo: "bob", wear: "coat" };
+export const LEO: Outfit = { jacket: "#2f4a86", pants: "#3a3f55", boots: "#2a2224", hat: "hair", hair: "#4c352c", hairdo: "curls", wear: "stripes" };
+export const GUS: Outfit = { jacket: "#dfa632", pants: "#4a4038", boots: "#2a2224", hat: "hair", hair: "#dcd8de", hairdo: "tufts", wear: "cardigan", tie: "#b8342f", moustache: "#e3dfe2", build: "stout" };
+export const BOSS: Outfit = { jacket: "#35437c", pants: "#2c3560", boots: "#1e1c22", hat: "hair", hair: "#2a2430", hairdo: "part", wear: "suit", tie: "#d0342c", build: "stout" };
+export const ENGINEER: Outfit = { jacket: "#3f7fc4", pants: "#3b3f52", boots: "#4a3426", hat: "hardhat", cap: "#f6c22c", hair: "#5a3b2a", wear: "vest", scarf: "#ff7a2a" };

@@ -8,6 +8,7 @@
 // Shot crossfades stack a second canvas for the fade frames.
 // NOTE: we build our own postprocessing EffectComposer synchronously: @react-three/postprocessing v3 builds its
 // composer one render late, so Remotion captured blank frames.
+import { setCastLook, type CastLook } from "./castlook";
 import React, { useEffect, useMemo, useState } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, continueRender, delayRender, getInputProps, useCurrentFrame } from "remotion";
@@ -40,6 +41,8 @@ export type SceneDef = {
   /** optional 4-frame white flash (e.g. after the hook) */
   flashAt?: number;
   background?: string;
+  /** how people are drawn: "rich" (detailed hair, clothes, faces) or "classic" (default: the look of every video up to 2026-12-26) */
+  cast?: CastLook;
 };
 
 /** A/B switches for test stills only (Remotion inputProps `{ post: { ink: false, ... } }`); everything is on by default. */
@@ -69,6 +72,7 @@ const useKit = (scene: SceneDef) => {
 };
 
 const Inner: React.FC<{ id: number; kit: Kit; def: SceneDef }> = ({ id, kit, def }) => {
+  setCastLook(def.cast);
   const f = useCurrentFrame();
   const { camera, scene } = useThree();
   const world = useMemo(() => def.makeWorld(kit), [kit, def]);

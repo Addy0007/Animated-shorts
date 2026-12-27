@@ -11,6 +11,7 @@ export const HANDS = {
   hang: [0.47, 0.92], hips: [0.4, 0.72], ear: [0.53, -0.49], chest: [0.12, 0.34], belly: [0.1, 0.62], chin: [0.14, 0.0],
   cheek: [0.42, -0.3], face: [0.1, -0.42], up: [0.72, -0.72], cheer: [0.62, -0.95], out: [0.98, 0.1], shrug: [0.8, 0.2],
   point: [0.95, -0.12], pointUp: [0.6, -0.78], desk: [0.62, 0.72], salute: [0.36, -0.72], stop: [0.55, 0.02],
+  think: [0.06, -0.02], pockets: [0.3, 0.95], hug: [-0.18, 0.38], head: [0.5, -0.82], slump: [0.2, 0.98],
 } satisfies Record<string, P2>;
 export type HandPose = keyof typeof HANDS | P2;
 export type Beat = {
@@ -21,6 +22,7 @@ export type Beat = {
   lean?: number; head?: number; look?: number; x?: number;
   /** jump height in metres / a hit (squash, 0.1 small .. 0.3 big) */
   hop?: number; hit?: number;
+  /** 0 = standing, 0.4 = slumped, 1 = ducking */ crouch?: number;
   hold?: Hold | null; cord?: P2 | null; pointR?: boolean; pointL?: boolean;
   /** 1 = normal, 2 = twice as fast (snap), 0.5 = slow and heavy */
   speed?: number;
@@ -50,7 +52,7 @@ const drift = (t: number, s: number) => 0.6 * Math.sin(t * 1.9 + s * 2.1) + 0.4 
 
 export const perform = (t: number, beats: Beat[], o: PerformOpts = {}): { fo: Partial<FrontOpts>; x: number; y: number; sx: number; sy: number } => {
   const i = o.i ?? 0, life = o.life ?? 1;
-  const num = (n: "lean" | "head" | "look" | "x") => { const k: [number, number, number?][] = [[-1e3, 0]]; for (const b of beats) if (b[n] !== undefined) { if (k.length === 1 && b === beats[0]) k[0][1] = b[n]!; else k.push([b.t, b[n]!, b.speed]); } return k; };
+  const num = (n: "lean" | "head" | "look" | "x" | "crouch") => { const k: [number, number, number?][] = [[-1e3, 0]]; for (const b of beats) if (b[n] !== undefined) { if (k.length === 1 && b === beats[0]) k[0][1] = b[n]!; else k.push([b.t, b[n]!, b.speed]); } return k; };
   const arm = (n: "L" | "R") => {
     const side = n === "L" ? -1 : 1, ks: [number, P2, number][] = [[-1e3, hand("hang", side), 1]];
     for (const b of beats) if (b[n]) { if (ks.length === 1 && b === beats[0]) ks[0][1] = hand(b[n]!, side); else ks.push([b.t, hand(b[n]!, side), b.speed ?? 1]); }
@@ -92,6 +94,7 @@ export const perform = (t: number, beats: Beat[], o: PerformOpts = {}): { fo: Pa
   }
   const R = arm("R"), L = arm("L"), tk = o.talk?.(t);
   const act: Act = { L, R, from, k: ke, drag, hatUp, pointR: pR, pointL: pL, sweat: (t * 0.7 + i * 0.3) % 1, fx: 0.5 * track(t - 0.02, num("look"), 4, 0.7) * 5, fy: tk ? -0.8 * tk.open : 0 };
+  if (beats.some((b) => b.crouch !== undefined)) act.crouch = clamp(track(t, num("crouch"), 2.6, 0.55), 0, 1.1);
   if (tk) { act.talk = tk.open; act.round = tk.round; }
   if (hold) { act.hold = hold; act.holdA = -86 * clamp((R[1] + 0.42) / 0.85, 0, 1); if (cord) { act.cord = cord; act.cordWave = 14 * (hx(t - 0.12) - hx(t)) / 10 + 3 * Math.sin(t * 9) * Math.exp(-3 * Math.max(0, t - (beats.find((b) => b.hold)?.t ?? t))); } }
   const s = clamp(V.s, -0.3, 0.3);

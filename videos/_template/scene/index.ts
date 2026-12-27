@@ -10,5 +10,6 @@ export const scene: SceneDef = {
   layersAt,
   dofAt,
   blurAt,
+  cast: "rich", // detailed people (hair, clothes, 25 faces); "classic" is the look of every video up to 2026-12-26
   lightOf: (id) => SHOTS[id - 1].light,
 };

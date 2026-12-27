@@ -77,6 +77,16 @@ shirt). First used: videos/_lab.
 ## Lettering — `characters/labels.ts`
 `fxShout(p, text, fill)` (800×360): fat sticker lettering with no box, white rim + dark outline (use this instead of `fxTag` for big words). First used: santa-hotline.
 
+## Two looks: classic and rich
+`cast: "rich"` in the scene's `SceneDef` (on in the template) draws every person with real hair, clothes and faces; leave it out for the
+classic look of the videos up to 2026-12-26. Same skeleton, so hands, props, phone and lip sync match in both.
+- **Drawing code is private:** `characters/rich.local.ts` is adapted from the purchased cartoon-shorts pack, whose licence forbids sharing it.
+  It is git-ignored: never commit, push or paste it. Without it (fresh clone) everything falls back to classic. Back it up yourself.
+- **Regulars:** `MAX` (quiff, glasses), `IVY` (bob, coral coat), `LEO` (curls, stripes), `GUS` (bald, moustache), `BOSS` (pinstripe suit), `ENGINEER` (hard hat, hi-vis).
+- **Outfit extras (rich only):** `wear` zip | coat | cardigan | stripes | suit | vest | tunic, `hairdo` quiff | bob | curls | part | fringe | tufts | bald, `glasses`, `tie`, `scarf`. Left out, they are picked to fit.
+- **New expressions:** deadpan, smug, mean, terror, panic, angry, suspicious, sad, tired, asleep, wink (classic shows its nearest).
+- **New hand poses:** think, pockets, hug, head, slump; beat field `crouch` 0-1 (0.4 slumped, 1 ducking), both looks.
+
 ## Holding a phone — `characters/people.ts`
 `prop: "phone"` (black) or `"phone_red"`: the screen-right hand holds the handset at the ear; moves with the head.
 

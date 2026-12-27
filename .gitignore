@@ -15,3 +15,7 @@ out/
 _cache/
 __pycache__/
 .DS_Store
+
+# drawing code derived from a purchased skill pack: private, its licence forbids uploading it (see src/library/LIBRARY.md)
+*.local.ts
+*.local.LICENSE.txt
