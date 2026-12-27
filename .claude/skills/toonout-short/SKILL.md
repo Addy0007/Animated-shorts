@@ -6,7 +6,8 @@ description: Direct, animate and edit a toonout.shorts cartoon short like a prof
 # Toonout short: direct it, then animate it
 
 Project: `~/Desktop/Work/my-shorts` (its `CLAUDE.md` has the pipeline, commands and rules; read it too). This skill is how a
-short should LOOK and MOVE. Living example of every technique: `videos/_lab/index.ts` (`npm run draft -- motion-lab`).
+short should LOOK and MOVE. Living examples: `videos/_lab/index.ts` (`npm run draft -- motion-lab`: acting, transitions)
+and `videos/_lab/look.ts` (`look-lab`: light, weather, impacts, calm camera). Older videos are not models, except sun-vanished and santa-hotline for pacing.
 
 The rule behind all others: **the viewer decides in 2 seconds, then again at every shot.** Each shot shows one idea, somebody
 acts it out, and something changes before the eye gets bored.
@@ -75,7 +76,7 @@ Each transition gets a whoosh in the mix, peaking on the cut.
   darkens a busy set behind the hero (`src/library/environments/depth.ts`). Not both in every shot.
 - Hero's colour must be the opposite of the set's (yellow on teal). One accent colour, kept for the thing that matters.
 - If someone grabs or points at an object, the object is fully in frame.
-- Camera always drifts a little; push in on tension, pull back on reveals. Never move the camera and the hero big together.
+- Camera: still when the shot lands, one move, then a slow drift (`settled`, below); push in on tension, pull back on reveals. Never move the camera and the hero big together.
 - Words on screen: 1-2 as `fxShout`, 3 times at most. Captions (72 px, springy) are automatic: leave their band clear.
 - **Mascot `TOON`** (red cap, orange shirt: the profile picture): put them in every video as witness, victim or the one who asks
   the question. Never change the colours.
@@ -87,7 +88,16 @@ Each transition gets a whoosh in the mix, peaking on the cut.
 - **One mood per scene**, changed only when the story changes. Weather needs a reason; one weather video in three at most.
 - **An impact is a chain:** cause, 2-4 frames, reaction, dust, silence. `boom` + `withShake` + face. Once per video, or it stops counting.
 
-## 5. Review like an editor (in this order, fix before the final render)
+## 5. Sound: `audio/mix.py`, finished by `tools/audio/master.py`
+A track that is equally loud everywhere is wallpaper. Contrast makes a joke land.
+- **2-4 `drops`** (music stops dead, 0.3-2.5 s): before the snap, under the hardest fact, before the last line. The music comes back ON the hit or
+  the reaction, never in mid-sentence. A small sound inside the drop (cricket, blink, clock) makes the silence louder.
+- **`lifts`**: climb 3-5 dB over 1.5-4 s into a drop or a reveal.
+- **The tune changes with the story**: at least 2 different sections (instrument, tempo or key). A new tune for every video.
+- Every hit the viewer sees has a sound on the same frame; one clear effect at a time, details at -20 or lower.
+- `npm run mix` prints LOOK lines: fix them. Then ask the user to listen: only they can hear it.
+
+## 6. Review like an editor (in this order, fix before the final render)
 1. `npm run pace` and `npm run frame` (heads cut, faces behind captions, early camera moves, shot sizes), then stills of every shot at full size: focus, hands, crop, eyeline, veil edges.
 2. `npm run draft`, then look at the MOTION: tile consecutive frames of each key action
    (`ffmpeg -i draft.mp4 -vf "select='between(n,A,B)',scale=300:-1,tile=7x3" -fps_mode vfr -frames:v 1 x.jpg`).

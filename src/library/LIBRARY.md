@@ -128,6 +128,7 @@ When a second video reuses a set from a video's `world.ts`, move that part into 
 ## Sounds — synthesized in Python (numpy/scipy), no licences needed
 - `tools/audio/sfx_gen.py` (generic): creak, clink, rattle, boot, whoosh, wood crack, splash, water, voices (oof, whoa,
   babble, hurrah), applause, birds, crickets, breeze, flag, hammer, steps …
+- `tools/audio/master.py`: `finish(..., drops, lifts)` = the final mix of every new video; `at(words, "click")` finds the second a word is spoken
 - `tools/audio/instruments.py` (music instruments) · `tools/audio/dsp.py` (filters, loudness, reverb)
 - `sounds/dino_gen.py`: T-Rex roar, asteroid fly-by, impact boom, rumble bed, magic poof, squeak, glass tap
 - `sounds/phone_gen.py`: old twin-bell phone ring (+ ring pattern), rotary dial clicks, handset pick-up, rubber stamp, alarm buzzer, radar ping

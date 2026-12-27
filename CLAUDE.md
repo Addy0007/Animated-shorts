@@ -4,6 +4,15 @@ Vertical cartoon shorts for YouTube Shorts + Instagram Reels: flat 2D characters
 (three.js inside Remotion). Repo: https://github.com/Addy0007/Animated-shorts (branch `main`).
 Read this file instead of exploring the code. Only open engine files when a change truly needs it.
 
+## The bar (user decision, 2026-12-27)
+The ten videos up to 2026-12-26 stay as they are: do not re-render or fix them. **Every video from now on is made in the rich style:**
+- `cast: "rich"`, real shadows, a mood per scene, `settled()` cameras, sound with 2-4 music drops. `npm run new` sets all of this up: keep it on.
+- **Models to learn from:** the template, `look-lab`, `motion-lab`; for pacing, sun-vanished and santa-hotline. Never copy the pacing, sets or mixes of
+  the other eight: first cut after 3.3-8 s, bare walls, flat music.
+- Before a final render: `npm run pace`, `npm run frame` and the mix report have no unexplained LOOK line (`npm run render` prints pace and frame again).
+- `src/library/characters/rich.local.ts` draws the rich cast. It is private and git-ignored: never commit, paste or upload it. If it is missing the
+  cast falls back to classic with a warning: stop and tell the user, do not render.
+
 ## Rules (from the user)
 - Format: 9:16, 1080x1920 @ 30 fps; final export 1440x2560. **Target 30-45 s, hard max 60 s. If the story needs more, split it into Part 1 / Part 2 (each 30-45 s, Part 1 ends on a cliffhanger, Part 2 opens with a one-line recap); never push the voice past the default speed to fit.**
 - English only. Burned-in word-by-word captions: yes (engine/Captions.tsx), 72 px (58 got lost on busy sets; user approved +25% on 2026-12-26) and low (CAPTION_Y 1400).
@@ -38,7 +47,7 @@ videos/<YYYY-MM-DD>_<slug>/
   script.md             facts + sources + script      upload.md   title / description / hashtags
   notes.md              build log                     voice/      script.txt, voice.wav, words.json
   scene/                story.ts (shots, cameras, DOF), world.ts (the set), cast.ts (who is where per frame), index.ts
-  audio/                timeline.py (events), music.py, sfx.py -> mix.wav + stems
+  audio/                mix.py (tune, effects, drops, lifts) -> mix.wav + stems
 tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, short_qa.py, stills.mjs
 .work/                  ALL scratch (bundles, frames, drafts, stills). Deleted by the pipeline; never keep files here
 ~/Desktop/Work/Vids/<YYYY-MM>/<folder>/   delivered: <folder>.mp4, thumbnail.jpg, upload.txt, extras/ (until posted)
@@ -69,10 +78,10 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
    should be rare; check the last few scripts so no wording repeats) → one idea via an analogy → consequence → callback twist that loops to the
    start. Never narrate what the viewer already sees. Get the user's approval.
 3. **Voice** → `words.json`. Everything is timed to it (frame = word onset × 30; reactions land 0-3 f before the word).
-4. **Picture**: `scene/story.ts` shots + cameras, `world.ts` set (start from the closest existing world), `cast.ts`.
-   Keep faces and key action inside `SAFE` (format.ts) and above the caption line. Check with `npm run still`.
-5. **Sound**: copy the closest video's audio/ and adapt timeline.py, music.py, sfx.py. Standard mix: music +3 dB,
-   SFX -6 dB, voice unchanged; about -15 LUFS.
+4. **Picture**: `scene/story.ts` shots + cameras, `world.ts` set (the template street, or a library set; dress it, no bare walls), `cast.ts`, light and weather in `AIR`.
+   Keep faces and key action inside `SAFE` (format.ts) and above the caption line. Check with `npm run frame`, then `npm run still`.
+5. **Sound**: `audio/mix.py` comes from the template: write this story's own tune and effects, then set `drops` and `lifts`
+   (skill, section 5). `tools/audio/master.py` does the levels: voice untouched, music 17 LU under speech and up in the gaps, -15 LUFS.
 6. **upload.md** (title, description, hashtags), then `npm run render`. Read `extras/qa_report.md`. Commit + push.
 
 ## Look checklist (the user called the flat version "not attractive": every shot must pass this)
@@ -80,7 +89,8 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 - **Real light sources in frame**: string lights, screens, lamps, fire, windows (`hdr()`, `glow()`, `pool()`, `Lights`).
 - **Contrast of colours**: the hero's clothes must pop against the wall (yellow on teal, not blue on dark blue).
 - **Characters act**: `perform()` beats for every human (skill section 2), a new beat every 0.5-1 s. Never arms down.
-- **~2-3 s per shot, camera always moving**; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
+- **Real shadows** under everyone who stands on a floor, and one clear mood per scene (`AIR`).
+- **~2-3 s per shot**; the camera lands still, makes one move, then drifts (`settled`), never a dead frame; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
 - **Text only as short `fxShout` lettering** (1-2 words, a few times); no boxes, never repeat the caption.
 - **No visible blur** (user rule, 2026-12-26): text and acting faces always sharp (`pin()` for all on-screen text), motion blur max 5 % of frames, background softness `cInf` max 4. `npm run pace` checks it; details in the skill, section 3.
 - Look at stills at full size before the draft, then at the draft in motion.

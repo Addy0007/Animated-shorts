@@ -1,5 +1,5 @@
 # "__TITLE__" — script v0 (draft)
-Category: | Length target: 30-60 s (~2.5-3 words/s) | Format: 1080x1920 @ 30 fps, final 1440x2560
+Category: | Length target: 30-45 s (85-120 words) | Format: 1080x1920 @ 30 fps, final 1440x2560
 
 ## Facts (checked YYYY-MM-DD)
 - fact — source link

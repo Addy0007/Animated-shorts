@@ -112,7 +112,7 @@ if (cmd === "new") {
   if (new RegExp(`_${slug}\``).test(s)) throw new Error(`"${slug}" is already in STORIES.md`);
   const folder = `${today()}_${slug}`, dst = path.join(ROOT, "videos", folder);
   fs.cpSync(path.join(ROOT, "videos", "_template"), dst, { recursive: true });
-  for (const f of ["index.ts", "script.md", "upload.md", "notes.md"]) {
+  for (const f of ["index.ts", "script.md", "upload.md", "notes.md", "audio/mix.py"]) {
     const p = path.join(dst, f);
     if (fs.existsSync(p)) fs.writeFileSync(p, fs.readFileSync(p, "utf8").replaceAll("__SLUG__", slug).replaceAll("__FOLDER__", folder).replaceAll("__TITLE__", title));
   }
@@ -137,6 +137,12 @@ if (cmd === "new") {
   const [slug] = args;
   const folder = folderOf(slug), final = cmd === "render";
   const scale = final ? FINAL_SCALE : 0.5;
+  if (final) {
+    const ix = path.join(ROOT, "videos", folder, "scene/index.ts");
+    if (fs.existsSync(ix) && /cast:\s*"rich"/.test(fs.readFileSync(ix, "utf8")) && !fs.existsSync(path.join(ROOT, "src/library/characters/rich.local.ts")))
+      throw new Error("rich.local.ts is missing: this video would render with the old plain characters. Restore the file first.");
+    for (const t of ["pace.mjs", "frame.mjs"]) { try { sh("node", [path.join(ROOT, "tools", t), slug]); } catch { console.log(`(${t} could not run)`); } }
+  }
   const work = path.join(WORK, final ? folder : "drafts");
   fs.mkdirSync(work, { recursive: true });
   const t0 = Date.now();
