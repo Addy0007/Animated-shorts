@@ -36,3 +36,6 @@ catches. Lift music in the lift hall. Drops: before "Six", around "dinosaur?", b
 
 ## New library items made for this video
 - `characters/lab.ts` (shown on the library sheet): `gorilla` (suit), `coolRex`, `fxBall`, `fxScan`, `fxTape`
+
+## Final
+Rendered 2026-12-27: 44.8 s, 1440x2560, -15.0 LUFS, 1344 frames, nothing frozen or black. QA "pop" at frame 391 = TOON's hop on the shrug (fine). Speech recognition on the final file reads every line ("lung" comes back as "long", also from the raw voice).

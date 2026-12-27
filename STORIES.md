@@ -17,7 +17,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 8 | 2026-12-24 | What If Santa Had to Visit Every Home in One Night? | what-if | `2026-12-24_santa-one-night` | rendered | 2026-12-24 | - |
 | 9 | 2026-12-25 | The Wrong Number That Started Santa Tracking | history | `2026-12-25_santa-hotline` | rendered | 2026-12-25 | - |
 | 10 | 2026-12-26 | What If the Sun Vanished Right Now? | what-if | `2026-12-26_sun-vanished` | rendered | - | - |
-| 11 | 2026-12-27 | You Will Miss This | psychology | `2026-12-27_invisible-gorilla` | scripting | - | - |
+| 11 | 2026-12-27 | You Will Miss This | psychology | `2026-12-27_invisible-gorilla` | rendered | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
