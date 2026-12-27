@@ -17,6 +17,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 8 | 2026-12-24 | What If Santa Had to Visit Every Home in One Night? | what-if | `2026-12-24_santa-one-night` | rendered | 2026-12-24 | - |
 | 9 | 2026-12-25 | The Wrong Number That Started Santa Tracking | history | `2026-12-25_santa-hotline` | rendered | 2026-12-25 | - |
 | 10 | 2026-12-26 | What If the Sun Vanished Right Now? | what-if | `2026-12-26_sun-vanished` | rendered | - | - |
+| 11 | 2026-12-27 | You Will Miss This | psychology | `2026-12-27_invisible-gorilla` | scripting | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
@@ -26,6 +27,5 @@ Categories: what-if · history · educational · science · psychology
 |---|---|---|---|
 | The Great Molasses Flood (Boston, 1919) | history | A wave of syrup hit Boston at 35 mph | Real street set + wave. 21 dead: keep the jokes on the company and the syrup, never the victims. Volume 2-2.5 M gallons, sources differ. history.com/articles/great-molasses-flood-science |
 | Acoustic Kitty: the CIA's spy cat (1960s) | history | The CIA wired a cat to spy on the Soviets | Cost up to ~$20 M and the taxi ending both come from ex-CIA Marchetti; Wallace (ex-CIA) disputed the taxi in 2013: say "one story goes". en.wikipedia.org/wiki/Acoustic_Kitty |
-| The Invisible Gorilla | psychology | You will miss something in this video | Viewer plays along: hide our own creature in the set. 83 % of 24 radiologists missed a gorilla on a lung scan (Drew 2013). pmc.ncbi.nlm.nih.gov/articles/PMC3964612 |
 | What if Earth stopped spinning? | what-if | The ground stops. You don't. | ~1,000 mph at the equator; oceans drift to the poles; one day = about a year. Close in feel to sun-vanished: leave a gap. space.com/what-if-earth-stopped-spinning.html |
 | We crashed water bears on the Moon (2019) | science | There may be tiny animals on the Moon, and we put them there | Beresheet, 11 Apr 2019, a few thousand dried tardigrades. Survival unknown, probably not. livescience.com/66109-tardigrades-moon-israeli-lander.html |

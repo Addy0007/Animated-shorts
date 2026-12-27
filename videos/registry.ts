@@ -10,5 +10,6 @@ import v6 from "./2026-12-21_no-ww2";
 import v7 from "./2026-12-24_santa-one-night";
 import v8 from "./2026-12-25_santa-hotline";
 import v9 from "./2026-12-26_sun-vanished";
+import v10 from "./2026-12-27_invisible-gorilla";
 
-export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9];
+export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10];
