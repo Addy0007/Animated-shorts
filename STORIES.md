@@ -18,6 +18,8 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 9 | 2026-12-25 | The Wrong Number That Started Santa Tracking | history | `2026-12-25_santa-hotline` | rendered | 2026-12-25 | - |
 | 10 | 2026-12-26 | What If the Sun Vanished Right Now? | what-if | `2026-12-26_sun-vanished` | rendered | - | - |
 | 11 | 2026-12-27 | You Will Miss This | psychology | `2026-12-27_invisible-gorilla` | posted | 2026-12-27 | 2026-12-27 |
+| 12 | 2026-12-28 | What If Your Watch Was Your Life? (Part 1) | what-if | `2026-12-28_life-watch-1` | scripting | - | - |
+| 13 | 2026-12-29 | The Man Who Survived Zero (Part 2) | what-if | `2026-12-29_life-watch-2` | scripting | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)

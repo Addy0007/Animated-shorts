@@ -16,7 +16,7 @@ const WORK = path.join(ROOT, ".work");
 const VIDS = path.join(os.homedir(), "Desktop", "Work", "Vids");
 const PY = path.join(ROOT, ".venv", "bin", "python");
 const FINAL_SCALE = 1.3333333333333333;
-const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local time
+const today = () => process.env.DATE ?? new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD, local time; DATE=2026-12-29 npm run new ... plans a video for another day
 const sh = (cmd, args, opts = {}) => execFileSync(cmd, args, { stdio: "inherit", ...opts });
 const rm = (p) => fs.rmSync(p, { recursive: true, force: true });
 const mb = (p) => (fs.statSync(p).size / 1e6).toFixed(1) + " MB";

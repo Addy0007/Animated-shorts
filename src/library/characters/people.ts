@@ -21,6 +21,8 @@ export type Outfit = {
   // only the rich look reads these (setCastLook); left out, it picks clothes and hair that fit the rest of the outfit
   wear?: "zip" | "coat" | "cardigan" | "stripes" | "suit" | "vest" | "tunic"; hairdo?: "quiff" | "bob" | "curls" | "part" | "fringe" | "tufts" | "bald";
   glasses?: boolean; tie?: string; scarf?: string;
+  /** glowing wrist watch in this screen colour, on the screen-right arm (watchL: left arm); cuff: sleeves that hide the wrists; torn: the sleeve of this arm is ripped open */
+  watch?: string; watchL?: boolean; cuff?: boolean; torn?: "L" | "R";
 };
 type P2 = [number, number];
 
@@ -756,7 +758,15 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     if (full) { p.stroke(line, 9.4 * u, INK); p.stroke(line, 5.4 * u, mul(o.jacket, SH_CLOTH)); } else p.stroke(line, 5.2 * u, armCol);
     const [, E, Q] = a.pts, pt = act && (a.pts[0][0] > tcx ? act.pointR : act.pointL);
     if (pt) { const l = Math.hypot(Q[0] - E[0], Q[1] - E[1]) || 1; p.stroke([Q, [Q[0] + ((Q[0] - E[0]) / l) * 13 * u * pt, Q[1] + ((Q[1] - E[1]) / l) * 13 * u * pt]], 7 * u); p.stroke([Q, [Q[0] + ((Q[0] - E[0]) / l) * 13 * u * pt, Q[1] + ((Q[1] - E[1]) / l) * 13 * u * pt]], 3.4 * u, skin); }
+    const right = a.pts[0][0] > tcx, wl = Math.hypot(Q[0] - E[0], Q[1] - E[1]) || 1, wx = (E[0] - Q[0]) / wl, wy = (E[1] - Q[1]) / wl, along = (d: number): P2 => [Q[0] + wx * d * u, Q[1] + wy * d * u];
+    const rip = o.torn && right === (o.torn === "R");
+    if (rip) { const bare = line.slice(Math.floor(line.length * 0.52)); p.stroke(bare, 11 * u, INK); p.stroke(bare, 7 * u, RICH ? richSkin(skin) : skin); const c = bare[0]; // frayed edge of the sleeve
+      for (const [k, d] of [[-1, 9], [0, 13], [1, 8]]) { const b: P2 = [c[0] - wy * k * 5 * u, c[1] + wx * k * 5 * u]; p.stroke([b, [b[0] - wx * d * u, b[1] - wy * d * u]], 5.5 * u, INK); p.stroke([b, [b[0] - wx * (d - 2) * u, b[1] - wy * (d - 2) * u]], 3 * u, mul(o.jacket, SH_CLOTH)); } }
     if (full) p.ell(Q[0], Q[1], 6.6 * u, 6.2 * u, RICH ? richSkin(skin) : skin, 2.6 * u); else p.dot(Q[0], Q[1], 5.5 * u); // acting hands are skin-coloured mitts: they must read on any background
+    if (o.cuff && !rip) { p.stroke([along(20), along(3)], 19 * u, INK); p.stroke([along(20), along(3)], 14.5 * u, o.jacket); p.stroke([[along(3)[0] - wy * 6 * u, along(3)[1] + wx * 6 * u], [along(3)[0] + wy * 6 * u, along(3)[1] - wx * 6 * u]], 3 * u, o.buttons ?? "#e8c45a"); }
+    if (o.watch && right !== !!o.watchL) { const c = along(19), n = (d: number): P2 => [c[0] - wy * d * u, c[1] + wx * d * u]; // oversized on purpose: it must read on a phone
+      p.stroke([n(-9), n(9)], 12 * u, INK); p.stroke([n(-9), n(9)], 8 * u, "#4a4468"); p.dot(c[0], c[1], 12.5 * u, INK); p.dot(c[0], c[1], 10 * u, "#f2ead8"); p.dot(c[0], c[1], 7.6 * u, o.watch);
+      p.stroke([c, [c[0], c[1] - 5 * u]], 1.8 * u, INK); p.stroke([c, [c[0] + 3.6 * u, c[1] + 1.5 * u]], 1.8 * u, INK); }
   };
   // behind the body: rifle, sword, arms
   if (rifle) {

@@ -37,6 +37,12 @@ shirt). First used: videos/_lab.
 | `rabbit` | hopping, phase | emu-war |
 | `pigeon` | flapping, phase | emu-war |
 
+## Time is money — `characters/watches.ts` (first used: life-watch-1 / -2)
+Outfit fields for anybody (people.ts): `watch: colour` glowing wrist watch (`watchL` = left arm), `cuff` sleeves over the wrists, `torn: "L" | "R"`.
+Cast `GUARD`, `GUARD2` (time bank), `SLEEPER` (old man, white beard, purple coat), `THIEF`. `bigWatch()` = watch close-up pinned to the lens (LED digits via `led()`,
+`loose` = lying on the ground, `bare` = arm without a watch), `flow()` = glowing digits streaming from a to b, `snore()`, `baby`, `fxBurger`, `fxCash`, `fxDrop` (loose watch), `fxZ`.
+Shared acting helpers `act()` (with `walk` = legs march, `sit`), `card()`, `shout()`, `add()`: import them instead of copying them into cast.ts.
+
 ## Attention lab — `characters/lab.ts`
 | Name | What | First video |
 |---|---|---|
@@ -131,6 +137,7 @@ the sun past the hero so the shadow runs toward the lens. A wall behind the cast
 | Rooms | `environments/rooms.ts` | `room()` open-front room, `bx()` box helper (living room + classroom in no-ww2) |
 | Lift hall 1999, viewing room, scan room, 24-doctor risers, shop sign that changes its name | `videos/2026-12-27_invisible-gorilla/scene/world.ts` | small sets built with `shell()` (wallpaper + floor + trim), `poster()`, `signTex()` |
 | **Shopping street** | `environments/street.ts` | `street(root, { clear })`: 6 shop fronts, pavement, road, houses across, trees, lamps, bench, hydrant, letter box; `night(true)` lights lamps and windows. Cast at z -2.2 .. 0.8; camera az 0.5 .. 1.0 looks down the street. First used: template, look-lab |
+| **Time city** | `environments/timecity.ts` (origins: `timeplaces.ts`) | `timeCity(root)`: shopping street with park bench + lamp, burger stall, warning poster, siren light (`siren(r, b)`); nursery with cot; hallway with red door; Time Bank front with a vault door that opens (`vault(0..1)`) |
 | Generic | `src/engine/build.ts` | `house()`, `addVeg()` trees/bushes (round, fat, tall, cone, bush, hedge), boxes, `Batch` |
 
 When a second video reuses a set from a video's `world.ts`, move that part into `environments/<name>/`.
@@ -141,6 +148,7 @@ When a second video reuses a set from a video's `world.ts`, move that part into 
 - `tools/audio/master.py`: `finish(..., drops, lifts)` = the final mix of every new video; `at(words, "click")` finds the second a word is spoken
 - `tools/audio/instruments.py` (music instruments) · `tools/audio/dsp.py` (filters, loudness, reverb)
 - `sounds/dino_gen.py`: T-Rex roar, asteroid fly-by, impact boom, rumble bed, magic poof, squeak, glass tap
+- `sounds/time_gen.py`: watch beep, flat-line alarm, tick, shimmer (flowing time), heartbeat, snore, siren, cloth tear, vault slam, watch dropping on stone
 - `sounds/phone_gen.py`: old twin-bell phone ring (+ ring pattern), rotary dial clicks, handset pick-up, rubber stamp, alarm buzzer, radar ping
 - `sounds/xmas_gen.py`: sleigh bells (continuous), jingle shake, boing (spring), sizzle (fire/heat), eyelid blink, sonic boom
 - `sounds/emu_gen.py`: Lewis gun, dirt hit, truck engine, brake, fire bell, pigeon coo/flap, emu step/boom/grunt, chew,
