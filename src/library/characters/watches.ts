@@ -49,16 +49,17 @@ export const led = (g: CanvasRenderingContext2D, text: string, x: number, y: num
   }
   g.restore();
 };
-export type WatchOpts = { text: string; label?: string; top?: string; col?: string; sleeve?: string; skin?: string; /** no arm: the watch lies on the ground */ loose?: boolean; /** only the arm: nobody home */ bare?: boolean };
+export type WatchOpts = { text: string; label?: string; top?: string; col?: string; sleeve?: string; skin?: string; /** no arm: the watch lies on the ground */ loose?: boolean; /** only the arm: nobody home */ bare?: boolean; /** with bare: an intact sleeve that is pulled back, 0 covers the wrist .. 1 shows it */ pull?: number };
 /** forearm across the card with the watch on it, 1400 x 1000 */
 export const fxWatch = (p: Pen, o: WatchOpts) => {
   const g = p.g, col = o.col ?? GREEN, skin = o.skin ?? "#ffe7c8", rr = (x: number, y: number, w: number, h: number, r: number) => { g.beginPath(); g.roundRect(x, y, w, h, r); }, ink = (w: number) => { g.strokeStyle = INK; g.lineWidth = w; g.lineJoin = "round"; g.stroke(); };
   if (!o.loose) {
     g.fillStyle = skin; g.fillRect(-20, 330, 1440, 340); g.fillStyle = "rgba(200,120,110,.28)"; g.fillRect(-20, 570, 1440, 100); g.strokeStyle = INK; g.lineWidth = 26; for (const y of [330, 670]) { g.beginPath(); g.moveTo(-20, y); g.lineTo(1420, y); g.stroke(); }
     const s = o.sleeve ?? "#f08a2c"; g.fillStyle = s; // sleeve on the left side, frayed when the arm is bare
-    g.beginPath(); g.moveTo(-20, 290); if (o.bare) { for (const [x, y] of [[330, 290], [420, 345], [330, 400], [450, 455], [350, 520], [470, 580], [340, 630], [410, 710]]) g.lineTo(x, y); } else { g.lineTo(215, 290); g.lineTo(215, 710); } g.lineTo(-20, 710); g.closePath(); g.fill(); ink(26);
+    g.beginPath(); g.moveTo(-20, 290); if (o.pull !== undefined) { const x = 1050 - 730 * o.pull; g.lineTo(x, 290); g.lineTo(x, 710); } else if (o.bare) { for (const [x, y] of [[330, 290], [420, 345], [330, 400], [450, 455], [350, 520], [470, 580], [340, 630], [410, 710]]) g.lineTo(x, y); } else { g.lineTo(215, 290); g.lineTo(215, 710); } g.lineTo(-20, 710); g.closePath(); g.fill(); ink(26);
     if (!o.bare) { g.fillStyle = "rgba(20,10,40,.16)"; g.fillRect(150, 303, 52, 394); }
   }
+  if (o.pull !== undefined) { const x = 1050 - 730 * o.pull; g.fillStyle = "#f2c84a"; g.fillRect(x - 70, 303, 26, 394); if (o.pull < 1) return; }
   if (o.bare) { g.save(); g.strokeStyle = "rgba(200,40,60,.85)"; g.lineWidth = 13; g.setLineDash([44, 30]); g.lineCap = "round"; g.beginPath(); g.roundRect(545, 325, 390, 350, 80); g.stroke(); g.restore(); return; } // dashed: where a watch should be
   const strap = (y: number, h: number) => { rr(500, y, 400, h, 46); g.fillStyle = "#4a4468"; g.fill(); ink(24); g.fillStyle = "rgba(255,255,255,.10)"; g.fillRect(530, y + 20, 40, h - 40); g.fillStyle = INK; for (const k of [0.3, 0.7]) { g.beginPath(); g.arc(700, y + k * h, 13, 0, 7); g.fill(); } };
   if (o.loose) { strap(20, 260); strap(720, 260); } else { strap(255, 120); strap(625, 120); }
@@ -110,6 +111,16 @@ export const fxBurger = (p: Pen, bite = false) => {
 export const fxCash = (p: Pen) => { const g = p.g; g.beginPath(); g.roundRect(14, 14, 372, 182, 20); g.fillStyle = "#8fd08a"; g.fill(); g.strokeStyle = INK; g.lineWidth = 14; g.stroke(); g.strokeStyle = "#3f8a4a"; g.lineWidth = 8; g.strokeRect(42, 40, 316, 130); g.beginPath(); g.ellipse(200, 105, 54, 54, 0, 0, 7); g.fillStyle = "#dff4d0"; g.fill(); g.stroke(); g.fillStyle = "#2f6a3a"; g.font = `900 78px "Arial Black", Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("$", 200, 110); };
 /** 300 x 220 sleepy letters */
 export const fxZ = (p: Pen) => { const g = p.g; g.font = `900 150px "Arial Black", Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineJoin = "round"; g.lineWidth = 34; g.strokeStyle = INK; g.strokeText("Z", 150, 112); g.fillStyle = "#e8f0ff"; g.fillText("Z", 150, 112); };
+/** 600 x 700 empty coat, for coats that are thrown off or handed over */
+export const fxCoat = (p: Pen, c = SLEEPER.jacket) => { const g = p.g, ink = (w = 18) => { g.strokeStyle = INK; g.lineWidth = w; g.lineJoin = "round"; g.stroke(); }; g.fillStyle = c;
+  for (const s of [-1, 1]) { g.beginPath(); g.moveTo(300 + s * 110, 90); g.quadraticCurveTo(300 + s * 270, 170, 300 + s * 262, 400); g.lineTo(300 + s * 178, 410); g.lineTo(300 + s * 130, 240); g.closePath(); g.fill(); ink(); }
+  g.beginPath(); g.moveTo(190, 80); g.lineTo(410, 80); g.quadraticCurveTo(450, 380, 490, 660); g.quadraticCurveTo(300, 700, 110, 660); g.quadraticCurveTo(150, 380, 190, 80); g.fill(); ink(); g.beginPath(); g.moveTo(300, 200); g.lineTo(300, 676); ink(10); g.beginPath(); g.moveTo(200, 80); g.lineTo(300, 210); g.lineTo(400, 80); g.closePath(); g.fillStyle = "#f2b53c"; g.fill(); ink(14);
+  g.fillStyle = "#ffe9a8"; for (const y of [290, 390, 490]) for (const x of [262, 338]) { g.beginPath(); g.arc(x, y, 14, 0, 7); g.fill(); ink(7); } };
+/** 1000 x 1200 court paper: a head line, one huge number, a stamp that lands (0..1) */
+export const fxSentence = (p: Pen, big: string, unit: string, stamp = 0) => { const g = p.g, tx = (s: string, y: number, px: number, c: string) => { g.font = `900 ${px}px "Arial Black", Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = c; g.fillText(s, 500, y); };
+  g.beginPath(); g.roundRect(60, 40, 880, 1110, 26); g.fillStyle = "#f8eed6"; g.fill(); g.strokeStyle = INK; g.lineWidth = 26; g.stroke(); g.fillStyle = "#2c3564"; g.fillRect(73, 53, 854, 170); tx("TIME BANK", 142, 104, "#f2c84a"); tx("SENTENCE", 330, 92, "#4a4468"); tx(big, 560, 330, "#c9302c"); tx(unit, 790, 150, "#c9302c");
+  g.fillStyle = "#cbbfa8"; for (const [y, w] of [[930, 620], [985, 540], [1040, 580]]) g.fillRect(150, y, w, 20);
+  if (stamp > 0) { g.save(); g.translate(690, 965); g.rotate(-0.22); const k = 1 + 1.2 * (1 - stamp); g.scale(k, k); g.globalAlpha = Math.min(1, stamp * 1.5); g.strokeStyle = "#1f8a4a"; g.lineWidth = 18; g.strokeRect(-205, -75, 410, 150); g.fillStyle = "rgba(248,238,214,.85)"; g.fillRect(-196, -66, 392, 132); g.font = `900 92px "Arial Black", Arial`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillStyle = "#1f8a4a"; g.fillText("GUILTY", 0, 6); g.restore(); } };
 /** 300 x 300 small loose watch, for watches that rain on the street */
 export const fxDrop = (p: Pen, c: string, text = "00:00") => { const g = p.g, ink = (w: number) => { g.strokeStyle = INK; g.lineWidth = w; g.stroke(); }; g.beginPath(); g.roundRect(100, 10, 100, 280, 26); g.fillStyle = c; g.fill(); ink(12); g.beginPath(); g.roundRect(50, 78, 200, 144, 42); g.fillStyle = "#f2ead8"; g.fill(); ink(14); g.beginPath(); g.roundRect(72, 98, 156, 104, 26); g.fillStyle = "#17142a"; g.fill(); led(g, text, 150, 150, 46, "#ff6a5a"); };
 /** a snoring Z every 0.9 s that floats up from a point */

@@ -40,7 +40,7 @@ shirt). First used: videos/_lab.
 ## Time is money — `characters/watches.ts` (first used: life-watch-1 / -2)
 Outfit fields for anybody (people.ts): `watch: colour` glowing wrist watch (`watchL` = left arm), `cuff` sleeves over the wrists, `torn: "L" | "R"`.
 Cast `GUARD`, `GUARD2` (time bank), `SLEEPER` (old man, white beard, purple coat), `THIEF`. `bigWatch()` = watch close-up pinned to the lens (LED digits via `led()`,
-`loose` = lying on the ground, `bare` = arm without a watch), `flow()` = glowing digits streaming from a to b, `snore()`, `baby`, `fxBurger`, `fxCash`, `fxDrop` (loose watch), `fxZ`.
+`loose` = lying on the ground, `bare` = arm without a watch), `flow()` = glowing digits streaming from a to b, `snore()`, `baby`, `fxBurger`, `fxCash`, `fxDrop` (loose watch), `fxZ`, `fxCoat` (empty coat), `fxSentence` (court paper with a stamp); `bigWatch({ bare, pull })` = a sleeve that slides back.
 Shared acting helpers `act()` (with `walk` = legs march, `sit`), `card()`, `shout()`, `add()`: import them instead of copying them into cast.ts.
 
 ## Attention lab — `characters/lab.ts`

@@ -1,6 +1,6 @@
-# Soundtrack of "The Man Who Survived Zero (Part 2)": npm run mix -- life-watch-2
-# Idea: starts inside the rush that ended Part 1 and stops dead at zero. A warm old waltz for the man who is free, a march for the guards,
-# sirens, then no music at all from the bare arm to the last second. When nothing happens, the waltz comes back in major for everybody.
+# Soundtrack of "Never Steal From a Sleeping Man (Part 2)": npm run mix -- life-watch-2
+# Idea: starts inside the rush that ended Part 1 and stops dead at zero. Then a trickster's tango: sly, plucked, very pleased with itself. March for
+# the arrest, no music under the sentence and the punchline. Part 1's sleepy music box for the years, Part 1's clock when the next kid runs in.
 import json, os, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..", "..", "..")
@@ -10,8 +10,8 @@ from master import at, finish
 import instruments as I, sfx_gen as G, dino_gen as D, emu_gen as E, xmas_gen as X, phone_gen as P, time_gen as C
 
 words = json.load(open(os.path.join(HERE, "..", "voice", "words.json")))
-DUR = 42.6  # = CUT[-1] in scene/story.ts
-EYES, SLAM, CATCH, TEAR, RIP, FLIP = 4.02, 16.45, 25.95, 27.4, 30.2, 40.75  # same moments as scene/story.ts
+DUR = 41.0  # = CUT[-1] in scene/story.ts
+EYES, SNATCH, OFFT, REVEAL, BAIT, STAMP, COAT, SIT, WINK = 4.22, 5.14, 7.42, 10.72, 19.68, 24.72, 29.72, 31.3, 40.25  # same moments as scene/story.ts
 N = ns(DUR); r = rng(1); F = I.m2f
 x, sr = read_wav(os.path.join(HERE, "..", "voice", "voice.wav")); assert sr == SR
 v = x.mean(0)[:N]; voice = np.zeros(N); voice[:len(v)] = v; voice = st(voice); V = integrated(voice)
@@ -27,63 +27,74 @@ wh = lambda t, d=0.5, lu=-15: ev(max(0, t - 0.3 * d), G.whoosh(d, rng(int(t * 77
 T = lambda w, n=1, end=False: at(words, w, n, end)  # T("click") = when the voice says it
 
 # ---- music
-def waltz(t0, t1, g=1.0, major=False, step=0.2, k=0):
-    """the free man's tune: oom-pah-pah with vibes; major and with bells when the street joins in"""
-    CH = [(38, [62, 65, 69]), (43, [62, 67, 70]), (36, [60, 64, 67]), (41, [60, 65, 69])] if not major else [(43, [59, 62, 67]), (36, [60, 64, 67]), (38, [57, 62, 66]), (43, [59, 62, 67])]
-    M = [74, 0, 77, 81, 0, 79, 77, 0, 74, 72, 0, 70, 72, 0, 76, 79, 0, 77, 76, 0, 72, 69, 0, 72] if not major else [79, 0, 83, 86, 0, 83, 88, 0, 86, 84, 0, 79, 81, 0, 86, 90, 0, 86, 91, 0, 86, 83, 0, 86]
-    t = t0
+def tango(t0, t1, step=0.21, g=1.0, lead=True):
+    """D minor, sneaky: bass on 1, 4, 7 of eight, off-beat chords, a tune that slides up a half step"""
+    B = [38, 38, 43, 45]; CH = [[62, 65, 69], [62, 65, 69], [62, 67, 70], [61, 64, 67]]; M = [74, 73, 74, 0, 77, 0, 76, 0, 74, 0, 69, 0, 0, 68, 69, 0, 79, 78, 79, 0, 82, 0, 81, 0, 79, 0, 76, 0, 73, 0, 74, 0]
+    t, k = t0, 0
     while t < t1 - 0.02:
-        root, up = CH[(k // 6) % 4]
-        if k % 3 == 0: note(t, I.brass(F(root), 0.24, 0.75, r), 0.7 * g, -0.1)
-        else:
-            for m in up: note(t, I.pluck(F(m), 0.6, r, 0.3, 0.6), 0.35 * g, 0.25)
-        m = M[k % 24]
-        if m: note(t, I.vibes(F(m), 0.6, r, 0.6), 0.7 * g, 0.1); major and note(t, I.glock(F(m + 12), 0.4, r, 0.6), 0.3 * g, -0.25)
-        if major and k % 3: note(t, I.snare(0.25, r), 0.22 * g, 0.1)
+        b = (k // 8) % 4
+        if k % 8 in (0, 3, 6): note(t, I.pluck(F(B[b] + (7 if k % 8 == 6 else 0)), 0.9, r, 0.5, 0.3), 1.1 * g, -0.1)
+        if k % 8 in (2, 4, 7):
+            for m in CH[b]: note(t, I.pluck(F(m), 0.6, r, 0.25, 0.7), 0.33 * g, 0.25)
+        if lead and M[k % 32]: note(t, I.vibes(F(M[k % 32]), 0.35, r, 0.6), 0.6 * g, 0.1); note(t, I.pluck(F(M[k % 32]), 0.7, r, 0.3, 0.8), 0.45 * g, 0.1)
+        if k % 2 == 0: note(t, C.tick(rng(k), k % 4 == 0), 0.16 * g, 0.4)
+        if k % 8 == 4: note(t, I.brush(0.4, r), 0.35 * g, 0.1)
         t += step; k += 1
 t, k = 0.0, 0
-while t < 1.62: note(t, I.pluck(F(58 + k // 4 + [0, 3, 7, 12][k % 4]), 0.9, r, 0.3, 0.8), 0.9, (-1) ** k * 0.3); k % 4 == 0 and note(t, I.brass(F(38 + k // 4), 0.3, 0.9, r), 0.9); t += 0.115; k += 1
-for i, m in enumerate((62, 65, 69, 74)): note(EYES + 0.07 * i, I.pluck(F(m), 0.9, r, 0.8, 0.7), 0.9, 0.1 * i)
-waltz(5.08, 7.75)
-note(7.85, np.asarray(I.pad([F(m) for m in (38, 44, 50, 56)], 1.7, 0.6, r, 0.05, 0.4), float), 0.9)
-# "have you ever seen it happen?": a question in the low strings
-for i in range(12): note(9.75 + i * 0.28, I.pluck(F([38, 45, 44, 45, 39, 45, 44, 41, 37, 44, 43, 44][i]), 0.8, r, 0.4, 0.35), 1.0, (-1) ** i * 0.2)
-note(11.4, np.asarray(I.pad([F(m) for m in (50, 56, 62)], 1.7, 0.5, r, 0.3, 0.3), float), 0.7)
-# guards: march, first in the memory, then for real and faster
+while t < 1.68: note(t, I.pluck(F(58 + k // 4 + [0, 3, 7, 12][k % 4]), 0.9, r, 0.3, 0.8), 0.9, (-1) ** k * 0.3); k % 4 == 0 and note(t, I.brass(F(38 + k // 4), 0.3, 0.9, r), 0.9); t += 0.115; k += 1
+for i, m in enumerate((62, 65, 68, 74)): note(EYES + 0.07 * i, I.pluck(F(m), 0.9, r, 0.8, 0.7), 0.9, 0.1 * i)
+tango(5.2, 9.6)
+note(9.6, np.asarray(I.pad([F(m) for m in (50, 56, 62)], 1.0, 0.7, r, 0.3, 0.1), float), 0.8)
+for m, l in ((38, 1.1), (45, 1.1), (50, 1.1), (53, 1.1)): note(REVEAL, I.brass(F(m), l, 0.95, r), 0.75, 0.0)                         # ta-daa
+note(REVEAL, I.cymbal(0.6, r, 1.4), 0.4); tango(12.15, 17.3, 0.21)
+SL = [81, 77, 74, 77, 79, 76, 72, 76, 77, 74, 70, 74, 76, 73, 69, 73]; PD = ([50, 57, 65], [48, 55, 64], [46, 53, 62], [45, 52, 61])
+def lullaby(t0, n, step=0.4, g=1.0):
+    for i in range(n): note(t0 + i * step, I.musicbox(F(SL[i % 16]), 0.6, r, 1.4), 0.8 * g, 0.15); i % 4 == 0 and note(t0 + i * step, np.asarray(I.pad([F(m) for m in PD[(i // 4) % 4]], step * 4, 0.4, r, 0.2, 0.4), float), 0.6 * g)
+lullaby(17.35, 5)
+for m in (38, 44, 50): note(BAIT, I.brass(F(m), 0.6, 0.95, r), 0.8)
 def march(t0, t1, step, g=1.0, base=38):
     t, k = t0, 0
     while t < t1 - 0.02:
         note(t, I.brass(F(base + [0, 0, 3, 0, -2, -2, 1, -4][k % 8]), step * 0.8, 0.9, r), 0.85 * g, -0.1); note(t, I.snare(0.5, r), 0.45 * g, 0.1); note(t + step / 2, I.snare(0.25, r), 0.3 * g, 0.1); k % 2 == 0 and note(t, I.timpani(F(base), 0.6, r, 0.7), 0.5 * g)
         t += step; k += 1
-march(13.95, SLAM - 0.05, 0.4)
-march(17.75, 23.6, 0.3, 1.0, 41)
-for i in range(5): note(23.7 + 0.3 * i, I.pluck(F([57, 56, 55, 54, 53][i]), 0.8, r, 0.3, 0.5), 0.9)                                  # "everybody knows that"
-march(25.25, TEAR - 0.05, 0.24, 1.0, 43)
-for i in range(7): note(29.5 + i * 0.1, I.snare(0.25 + 0.08 * i, r), 0.5)
-note(34.28, I.cymbal(0.6, r, 1.6), 0.4); waltz(34.3, FLIP - 0.65, 1.0, True, 0.18)
-note(FLIP, I.timpani(F(38), 0.9, r, 1.3), 1.0); note(FLIP, I.brass(F(38), 0.9, 0.9, r), 0.9); note(FLIP, I.brass(F(44), 0.9, 0.9, r), 0.7)
-for i, m in enumerate((74, 77, 81, 86)): note(41.75 + 0.11 * i, I.pluck(F(m), 0.8, r, 0.4, 0.8), 0.8)                                 # runs back into the start
+march(20.5, 23.85, 0.29)
+note(28.02, I.vibes(F(86), 0.6, r, 1.2), 0.9)
+tango(28.95, 31.2, 0.21, 0.9)
+lullaby(31.9, 8, 0.4)
+def clockwork(t0, t1, step=0.25, g=1.0):
+    B = [38, 45, 41, 45, 36, 43, 40, 43]; M = [74, 0, 77, 76, 74, 0, 69, 0, 72, 0, 76, 74, 72, 0, 67, 0]; t, k = t0, 0
+    while t < t1 - 0.02:
+        note(t, C.tick(rng(k), k % 2 == 0), 0.24 * g, (-1) ** k * 0.3); k % 2 == 0 and note(t, I.pluck(F(B[(k // 2) % 8]), 0.85, r, 0.5, 0.3), 1.0 * g, -0.1)
+        if M[k % 16]: note(t, I.pluck(F(M[k % 16]), 0.7, r, 0.4, 0.7), 0.6 * g, 0.2)
+        t += step; k += 1
+clockwork(35.1, 39.55)
+for i, m in enumerate((74, 80, 86)): note(WINK + 0.09 * i, I.pluck(F(m), 0.9, r, 0.4, 0.8), 0.9, 0.1 * i)
 
 # ---- effects
-wh(13.95); wh(17.65, 0.5, -12); wh(38.55, 0.5, -16)
-ev(0.0, C.shimmer(1.4, rng(1)), -15)
-for t in (1.75, 2.12): ev(t, C.beep(1480, 0.1), -13)
-ev(2.45, C.alarm(0.62), -13); ev(EYES, X.blink(rng(2)), -12); ev(5.12, X.boing(rng(3), 0.5, 300), -18); ev(8.52, I.timpani(F(36), 0.8, r, 0.8), -14); ev(10.13, C.tick(rng(4), True), -13)
-for i in range(6): ev(14.0 + 0.4 * i, G.boot(rng(10 + i), 1.0), -16)
-ev(SLAM - 0.3, G.creak(0.3, rng(5)), -18); ev(SLAM, C.vault(rng(6)), -5)
-ev(17.7, C.siren(9.6), -21)
-for i in range(7): ev(18.62 + 0.28 * i, G.boot(rng(20 + i), 1.0), -15)
-for t in (23.97, 24.62): ev(t, G.push_thump(rng(int(t))), -17)
-ev(CATCH, G.push_thump(rng(7)), -9); ev(CATCH + 0.03, G.oof(rng(8)), -14); ev(TEAR, C.tear(rng(9)), -7); ev(28.35, G.crickets(0.95, rng(33)), -23)
-ev(RIP, E.wire_twang(rng(11)), -14); wh(RIP + 0.12, 0.4, -12); ev(30.92, C.drop(rng(12)), -11)
-for w in ("three", "two", "one"): ev(T(w) - 0.04, C.beep(1480, 0.12), -13); ev(T(w) + 0.32, C.heart(rng(3)), -13)
-ev(32.94, C.alarm(0.34), -14); ev(33.56, X.blink(rng(14)), -15); ev(34.55, G.hurrah(rng(15), 300, 1.15, True), -14)
-for i, t in enumerate((35.55, 35.95, 36.3, 36.35, 36.42)): ev(t, E.wire_twang(rng(40 + i)), -16, (-1) ** i * 0.3)
-ev(36.3, G.applause(2.2, rng(16), 30), -19)
-q = rng(17)
-for i in range(46): ev(36.65 + 1.75 * q.random(), C.drop(rng(100 + i)), -17 - 6 * q.random(), 1.4 * q.random() - 0.7)
-ev(39.45, G.hurrah(rng(18), 160, 1.0), -17); ev(FLIP - 0.2, C.beep(2600, 0.05), -18); ev(FLIP - 0.12, C.beep(2200, 0.05), -18); ev(FLIP, P.stamp(rng(19)), -9)
+wh(12.1, 0.5, -12); wh(20.45, 0.5, -12); wh(35.05, 0.5, -16)
+ev(0.0, C.shimmer(1.5, rng(1)), -15)
+for t in (1.78, 2.12): ev(t, C.beep(1480, 0.1), -13)
+ev(2.5, C.alarm(0.6), -13); ev(EYES, X.blink(rng(2)), -12)
+ev(SNATCH, G.push_thump(rng(3)), -10); ev(SNATCH + 0.05, G.whoa(rng(10), 330, 0.4), -18)
+ev(6.98, E.wire_twang(rng(4)), -19); ev(OFFT, G.whoosh(0.35, rng(5), 0.3, 500, 4000), -14); ev(8.02, C.drop(rng(6)), -14); ev(8.88, X.boing(rng(7), 0.4, 300), -18)
+ev(REVEAL - 0.05, G.whoosh(0.5, rng(8), 0.2, 250, 3000), -10); ev(REVEAL + 0.35, E.heel_click(rng(9)), -13); ev(REVEAL + 0.5, E.flap(rng(12)), -17)
+ev(14.55, C.tear(rng(13), 0.2), -20); ev(14.9, C.beep(220, 0.25), -17)
+for t in (17.5, 18.4): ev(t, C.snore(rng(int(t * 10))), -18, 0.2)
+ev(BAIT, X.boing(rng(15), 0.5, 260), -13); ev(BAIT + 0.2, X.blink(rng(16)), -16)
+ev(20.5, C.siren(8.2), -22)
+for i in range(3): ev(20.52 + 0.14 * i, G.boot(rng(20 + i), 1.0), -15)
+ev(20.88, G.push_thump(rng(17)), -12); ev(21.64, G.rattle(0.3, rng(18)), -15)
+ev(23.95, E.paper_flutter(0.6, rng(19)), -14); ev(STAMP, P.stamp(rng(23)), -5); ev(STAMP, D.boom(rng(24), 1.0), -12)
+ev(COAT - 0.4, G.whoosh(0.5, rng(25), 0.5, 200, 1800), -14); ev(COAT, G.push_thump(rng(26)), -11); ev(SIT, G.push_thump(rng(27)), -10); ev(SIT + 0.05, G.creak(0.3, rng(28)), -16)
+for i, t in enumerate((33.2, 33.65, 34.1, 34.55)): ev(t, C.tick(rng(i), True), -11); ev(t, I.glock(F(74 + 3 * i), 0.6, r, 0.6), -16)
+ev(33.2, C.shimmer(1.7, rng(29), False, 14), -21)
+for i in range(6): ev(35.4 + 0.18 * i, G.boot(rng(30 + i), 0.8), -17, -0.5 + 0.08 * i)
+ev(36.55, E.brake_squeak(rng(36), 0.25), -18)
+for i in range(3): ev(37.2 + 0.24 * i, C.beep(1480, 0.1), -14)
+for t in (35.9, 38.75): ev(t, C.snore(rng(int(t * 10))), -18, 0.2)
+ev(WINK, X.blink(rng(37)), -10); ev(WINK + 0.12, I.glock(F(98), 0.8, r, 1.0), -12)
 
-drops = [(1.68, EYES), (SLAM, 17.72), (TEAR, 29.48), (FLIP - 0.6, FLIP - 0.01)]  # and no notes at all from the rip (30.2) to "You're alive" (34.3)
-lifts = [(15.0, SLAM - 0.01, 4), (25.3, TEAR - 0.01, 5), (35.4, 37.4, 3)]
+drops = [(1.8, EYES - 0.01), (19.2, BAIT - 0.01), (23.9, 28.0), (39.55, WINK - 0.01)]
+drops[2] = (25.55, 28.0)
+lifts = [(9.6, REVEAL - 0.01, 4), (21.9, 23.88, 4)]
 finish(HERE, words, voice, music, sfx, drops, lifts)

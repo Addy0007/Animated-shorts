@@ -19,7 +19,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 10 | 2026-12-26 | What If the Sun Vanished Right Now? | what-if | `2026-12-26_sun-vanished` | rendered | - | - |
 | 11 | 2026-12-27 | You Will Miss This | psychology | `2026-12-27_invisible-gorilla` | posted | 2026-12-27 | 2026-12-27 |
 | 12 | 2026-12-28 | What If Your Watch Was Your Life? (Part 1) | what-if | `2026-12-28_life-watch-1` | rendered | - | - |
-| 13 | 2026-12-29 | The Man Who Survived Zero (Part 2) | what-if | `2026-12-29_life-watch-2` | rendered | - | - |
+| 13 | 2026-12-29 | Never Steal From a Sleeping Man (Part 2) | what-if | `2026-12-29_life-watch-2` | rendered | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
