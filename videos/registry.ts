@@ -13,5 +13,6 @@ import v9 from "./2026-12-26_sun-vanished";
 import v10 from "./2026-12-27_invisible-gorilla";
 import v11 from "./2026-12-28_life-watch-1";
 import v12 from "./2026-12-29_life-watch-2";
+import v13 from "./2026-12-30_seat-14b-1";
 
-export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12];
+export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13];

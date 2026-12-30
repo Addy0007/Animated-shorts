@@ -25,9 +25,9 @@ export const THIEF: Outfit = { jacket: "#3c3854", pants: "#26243a", boots: "#1e1
 
 // ---------------- helpers ----------------
 export const add = (o: V3, x: number, y: number, z: number): V3 => [o[0] + x, o[1] + y, o[2] + z];
-export type ActOpts = PerformOpts & { sit?: boolean; scale?: number; shadow?: boolean; roll?: number; /** steps a second: legs march while the arms act */ walk?: number };
+export type ActOpts = PerformOpts & { sit?: boolean; scale?: number; shadow?: boolean; roll?: number; /** steps a second: legs march while the arms act */ walk?: number; /** never blinks */ stare?: boolean };
 export const act = (out: Stage, cam: CamX, t: number, i: number, o: Outfit, key: string, p: V3, beats: Beat[], e: ActOpts = {}) => {
-  const a = perform(t, beats, { i, ...e }), k = e.scale ?? 1; if (e.sit) a.fo.mode = "sit"; if (e.walk) { a.fo.mode = "march"; a.fo.phase = q((((t * e.walk) / 2) % 1 + 1) % 1, 24); }
+  const a = perform(t, beats, { i, ...e }), k = e.scale ?? 1; if (e.sit) a.fo.mode = "sit"; if (e.stare) a.fo.blink = 0; if (e.walk) { a.fo.mode = "march"; a.fo.phase = q((((t * e.walk) / 2) % 1 + 1) % 1, 24); }
   out.places.push({ ...person(cam, { i, o, okey: `${key}${o.watch ?? ""}${o.torn ? `torn${o.torn}` : ""}` }, p[0] + a.x, p[1] + a.y, p[2], { side: false, mirror: false }, a.fo, {}, k), sx: a.sx, sy: a.sy, roll: e.roll });
   if (e.shadow !== false) blob(out, p[0] + a.x, p[1], p[2], k * Math.max(0.4, 1 - a.y), 1);
 };

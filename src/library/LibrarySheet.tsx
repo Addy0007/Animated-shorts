@@ -10,6 +10,7 @@ import { reindeer, sleigh, fxGift } from "./characters/christmas";
 import { COLONEL, airman } from "./characters/people";
 import { fxSunFace, fxMoonFace } from "./characters/cosmos";
 import { critter, jelly } from "./characters/deepsea";
+import { GREY, MAYA, fxBuckle, fxNote14 } from "./characters/flight";
 import { GUARD, SLEEPER, baby, fxBurger, fxWatch, wear } from "./characters/watches";
 import { fxNews, fxRotary, fxRadar, fxTablet } from "./characters/retro";
 import { trex, sauropod, shrew, dinosauroid, fern, fxCrown } from "./characters/dinos";
@@ -37,6 +38,7 @@ const CELLS: Cell[] = [
   (p) => gorilla(p, {}), (p) => { p.g.scale(0.4, 0.4); p.g.translate(0, 1200); coolRex(p, { expr: "smug" }); }, (p) => { p.g.translate(100, 300); p.g.scale(2, 2); fxBall(p, "red", 0.3); }, (p) => { p.g.translate(100, 300); p.g.scale(2, 2); fxBall(p, "basket", 0.3); }, (p) => { p.g.translate(0, 300); p.g.scale(0.6, 0.6); fxScan(p); },
   (p) => bodyFront(p, GUARD, { mode: "stand", expr: "stern", seed: 3, act: { L: [-0.4, 0.72], R: [0.4, 0.72] } }), (p) => bodyFront(p, wear(SLEEPER, "#ffd23a"), { mode: "stand", expr: "asleep", seed: 2, act: { L: [-0.6, 0.5], R: [0.1, 0.6] } }),
   (p) => { p.g.translate(0, 250); p.g.scale(0.43, 0.43); fxWatch(p, { text: "23:59", label: "LEFT", loose: true }); }, (p) => { p.g.translate(0, 220); p.g.scale(0.85, 0.85); baby(p, { wake: 1 }); }, (p) => { p.g.translate(50, 300); fxBurger(p); },
+  (p) => bodyFront(p, MAYA, { mode: "stand", expr: "nervous", seed: 3 }), (p) => bodyFront(p, GREY, { mode: "stand", expr: "smile", seed: 4 }), (p) => { p.g.translate(50, 200); p.g.scale(0.5, 0.5); fxNote14(p, MAYA.jacket); }, (p) => { p.g.translate(20, 60); p.g.scale(0.4, 0.4); p.g.beginPath(); p.g.rect(0, 500, 1400, 1300); p.g.clip(); fxBuckle(p, MAYA.jacket, 1); },
 ];
 const COLS = 9, W = 1080 / COLS, H = W * 5 / 3;
 export const Sheet: React.FC = () => {

@@ -1,0 +1,9 @@
+# voice speed gap | text
+af_nicole 1.15 0.15 | I found this under my seat, ten minutes after takeoff.
+af_nicole 1.15 4.2 | No bag.
+af_nicole 1.15 0.3 | No phone.
+af_nicole 1.15 0.35 | And he hasn't blinked once.
+af_nicole 1.15 2.2 | He had a note too.
+af_nicole 1.15 0.25 | Same words.
+af_nicole 1.15 0.25 | Same handwriting.
+am_michael 0.9 1.3 | So, which one of us is it?

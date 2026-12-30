@@ -43,6 +43,11 @@ Cast `GUARD`, `GUARD2` (time bank), `SLEEPER` (old man, white beard, purple coat
 `loose` = lying on the ground, `bare` = arm without a watch), `flow()` = glowing digits streaming from a to b, `snore()`, `baby`, `fxBurger`, `fxCash`, `fxDrop` (loose watch), `fxZ`, `fxCoat` (empty coat), `fxSentence` (court paper with a stamp); `bigWatch({ bare, pull })` = a sleeve that slides back.
 Shared acting helpers `act()` (with `walk` = legs march, `sit`), `card()`, `shout()`, `add()`: import them instead of copying them into cast.ts.
 
+## Night flight — `characters/flight.ts` + `environments/cabin.ts` (first used: seat-14b-1)
+Cast `MAYA` (coral coat, bob), `GREY` (grey suit); `fxNote14` (handwritten note in two hands, any lines), `fxNoteBack`, `fxFolded` ("READ ME"), `fxReach` (arm from above, grip 0..1), `fxBuckle` (seat belt, full frame, u 0..1 opens). `act(..., { stare: true })` = never blinks.
+Set `cabin(root)`: rows 14+, `SEAT_A` (window) / `SEAT_B` (aisle), `light(0..1)`, `alarm(0..1)` red floor glow. `nightFlight(root)`: airliner over moonlit clouds, `update(t)`.
+Several speakers in one video: `voice/cast.txt` + `tools/voice/dialogue.py`.
+
 ## Attention lab — `characters/lab.ts`
 | Name | What | First video |
 |---|---|---|
