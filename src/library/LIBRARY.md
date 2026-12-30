@@ -46,7 +46,8 @@ Shared acting helpers `act()` (with `walk` = legs march, `sit`), `card()`, `shou
 ## Night flight — `characters/flight.ts` + `environments/cabin.ts` (first used: seat-14b-1)
 Cast `MAYA` (coral coat, bob), `GREY` (grey suit); `fxNote14` (handwritten note in two hands, any lines), `fxNoteBack`, `fxFolded` ("READ ME"), `fxReach` (arm from above, grip 0..1), `fxBuckle` (seat belt, full frame, u 0..1 opens). `act(..., { stare: true })` = never blinks.
 Set `cabin(root)`: rows 14+, `SEAT_A` (window) / `SEAT_B` (aisle), `light(0..1)`, `alarm(0..1)` red floor glow. `nightFlight(root)`: airliner over moonlit clouds, `update(t)`.
-Several speakers in one video: `voice/cast.txt` + `tools/voice/dialogue.py`.
+Part 2 added: `PILOT`; `silhouette(out, side)` turns the person placed last into a black shape with a lit edge, `eyesOn()` puts white eyes on it (people in the dark); `fxBadge`, `fxWanted` (question mark pops), `fxTip` (phone message), `fxSpeaker` (full frame), `fxTape`, `fxChute`, `fxSheetFly`; `cockpit(root)` = `back` (door, `door(0..1)`) and `front` (windscreen, empty chair).
+Several speakers in one video: `voice/cast.txt` + `tools/voice/dialogue.py` (`a+b` = together, `~` = loudspeaker).
 
 ## Attention lab — `characters/lab.ts`
 | Name | What | First video |

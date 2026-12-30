@@ -1,0 +1,14 @@
+# voice speed gap | text
+af_bella 1.1 0.15 | Same flight. Same note. Then the lights went out.
+af_bella+am_michael 1.1 0.45 | Undercover agent! Don't move!
+af_bella+am_michael 1.0 0.9 | Wait, what?
+am_michael 1.05 0.5 | I'm here to catch the Ghost.
+am_michael 1.05 0.2 | He's a thief, and nobody's ever seen his face.
+af_bella 1.05 0.4 | So am I.
+af_bella 1.05 0.2 | I got a secret tip he'd be on this flight.
+am_michael 1.0 0.7 | I got the same tip.
+af_bella 1.0 0.8 | He's not hiding from us.
+af_bella 0.95 0.35 | He invited us.
+am_puck~ 1.05 1.6 | Good evening, passengers! Special hello to seats 14A and 14B.
+am_puck~ 1.0 4.4 | Enjoy your flight!
+af_bella 0.95 3.4 | Hope one of you can fly.

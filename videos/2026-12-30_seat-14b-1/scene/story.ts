@@ -36,7 +36,7 @@ export const CAMS: Record<number, Key[]> = {
   14: one(14, { look: [-0.38, 1.38, 0.1], az: 0.16, el: 0, d: 2.5 }, { d: 2.3 }, { drift: 1 }),
   15: one(15, { look: [0, 1.3, 0], az: 0, el: 0.02, d: 4.2 }, { d: 3.9 }, { drift: 1 }),
   16: INS(16), 17: INS(17),
-  18: one(18, { look: [0, 1.3, 0], az: 0, el: 0.02, d: 4.2 }, { look: [0, 1.4, 0] }, { drift: 1 }),
+  18: one(18, { look: [0, 1.25, 0], az: 0, el: 0.02, d: 4.8 }, { look: [0, 1.32, 0] }, { drift: 1 }),
   19: one(19, { ...FLOOR, d: 2.15 }, { d: 2.0 }, { drift: 1 }),
 };
 export const KICKS: [number, number][] = [];

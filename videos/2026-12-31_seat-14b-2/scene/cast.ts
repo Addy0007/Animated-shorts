@@ -1,0 +1,49 @@
+// Who acts in each shot. Maya (coral, screen left), the man in grey (right), TOON between the seats is the witness, the pilot is only a shadow.
+import words from "../voice/words.json";
+import { Beat, lipsync, spring } from "../../../src/engine/perform";
+import { Stage, setLightName } from "../../../src/engine/cards";
+import { clamp01, smooth } from "../../../src/engine/math";
+import { focusVeil, pin } from "../../../src/library/environments/depth";
+import { dustKick } from "../../../src/library/environments/impact";
+import { TOON } from "../../../src/library/characters/people";
+import { GREY, MAYA, PILOT, eyesOn, fxBadge, fxChute, fxNote14, fxNoteBack, fxSheetFly, fxSpeaker, fxTape, fxTip, fxWanted, silhouette } from "../../../src/library/characters/flight";
+import { type ActOpts, type CamX, act, card } from "../../../src/library/characters/watches";
+import { BANG, BLACK, CUT, DING, FROZEN, HELLO, KICK, ON, QMARK, SAME, TILT, WHAT, type V3 } from "./story";
+export type { CamX };
+
+const ML: V3 = [-0.6, 0, 0.35], MR: V3 = [0.6, 0, 0.35], KID: V3 = [0, 0.3, -0.62];
+const veil = (out: Stage, cam: CamX, a: number, d = 0.62, col = "6,6,26") => { const h = 2.2 * d * Math.tan((cam.fov * Math.PI) / 360), p = cam.pos.clone().addScaledVector(cam.fwd, d); out.fx.push({ key: `dark|${a}|${col}`, cw: 8, ch: 8, draw: (q) => { q.g.fillStyle = `rgba(${col},${a})`; q.g.fillRect(0, 0, 8, 8); }, x: p.x, y: p.y, z: p.z, w: h, h, soft: true }); };
+
+export const stage = (id: number, t: number, cam: CamX): Stage => {
+  const out: Stage = { places: [], fx: [] }; setLightName("day"); const T0 = CUT[id - 1], inn = spring(t - T0 + 0.05, 4, 0.8), g = t - T0;
+  const maya = (p: V3, b: Beat[], talk?: [number, number], e: ActOpts = {}) => act(out, cam, t, 21, MAYA, "maya", p, b, { ...e, ...(talk ? { talk: lipsync(words, ...talk) } : {}) });
+  const man = (p: V3, b: Beat[], talk?: [number, number], e: ActOpts = {}) => act(out, cam, t, 33, GREY, "grey", p, b, { ...e, ...(talk ? { talk: lipsync(words, ...talk) } : {}) });
+  const kid = (b: Beat[], p = KID) => act(out, cam, t, 60, TOON, "toon", p, b, { shadow: false });
+  const badges = (y = 1.22) => { card(out, "badgeM", 600, 700, (p) => fxBadge(p), [-0.27, y, 0.5], 0.27, 0.06); card(out, "badgeG", 600, 700, (p) => fxBadge(p, "#2a2540"), [0.27, y, 0.5], 0.27, -0.06); };
+  if (id === 1) { pin(out, cam, "noteM", 1000, 1200, (p) => fxNote14(p, MAYA.jacket), -0.2 - 1.2 * (1 - inn), 0.55, 0.5 + 0.012 * g, -0.06); pin(out, cam, "noteG", 1000, 1200, (p) => fxNote14(p, GREY.jacket, undefined, undefined, GREY.skin), 0.2 + 1.2 * (1 - inn), -0.07, 0.5 + 0.012 * g, 0.05); veil(out, cam, 0.45); }
+  if (id === 2) { veil(out, cam, 0.5, 4.1); veil(out, cam, 0.35); const S: Beat[] = [{ t: 0, expr: "neutral", L: "chest", R: "chest" }, { t: 2.75, R: [0.3, 0.5], L: [-0.3, 0.5], speed: 1.6 }], lid = (a: number) => (Math.abs(t - a) < 0.07 ? 1 : 0);
+    kid([{ t: 0, expr: "neutral", L: "chest", R: "chest" }], [0, 0.36, -0.2]); const k = silhouette(out); maya([-0.45, 0, 0.4], S); const m = silhouette(out); man([0.45, 0, 0.4], S); const n = silhouette(out); eyesOn(out, cam, m, lid(2.35), 1); eyesOn(out, cam, n, 0, -1); eyesOn(out, cam, k, lid(2.6), 0, 0.42); }
+  if (id === 3) { maya(ML, [{ t: T0, expr: "angry", L: "hips", R: [0.62, 0.2], look: 0.9 }], [3.4, 5.2]); man(MR, [{ t: T0, expr: "angry", R: "hips", L: [-0.62, 0.2], look: -0.9 }], [3.4, 5.2]); badges(); kid([{ t: 0, expr: "terror", L: "up", R: "up" }]); }
+  if (id === 4) { pin(out, cam, "badgeM", 600, 700, (p) => fxBadge(p), -0.3 - 1.2 * (1 - inn), 0.36, 0.52 + 0.02 * g, 0.1); pin(out, cam, "badgeG", 600, 700, (p) => fxBadge(p, "#2a2540"), 0.3 + 1.2 * (1 - inn), 0.0, 0.52 + 0.02 * g, -0.1); veil(out, cam, 0.5); }
+  if (id === 5) { maya(ML, [{ t: T0, expr: "angry", L: "hips", R: [0.62, 0.2], look: 0.9 }, { t: 5.75, expr: "deadpan" }, { t: WHAT, expr: "shock", head: 7, L: "shrug" }], [6.0, 6.9]); man(MR, [{ t: T0, expr: "angry", R: "hips", L: [-0.62, 0.2], look: -0.9 }, { t: 5.8, expr: "deadpan" }, { t: WHAT + 0.05, expr: "shock", head: -7, R: "shrug" }], [6.0, 6.9]); badges(); kid([{ t: 0, expr: "terror", L: "up", R: "up" }, { t: 6.75, expr: "deadpan", L: "chest", R: "chest" }]); }
+  if (id === 6) man(MR, [{ t: T0, expr: "stern", L: "hips", R: "chest", look: -0.5 }, { t: 8.0, R: "pointUp", pointR: true, expr: "smug", speed: 1.4 }], [7.3, 8.8]);
+  if (id === 7) { const q = Math.round(12 * spring(t - QMARK, 3.5, 0.5)) / 12; pin(out, cam, `want|${q}`, 1000, 1250, (p) => fxWanted(p, Math.max(0, q)), 0, 0.2 - 0.9 * (1 - inn), 0.84 + 0.02 * g, -0.03); veil(out, cam, 0.5); }
+  if (id === 8) maya(ML, [{ t: T0, expr: "suspicious", L: "hips", R: "chest", look: 0.6 }, { t: 12.45, expr: "stern", speed: 1.4 }], [12.1, 12.8]);
+  if (id === 9) { pin(out, cam, "tipM", 700, 1250, (p) => fxTip(p), 0, 0.14 - 1.0 * (1 - inn), 0.62 + 0.02 * g, 0.05); veil(out, cam, 0.5); }
+  if (id === 10) { maya(ML, [{ t: T0, expr: "stern", L: "hips", R: "chest", look: 0.8 }, { t: 16.7, expr: "shock", speed: 1.4 }]); man(MR, [{ t: T0, expr: "stern", R: "hips", L: "chest", look: -0.6 }, { t: 15.25, expr: "nervous", L: [-0.25, 0.3], speed: 1.4 }, { t: 16.75, look: -1 }], [SAME, 16.9]); if (t > 15.3) card(out, "tipG", 700, 1250, (p) => fxTip(p, undefined, "#3a7bd8"), [0.45, 1.2, 0.5], 0.24, 0.1); }
+  if (id === 11) { maya(ML, [{ t: T0, expr: "suspicious", L: "hips", R: [0.55, 0.3], look: 0.7 }, { t: 18.3, expr: "nervous", look: 0 }], [17.6, 18.9]); man(MR, [{ t: T0, expr: "nervous", R: "chin", L: [-0.55, 0.3], look: -0.8 }]); card(out, "nM", 1000, 1200, (p) => fxNote14(p), [-0.24, 1.12, 0.5], 0.42, 0.05); card(out, "nG", 1000, 1200, (p) => fxNote14(p), [0.24, 1.12, 0.52], 0.42, -0.05); }
+  if (id === 12) maya(ML, [{ t: T0, expr: "nervous", L: "chest", R: "chest", look: 0.4 }, { t: 19.4, expr: "shock", look: 0, L: "cheek", speed: 1.5 }], [19.1, 20.2]);
+  if (id === 13) { const on = t >= DING ? 1 : 0, ph = Math.round((((t - DING) * 1.3) % 1) * 24) / 24; pin(out, cam, `spk|${on}|${on ? ph : 0}`, 1400, 2600, (p) => fxSpeaker(p, on, on ? ph : 0), 0, 0, 1.12 + 0.03 * g, 0); }
+  if (id === 14) { maya(ML, [{ t: T0, expr: "suspicious", L: "hips", R: "chest", look: 0.3, head: -8 }, { t: HELLO + 0.3, expr: "nervous" }, { t: FROZEN, expr: "terror", L: "shrug", R: "shrug", head: 0, look: 0, speed: 1.8 }]); man(MR, [{ t: T0, expr: "suspicious", R: "hips", L: "chest", look: -0.3, head: 8 }, { t: HELLO + 0.4, expr: "nervous" }, { t: FROZEN + 0.08, expr: "terror", L: "head", R: "head", head: 0, look: 0, speed: 1.8 }]); kid([{ t: 0, expr: "neutral", L: "chest", R: "chest", look: -0.6 }, { t: FROZEN + 0.3, expr: "shock", L: "cheek", R: "cheek", look: 0 }]); }
+  if (id === 15) { const z = -2.2 + 2.9 * (g / 1.5); man([-1.02, 0, z - 0.75], [{ t: 0, expr: "panic", L: [-0.55, 0.3], R: [0.55, 0.3], lean: 5 }], undefined, { walk: 8 }); maya([-1.42, 0, z], [{ t: 0, expr: "angry", L: [-0.55, 0.3], R: [0.55, 0.3], lean: -4 }], undefined, { walk: 8.6 }); }
+  if (id === 16) { if (t > KICK - 0.05) { maya([-0.34, 0, -1.75], [{ t: KICK, expr: "angry", L: "hips", R: [0.6, 0.3], hop: 0.1 }, { t: 29.15, expr: "shock", R: "chest", speed: 1.6 }]); man([0.36, 0, -1.95], [{ t: KICK, expr: "stern", L: [-0.4, 0.4], R: "stop" }, { t: 29.25, expr: "shock", R: "cheek", speed: 1.6 }]); dustKick(out, t, { at: [0, 0, -1.2], t0: KICK, size: 0.32 }); } void BANG; }
+  if (id === 17) { const ph = Math.round(((t * 0.9) % 1) * 24) / 24; card(out, `tape|${ph}`, 900, 640, (p) => fxTape(p, ph), [-0.1, 0.8, 0.05], 0.66, -0.03); }
+  if (id === 17 || id === 20 || id === 21) for (let i = 0; i < 4; i++) { const u = (t * 0.55 + i * 0.27) % 1; card(out, "fly", 220, 280, fxSheetFly, [1.0 - 2.4 * u, 1.55 + 0.35 * Math.sin(u * 9 + i * 2) + (i % 2) * 0.4, -1.0 + 0.08 * i], 0.17, u * 7 + i); }
+  if (id === 18) { const x = 0.5 - 0.28 * g, y = 5.4 - 0.35 * g; card(out, "moon", 700, 700, (p) => { const r = p.g.createRadialGradient(350, 350, 200, 350, 350, 345); r.addColorStop(0, "#fff4cc"); r.addColorStop(0.32, "#ffeeb8"); r.addColorStop(0.36, "rgba(200,214,255,.45)"); r.addColorStop(1, "rgba(160,180,255,0)"); p.g.fillStyle = r; p.g.fillRect(0, 0, 700, 700); }, [-0.4, 6.4, -14], 22, 0, true);
+    card(out, "chute", 1200, 1300, fxChute, [x, y + 1.95, -0.2], 3.0, 0.05 * Math.sin(t * 2)); act(out, cam, t, 44, PILOT, "pilot", [x, y - 1.6, 0.1], [{ t: 0, expr: "grin", L: "hips", R: "up" }, { t: 32.1, R: "salute" }, { t: 32.6, R: "cheer" }], { shadow: false }); silhouette(out, -1, "14,14,52", "255,226,150"); }
+  if (id === 19) { pin(out, cam, "last", 1000, 1200, (p) => { fxNote14(p, undefined, ["HOPE ONE", "OF YOU", "CAN FLY."], 2); const q = p.g; q.fillStyle = "rgba(242,181,60,.95)"; q.fillRect(410, 5, 180, 110); q.strokeStyle = "#241726"; q.lineWidth = 14; q.strokeRect(410, 5, 180, 110); }, 0, 0.12 - 0.9 * (1 - inn), 0.9 + 0.02 * g, 0.04); veil(out, cam, 0.35); }
+  if (id === 20) { maya([-0.5, 0, -0.5], [{ t: T0, expr: "shock", L: "chest", R: "chest", look: 0 }, { t: 36.6, look: 1, expr: "nervous", R: [0.55, 0.0], pointR: true, speed: 1.4 }]); man([0.5, 0, -0.5], [{ t: T0, expr: "shock", L: "chest", R: "chest", look: 0 }, { t: 36.75, look: -1, expr: "nervous", speed: 1.4 }, { t: 37.2, L: "stop", R: "stop", head: 7 }]); }
+  if (id === 21) { const s = smooth((t - TILT - 0.25) / 1.1); maya([-0.5 + 0.35 * s, 0, -0.5], [{ t: T0, expr: "nervous", L: "hips", R: "hips", look: 1 }, { t: TILT, expr: "terror", L: "up", R: "up", look: 0, lean: -12, speed: 1.6 }], t > TILT + 0.2 ? [0, 0] : undefined); man([0.5 + 0.18 * s, 0, -0.55], [{ t: T0, expr: "nervous", L: "stop", R: "stop", look: -1 }, { t: TILT + 0.07, expr: "terror", L: "up", R: "up", look: 0, lean: -10, speed: 1.6 }]); if (t >= BLACK) veil(out, cam, 1, 0.3, "0,0,0"); }
+  if ([6, 8, 12].includes(id)) focusVeil(out, cam, id === 6 ? [0.6, 1.5, 0.35] : [-0.6, 1.5, 0.35], 0.55); void ON;
+  return out;
+};

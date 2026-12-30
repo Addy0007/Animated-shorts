@@ -6,14 +6,13 @@ import { clamp01, smooth } from "../../../src/engine/math";
 import { focusVeil, pin } from "../../../src/library/environments/depth";
 import { SEAT_A, SEAT_B } from "../../../src/library/environments/cabin";
 import { TOON, commuter } from "../../../src/library/characters/people";
-import { fxEyesDark } from "../../../src/library/characters/cosmos";
-import { GREY, MAYA, fxBuckle, fxFolded, fxNote14, fxNoteBack, fxReach } from "../../../src/library/characters/flight";
+import { GREY, MAYA, fxBuckle, fxFolded, fxNote14, fxNoteBack, fxReach, eyesOn, silhouette } from "../../../src/library/characters/flight";
 import { type CamX, act, card, shout } from "../../../src/library/characters/watches";
 import { CARD, CLICK1, CLICK2, CUT, DARK, DOWN, FALL, GRAB, HEAD, JACKET, OPEN, OUT, PULL, RISE, TURN, type V3 } from "./story";
 export type { CamX };
 
 const KID: V3 = [-0.02, 0.3, -0.62];
-const veil = (out: Stage, cam: CamX, a: number, col = "6,6,26") => { const d = 0.62, h = 2.2 * d * Math.tan((cam.fov * Math.PI) / 360), p = cam.pos.clone().addScaledVector(cam.fwd, d); out.fx.push({ key: `dark|${a}|${col}`, cw: 8, ch: 8, draw: (q) => { q.g.fillStyle = `rgba(${col},${a})`; q.g.fillRect(0, 0, 8, 8); }, x: p.x, y: p.y, z: p.z, w: h, h, soft: true }); };
+const veil = (out: Stage, cam: CamX, a: number, col = "6,6,26", d = 0.62) => { const h = 2.2 * d * Math.tan((cam.fov * Math.PI) / 360), p = cam.pos.clone().addScaledVector(cam.fwd, d); out.fx.push({ key: `dark|${a}|${col}`, cw: 8, ch: 8, draw: (q) => { q.g.fillStyle = `rgba(${col},${a})`; q.g.fillRect(0, 0, 8, 8); }, x: p.x, y: p.y, z: p.z, w: h, h, soft: true }); };
 
 export const stage = (id: number, t: number, cam: CamX): Stage => {
   const out: Stage = { places: [], fx: [] }; setLightName("day"); const T0 = CUT[id - 1];
@@ -41,9 +40,12 @@ export const stage = (id: number, t: number, cam: CamX): Stage => {
   if (id === 12) { man([{ ...SMILE, L: [-0.12, 0.62], R: [0.12, 0.62] }, { t: HEAD, look: -1, head: -8, speed: 0.8 }]); note(0.45, 0.84); maya([{ t: T0, expr: "shock", L: [0.16, 0.42], R: "chest", look: 1, lean: -4 }]); kid([{ t: 0, expr: "shock", L: "cheek", R: "cheek", look: 0.6 }]); }
   if (id === 13) man([{ t: T0, expr: "smile", L: "belly", R: "belly", look: -1, head: -8 }, { t: 20.05, expr: "smug", lean: -5, speed: 1.2 }], [19.0, 20.7]);
   if (id === 14) { maya([{ t: T0, expr: "nervous", L: [0.16, 0.42], R: "chest", look: 1 }, { t: 21.2, expr: "terror", lean: -5, speed: 1.6 }]); kid([{ t: 0, expr: "shock", L: "cheek", R: "cheek", look: 0.4 }, { t: 21.3, expr: "terror", L: "head", R: "head", speed: 1.6 }]); }
-  if (id === 15 || id === 18) { // only eyes
-    const up = id === 18 ? 0.34 * smooth((t - RISE) / 0.35) : 0, lid = (a: number) => (Math.abs(t - a) < 0.07 ? 1 : 0), eye = (k: string, x: number, y: number, w: number, l: number, look: number) => { const q = Math.round(look * 8) / 8; pin(out, cam, `eye|${l}|${q}`, 400, 200, (p) => fxEyesDark(p, l, [q, 0]), x, y, w); void k; };
-    veil(out, cam, 0.8); if (t > OUT + 0.12) { const lk = id === 18 ? 1 : smooth((t - 22.7) / 0.2); eye("m", -0.42, 0.13 + up, 0.4, lid(22.45), lk); eye("g", 0.42, 0.13 + up, 0.4, 0, id === 18 ? -1 : -lk); eye("k", 0, id === 18 ? -0.04 : 0.36, 0.24, lid(22.9) || lid(23.1) || (id === 18 && t > 25.75 ? 1 : 0), 0); }
+  if (id === 15 || id === 18) { // people in the dark: black shapes with moonlight on the edge, and their eyes
+    const shut = (...a: number[]) => (a.some((x) => Math.abs(t - x) < 0.07) ? 1 : 0), up = id === 18, on = t > OUT + 0.12, lk = up ? 1 : smooth((t - 22.7) / 0.2);
+    veil(out, cam, 0.5, "6,6,26", up ? 4.25 : 3.62); veil(out, cam, 0.35); act(out, cam, t, 60, TOON, "toon", [-0.02, 0.36, -0.2], [{ t: 0, expr: "neutral", L: "chest", R: "chest" }], { shadow: false, stare: true }); const k = silhouette(out);
+    const who = (i: number, o: typeof MAYA, key: string, x: number) => { act(out, cam, t, i, o, key, up ? [x, 0, 0.4] : [x, 0.46, 0.12], up ? [{ t: 0, expr: "neutral", L: "hips", R: "hips", crouch: 0.42 }, { t: RISE, crouch: 0, L: "chest", R: "chest", speed: 1.5 }] : [{ t: 0, expr: "neutral", L: "belly", R: "belly" }], { sit: !up, shadow: false, stare: true }); return silhouette(out); };
+    const m = who(21, MAYA, "maya", -0.45), g = who(33, GREY, "grey", 0.45);
+    if (on) { eyesOn(out, cam, m, shut(22.45), lk); eyesOn(out, cam, g, 0, -lk); eyesOn(out, cam, k, shut(22.9, 23.1, 25.85), 0, 0.42); }
   }
   if (id === 16 || id === 17) { const c = id === 16 ? CLICK1 : CLICK2, u = Math.round(10 * clamp01((t - c) / 0.1)) / 10; pin(out, cam, `bk${id}|${u}`, 1400, 2600, (p) => fxBuckle(p, id === 16 ? MAYA.jacket : GREY.jacket, u), 0, -0.02, 1.3, id === 16 ? -0.05 : 0.05); veil(out, cam, 0.9); }
   if (id === 19) { const u = clamp01((t - FALL) / 0.75), y = 1.2 - 1.17 * u * u; if (t >= FALL) card(out, "fold0", 700, 460, (p) => fxFolded(p, false), [-0.45 + 0.12 * Math.sin(u * 6.3), Math.max(0.17, y), 0.5], 0.46, 0.35 * Math.sin(u * 6.3) + 0.05);
