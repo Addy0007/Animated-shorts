@@ -24,7 +24,7 @@ export class World {
     cam.fov = c.fov; cam.near = 0.1; cam.far = 1500; cam.updateProjectionMatrix(); cam.updateMatrixWorld(); cam.layers.enable(NOINK);
     const back = id === 16 || id >= 20, front = id === 17 || id === 19; this.pit.back.visible = back; this.pit.front.visible = front; this.sky.group.visible = id === 18; this.cab.group.visible = !back && !front && id !== 18;
     this.cab.light(id === 2 ? 0 : 1); this.cab.alarm(0); this.pit.blink(t); this.pit.door(id === 16 ? 0.03 * Math.sin(Math.PI * clamp01((t - BANG) / 0.15)) + spring(t - KICK, 2.6, 0.5) : 1);
-    this.sky.update(t); if (id === 18) { this.sky.plane.scale.setScalar(0.2); this.sky.plane.position.set(1.0 + 0.5 * (t - 31.5), 9.0 + 0.4 * (t - 31.5), -6 - (t - 31.5)); this.sky.plane.rotation.set(-0.1, 2.5, 0.25); }
+    this.sky.update(t); if (id === 18) { this.sky.plane.scale.setScalar(0.13); this.sky.plane.position.set(1.3 + 0.35 * (t - 31.5), 10.1 + 0.5 * (t - 31.5), -6 - (t - 31.5)); this.sky.plane.rotation.set(-0.1, 2.5, 0.25); }
     const ax = (i: number) => new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, i), sun = new THREE.Vector3(-0.35, 0.8, 0.5).normalize(); SUN.copy(sun);
     this.hand.show(stage(id, t, { pos: cam.position, right: ax(0), up: ax(1), fwd: ax(2).negate(), fov: cam.fov, sun }), cam);
     return look;

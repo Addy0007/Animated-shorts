@@ -21,7 +21,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 12 | 2026-12-28 | What If Your Watch Was Your Life? (Part 1) | what-if | `2026-12-28_life-watch-1` | rendered | - | - |
 | 13 | 2026-12-29 | Never Steal From a Sleeping Man (Part 2) | what-if | `2026-12-29_life-watch-2` | rendered | - | - |
 | 14 | 2026-12-30 | Never Look Under Seat 14B (Part 1) | mystery | `2026-12-30_seat-14b-1` | rendered | - | - |
-| 15 | 2026-12-31 | Seat 14A Got the Same Note (Part 2) | mystery | `2026-12-31_seat-14b-2` | scripting | - | - |
+| 15 | 2026-12-31 | Seat 14A Got the Same Note (Part 2) | mystery | `2026-12-31_seat-14b-2` | rendered | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
