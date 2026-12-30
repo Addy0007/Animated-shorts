@@ -12,7 +12,7 @@ Tags field: plot twist, mystery story, seat 14a, seat 14b, airplane story, short
 
 INSTAGRAM CAPTION:
 He wasn't hiding from them. He invited them. ✈️👻
-Watch Part 1 again: look at her left hand 👀
+Watch Part 1 again: look at her hand 👀
 .
 #plottwist #mystery #shortstory #animation #reels
 

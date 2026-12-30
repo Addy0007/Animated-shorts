@@ -17,4 +17,4 @@ Part 2: they're BOTH hiding something 👀
 #mystery #plottwist #shortstory #animation #reels
 
 PINNED COMMENT / QUESTION FOR VIEWERS:
-Who isn't a passenger: her or him? 👀 (Watch her left hand...)
+Who isn't a passenger: her or him? 👀 (Watch her hand...)
