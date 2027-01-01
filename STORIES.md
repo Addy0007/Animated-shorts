@@ -23,6 +23,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 14 | 2026-12-30 | Never Look Under Seat 14B (Part 1) | mystery | `2026-12-30_seat-14b-1` | rendered | - | - |
 | 15 | 2026-12-31 | Seat 14A Got the Same Note (Part 2) | mystery | `2026-12-31_seat-14b-2` | rendered | - | - |
 | 16 | 2027-01-01 | What If Your Body Absorbed Everything You Eat? | what-if | `2027-01-01_absorb-everything` | rendered | - | - |
+| 17 | 2027-01-01 | He Stayed Awake for 11 Days | science | `2027-01-01_eleven-days-awake` | scripting | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)
