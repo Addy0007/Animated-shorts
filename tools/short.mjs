@@ -157,6 +157,7 @@ if (cmd === "new") {
   const out = path.join(work, final ? `${folder}.mp4` : `${slug}_draft.mp4`);
   compose(pic, cap, audioOf(folder), out);
   if (!final) {
+    qa(out, props, path.join(work, `${slug}_qa`)); // brightness and loudness LOOK lines while they are still cheap to fix
     console.log(`draft ready: ${out}  (${((Date.now() - t0) / 60000).toFixed(1)} min)`);
   } else {
     qa(out, props, path.join(work, "qa"));

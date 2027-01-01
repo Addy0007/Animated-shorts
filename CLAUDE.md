@@ -63,7 +63,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 | Framing check (instant): cut heads, faces behind captions, early camera moves | `npm run frame -- <slug>` |
 | Wobble check (instant): do people sway or jiggle? Blocks the final render | `npm run wobble -- <slug>` |
 | Test stills (with captions) | `npm run still -- <slug> 60,300,900 [scale]` → `.work/stills/<slug>/` |
-| Draft 540x960 with audio | `npm run draft -- <slug>` → `.work/drafts/` |
+| Draft 540x960 with audio + QA (dark shot, loudness range) | `npm run draft -- <slug>` → `.work/drafts/`; fix its LOOK lines before the final |
 | Final + deliver + clean | `npm run render -- <slug>` (QA runs; scratch is deleted afterwards) |
 | Fix captions only | `npm run recaption -- <slug>` (no 3D re-render) |
 | After posting | `npm run posted -- <slug> [yt\|ig\|both]` (fills STORIES.md, deletes extras/) |
@@ -82,7 +82,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 4. **Picture**: `scene/story.ts` shots + cameras, `world.ts` set (the template street, or a library set; dress it, no bare walls), `cast.ts`, light and weather in `AIR`.
    Keep faces and key action inside `SAFE` (format.ts) and above the caption line. Check with `npm run frame`, then `npm run still`.
 5. **Sound**: `audio/mix.py` comes from the template: write this story's own tune and effects, then set `drops` and `lifts`
-   (skill, section 5). `tools/audio/master.py` does the levels: voice untouched, music 17 LU under speech and up in the gaps, -15 LUFS.
+   (skill, section 5). `tools/audio/master.py` does the levels: voice untouched, music 17 LU under speech and up in the gaps, -15 LUFS, loudness range 4 LU at most.
 6. **upload.md** (title, description, hashtags), then `npm run render`. Read `extras/qa_report.md`. Commit + push.
 
 ## Look checklist (the user called the flat version "not attractive": every shot must pass this)
@@ -91,8 +91,8 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 - **Contrast of colours**: the hero's clothes must pop against the wall (yellow on teal, not blue on dark blue).
 - **Characters act**: `perform()` beats for every human (skill section 2), a clear new pose every 1-1.5 s for the hero, the others hold still. Never arms down.
 - **No wobble** (user rule, 2026-12-27): people snap into a pose and hold it. `npm run wobble` must pass; the final render refuses to start otherwise. Never use `--wobbly` without the user's OK.
-- **Real shadows** under everyone who stands on a floor, and one clear mood per scene (`AIR`).
-- **~2-3 s per shot**; the camera lands softly, then makes one clear push + sideways move through most of the shot (`travel()` in the template; skill, section 4), never a dead frame; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
+- **Real shadows** under everyone who stands on a floor, and one clear mood per scene (`AIR`). **At least one dark shot per video** (skill, section 4).
+- **~2-3 s per shot, plus one or two long shots of 4-5 s**; the camera lands softly, then makes one clear push + sideways move through most of the shot (`travel()` in the template; skill, section 4), never a dead frame; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
 - **Text only as short `fxShout` lettering** (1-2 words, a few times); no boxes, never repeat the caption.
 - **No visible blur** (user rule, 2026-12-26): text and acting faces always sharp (`pin()` for all on-screen text), motion blur max 5 % of frames, background softness `cInf` max 4. `npm run pace` checks it; details in the skill, section 3.
 - Look at stills at full size before the draft, then at the draft in motion.

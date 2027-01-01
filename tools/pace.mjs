@@ -14,8 +14,10 @@ const out = [], T = (ok, name, val, want) => out.push(`${ok ? "  ok  " : " LOOK 
 T(total >= 30 && total <= 45, "length", total.toFixed(1) + " s", "aim for 30-45 s, never over 60");
 T((words[0]?.s ?? 9) <= 0.3, "first word at", (words[0]?.s ?? NaN).toFixed(2) + " s", "start talking by 0.3 s");
 T(len[0] <= 2.2, "first cut at", len[0].toFixed(1) + " s", "cut or big change within 2 s");
-T(Math.max(...len) <= 3.6, "longest shot", `${Math.max(...len).toFixed(1)} s (#${S.SHOTS[len.indexOf(Math.max(...len))].id})`, "split it, or give it 2 reframes / reactions");
-T(avg >= 1.4 && avg <= 2.8, "average shot", avg.toFixed(1) + " s", "1.4-2.8 s");
+T(Math.max(...len) <= 5.2, "longest shot", `${Math.max(...len).toFixed(1)} s (#${S.SHOTS[len.indexOf(Math.max(...len))].id})`, "5 s at most: split it");
+const long = len.map((l, i) => [l, S.SHOTS[i].id]).filter(([l]) => l > 3.65); // the breathers (user decision 2027-01-01)
+T(long.length >= 1 && long.length <= 2 && long.every(([l]) => l >= 3.95 && l <= 5.2), "long shots (4-5 s)", long.map(([l, id]) => `#${id} ${l.toFixed(1)}s`).join(" ") || "none", "want 1-2 of 4-5 s, every other shot 3.6 s at most");
+T(avg >= 1.75 && avg <= 3.25, "average shot", avg.toFixed(1) + " s", "1.8-3.2 s");
 T(sd / avg >= 0.28, "rhythm variation", (sd / avg).toFixed(2), "too even: cluster quick cuts, then hold before the joke");
 T(trans >= 2 && trans <= 6, "designed transitions", trans, "3-5 with a reason (whip / into / drop / pull / crossfade)");
 T(total - (words.at(-1)?.e ?? 0) <= 1.3, "tail after last word", (total - (words.at(-1)?.e ?? 0)).toFixed(1) + " s", "end within ~1 s so it loops");

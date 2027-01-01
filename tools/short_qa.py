@@ -29,6 +29,8 @@ if au:
     tail = e[e.rfind("Summary:"):]
     I = [l.strip() for l in tail.splitlines() if l.strip().startswith(("I:", "LRA:", "Peak:"))]
     R.append("LOUDNESS " + " | ".join(I))
+    rng = next((float(l.split()[1]) for l in I if l.startswith("LRA:")), 0.0)
+    R.append(f"{'  ok  ' if rng <= 4 else ' LOOK '} loudness range {rng:.1f} LU (4 at most; over it: a stretch without speech)")
     e = run("ffmpeg", "-i", vid, "-map", "0:a:0", "-af", "silencedetect=n=-45dB:d=0.3", "-f", "null", "-").stderr
     R.append("SILENCES " + ("; ".join(l.split("] ")[-1] for l in e.splitlines() if "silence_" in l) or "none"))
 
@@ -63,6 +65,9 @@ for s in shots or [{"id": 0, "a": 0, "b": n}]:
     a, b = s["a"], min(s["b"], n)
     if a >= b: continue
     R.append(f"  shot {s['id']:>2} f{a}-{b - 1}: " + " / ".join(f"{np.median(stats[k][a:b]):.3f}" for k in ("mean", "std", "p2", "p98", "sat")))
+if shots:  # one dark shot per video (user decision 2027-01-01): mean brightness under 70 of 255
+    dark = min(((float(np.median(stats["mean"][s["a"]:min(s["b"], n)])) * 255, s["id"]) for s in shots if s["a"] < min(s["b"], n)), default=(255, 0))
+    R.append(f"{'  ok  ' if dark[0] < 70 else ' LOOK '} darkest shot #{dark[1]}: brightness {dark[0]:.0f} of 255 (want one under 70: night, dark room, space)")
 np.savez(os.path.join(out, "perframe.npz"), diff=diff, **stats)
 
 # 2 s contact sheets, 10 x 6 frames of 108x192 each

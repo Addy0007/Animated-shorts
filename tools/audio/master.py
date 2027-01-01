@@ -6,7 +6,7 @@
 import os
 import numpy as np
 from scipy import ndimage
-from dsp import SR, ns, dbg, fades, integrated, momentary, true_peak, write_wav
+from dsp import SR, ns, dbg, fades, integrated, lra, momentary, true_peak, write_wav
 
 UNDER, GAP = -17.0, 6.0
 
@@ -62,6 +62,7 @@ def finish(here, words, voice, music, sfx, drops=(), lifts=()):
     say(2 <= len(drops) <= 4, f"{len(drops)} music drops (want 2-4: before the snap, the hardest fact, the last line)")
     for a, b in drops:
         say(0.3 <= b - a <= 2.5, f"drop {a:.1f}-{b:.1f} s ({b - a:.1f} s; 0.3-2.5)")
+    R = lra(out); say(R <= 4.0, f"loudness range {R:.1f} LU (4 at most; over it: a stretch without speech, fill it or cut it)")
     say(len(lifts) >= 1, f"{len(lifts)} lifts (want at least 1, into a drop)")
     m = momentary(music * dbg(gain)); m = np.asarray(m[1] if isinstance(m, tuple) else m); m = m[np.isfinite(m) & (m > -60)]
     if len(m):

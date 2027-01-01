@@ -22,7 +22,9 @@ One row per shot: time · what the viewer must look at · who does what (verb) �
 reframe before 2 s. No establishing shot, no title card, nobody simply standing in a room.
 (The hotline video opened on a kid in a living room; it should have opened on the red phone screaming.)
 
-**Rhythm:** average 1.4-2.8 s per shot, but never even. Cluster quick cuts (0.7-1.2 s) as it builds, then HOLD (about 0.5 s of
+**Rhythm:** average 1.8-3.2 s per shot, but never even. **One or two long shots of 4-5 s per video** (user decision, 2027-01-01), the rest 3.6 s at most: the breather
+between fast talking and a moving camera. Put them on the wow shot, or on the scene that explains the idea, never on the hook. A long shot needs a new pose or event
+halfway and a bigger push (`travel(..., { from: d / 0.6 })`); it is never a pause. Cluster quick cuts (0.7-1.2 s) as it builds, then HOLD (about 0.5 s of
 stillness, idle only) right before the punchline. **Ending:** the last shot matches the first (same framing, object or
 gesture) and the voice ends within 1 s of the end, so the replay is seamless.
 Check with `npm run pace -- <slug>`; fix or justify every LOOK line.
@@ -107,6 +109,8 @@ Each transition gets a whoosh in the mix, peaking on the cut.
   - Smooth only: no shake or wobble, people still snap and hold, and the blur limits stay. `npm run frame` must not report early camera moves, heads cut or faces behind captions.
   - Put `at` on the word that matters. Keep `pushK` for tension and `makeKicks` for a hard hit.
 - **Shadows on** (`AIR[id].shadows`) in every shot with a floor. Sun to the side or past the hero; never flat from behind the camera.
+- **At least one dark shot per video** (user decision, 2027-01-01): night, a dark room, space, a power cut, a nightmare. Use `mood: "night"` or a dark set, with a bright accent (lamp, screen,
+  moon) and a rim of light on the hero: one strong colour, never grey, the face still easy to read. Next to a bright shot it hits hardest. The story picks the place; the draft's QA measures it.
 - **One mood per scene**, changed only when the story changes. Weather needs a reason; one weather video in three at most.
 - **An impact is a chain:** cause, 2-4 frames, reaction, dust, silence. `boom` + `withShake` + face. Once per video, or it stops counting.
 
@@ -114,6 +118,8 @@ Each transition gets a whoosh in the mix, peaking on the cut.
 A track that is equally loud everywhere is wallpaper. Contrast makes a joke land.
 - **2-4 `drops`** (music stops dead, 0.3-2.5 s): before the snap, under the hardest fact, before the last line. The music comes back ON the hit or
   the reaction, never in mid-sentence. A small sound inside the drop (cricket, blink, clock) makes the silence louder.
+- **Steady overall** (user decision, 2027-01-01): loudness range of the whole mix 4 LU at most. The drops stay, they are short. What breaks it is stretches without speech
+  (seat-14b: 10 LU): keep the narrator talking, or fill a wordless beat of over 1 s with music and a clear effect. Never turn the voice up and down.
 - **`lifts`**: climb 3-5 dB over 1.5-4 s into a drop or a reveal.
 - **The tune changes with the story**: at least 2 different sections (instrument, tempo or key). A new tune for every video.
 - Every hit the viewer sees has a sound on the same frame; one clear effect at a time, details at -20 or lower.
