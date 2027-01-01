@@ -49,6 +49,11 @@ Set `cabin(root)`: rows 14+, `SEAT_A` (window) / `SEAT_B` (aisle), `light(0..1)`
 Part 2 added: `PILOT`; `silhouette(out, side)` turns the person placed last into a black shape with a lit edge, `eyesOn()` puts white eyes on it (people in the dark); `fxBadge`, `fxWanted` (question mark pops), `fxTip` (phone message), `fxSpeaker` (full frame), `fxTape`, `fxChute`, `fxSheetFly`; `cockpit(root)` = `back` (door, `door(0..1)`) and `front` (windscreen, empty chair).
 Several speakers in one video: `voice/cast.txt` + `tools/voice/dialogue.py` (`a+b` = together, `~` = loudspeaker).
 
+## Inside the belly — `characters/guts.ts`, `environments/gut.ts`, `environments/home.ts` (first used: absorb-everything)
+`fxToilet(mood, look)` (happy / worried / sad), `cell({ c, mood, stache, hat, cane, suitcase, halo, squash })` round body cell with legs, `fxCase` suitcase, `fxTruck` (from behind, empty bed),
+`fxBigEyes(yellow 0..1, look)` full-frame eyes, `fxBottle`, `fxAura` (soft glow), `fxNoToilet` (dashed outline), `crumb`, `mixHex(a, b, u)`. Microbes: `critter` (deepsea.ts). `baby({ text: null })` = no watch.
+Sets: `gutCity(root, o)` neon villi city, `door(0..1)` shuts the EXIT, `exit(false)` hides it, `update(t)` twinkles; `kitchen`, `bathroom`, `nursery` (root, origin), plus `shell()`, `dayWindow()`, `checker()`.
+
 ## Attention lab — `characters/lab.ts`
 | Name | What | First video |
 |---|---|---|

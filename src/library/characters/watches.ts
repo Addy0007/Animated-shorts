@@ -88,7 +88,7 @@ export const flow = (out: Stage, t: number, a: V3, b: V3, t0: number, t1: number
 
 // ---------------- props ----------------
 /** 700 x 700: newborn in a blanket, one fist up, already on the clock. wake 0 asleep .. 1 awake */
-export const baby = (p: Pen, o: { wake?: number; fist?: number; text?: string } = {}) => {
+export const baby = (p: Pen, o: { wake?: number; fist?: number; /** null = no watch */ text?: string | null } = {}) => {
   const g = p.g, u = o.wake ?? 0, f = (o.fist ?? 0) * 26, skin = "#ffe7c8", ink = (w = 15) => { g.strokeStyle = INK; g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round"; g.stroke(); };
   g.fillStyle = "#8fd0e8"; g.beginPath(); g.moveTo(90, 690); g.bezierCurveTo(70, 470, 190, 400, 330, 400); g.bezierCurveTo(470, 400, 590, 470, 570, 690); g.closePath(); g.fill(); ink(); g.fillStyle = "rgba(255,255,255,.5)"; for (const [x, y] of [[170, 560], [270, 620], [400, 600], [500, 560], [330, 520]]) { g.beginPath(); g.arc(x, y, 15, 0, 7); g.fill(); }
   g.beginPath(); g.moveTo(500, 500); g.quadraticCurveTo(570, 420 - f, 560, 270 - f); g.strokeStyle = INK; g.lineWidth = 84; g.lineCap = "round"; g.stroke(); g.strokeStyle = skin; g.lineWidth = 56; g.stroke();
@@ -98,7 +98,7 @@ export const baby = (p: Pen, o: { wake?: number; fist?: number; text?: string } 
   for (const x of [235, 385]) { if (u < 0.5) { g.beginPath(); g.arc(x, 252, 30, 0.25, 2.9); ink(13); } else { g.fillStyle = "#fff"; g.beginPath(); g.ellipse(x, 250, 38, 44, 0, 0, 7); g.fill(); ink(11); g.fillStyle = INK; g.beginPath(); g.arc(x + 12, 246, 19, 0, 7); g.fill(); } }
   g.fillStyle = "#ff7a8a"; g.beginPath(); g.ellipse(310, 362, 50, 36, 0, 0, 7); g.fill(); ink(12); g.beginPath(); g.arc(310, 362, 15, 0, 7); g.fillStyle = "#ffd23a"; g.fill(); ink(9);
   // the watch is far too big for the arm
-  g.save(); g.translate(562, 330 - f); g.rotate(0.08); g.fillStyle = "#4a4468"; g.beginPath(); g.roundRect(-52, -84, 104, 168, 24); g.fill(); ink(12); g.fillStyle = "#f2ead8"; g.beginPath(); g.roundRect(-118, -66, 236, 132, 38); g.fill(); ink(14); g.fillStyle = "#17142a"; g.beginPath(); g.roundRect(-96, -46, 192, 92, 22); g.fill(); led(g, o.text ?? "80:00", 0, 0, 58, GREEN); g.restore();
+  if (o.text !== null) { g.save(); g.translate(562, 330 - f); g.rotate(0.08); g.fillStyle = "#4a4468"; g.beginPath(); g.roundRect(-52, -84, 104, 168, 24); g.fill(); ink(12); g.fillStyle = "#f2ead8"; g.beginPath(); g.roundRect(-118, -66, 236, 132, 38); g.fill(); ink(14); g.fillStyle = "#17142a"; g.beginPath(); g.roundRect(-96, -46, 192, 92, 22); g.fill(); led(g, o.text ?? "80:00", 0, 0, 58, GREEN); g.restore(); }
 };
 /** 500 x 420 */
 export const fxBurger = (p: Pen, bite = false) => {

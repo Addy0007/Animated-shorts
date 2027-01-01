@@ -15,6 +15,7 @@ import { GUARD, SLEEPER, baby, fxBurger, fxWatch, wear } from "./characters/watc
 import { fxNews, fxRotary, fxRadar, fxTablet } from "./characters/retro";
 import { trex, sauropod, shrew, dinosauroid, fern, fxCrown } from "./characters/dinos";
 import { coolRex, fxBall, fxScan, gorilla } from "./characters/lab";
+import { cell, fxToilet, fxTruck } from "./characters/guts";
 type Cell = (p: Pen) => void;
 const CELLS: Cell[] = [
   (p) => emuSide(p, { pose: "stand" }), (p) => emuSide(p, { pose: "walk", phase: 0.25 }), (p) => emuSide(p, { pose: "run", phase: 0.1 }),
@@ -39,6 +40,7 @@ const CELLS: Cell[] = [
   (p) => bodyFront(p, GUARD, { mode: "stand", expr: "stern", seed: 3, act: { L: [-0.4, 0.72], R: [0.4, 0.72] } }), (p) => bodyFront(p, wear(SLEEPER, "#ffd23a"), { mode: "stand", expr: "asleep", seed: 2, act: { L: [-0.6, 0.5], R: [0.1, 0.6] } }),
   (p) => { p.g.translate(0, 250); p.g.scale(0.43, 0.43); fxWatch(p, { text: "23:59", label: "LEFT", loose: true }); }, (p) => { p.g.translate(0, 220); p.g.scale(0.85, 0.85); baby(p, { wake: 1 }); }, (p) => { p.g.translate(50, 300); fxBurger(p); },
   (p) => bodyFront(p, MAYA, { mode: "stand", expr: "nervous", seed: 3 }), (p) => bodyFront(p, GREY, { mode: "stand", expr: "smile", seed: 4 }), (p) => { p.g.translate(50, 200); p.g.scale(0.5, 0.5); fxNote14(p, MAYA.jacket); }, (p) => { p.g.translate(20, 60); p.g.scale(0.4, 0.4); p.g.beginPath(); p.g.rect(0, 500, 1400, 1300); p.g.clip(); fxBuckle(p, MAYA.jacket, 1); },
+  (p) => { p.g.translate(50, 200); fxToilet(p, "sad"); }, (p) => { p.g.translate(0, 200); cell(p, { c: "#8a5028", mood: "proud", stache: true, cane: true, suitcase: "#a8683a", hat: "#6a3a1e" }); }, (p) => { p.g.translate(0, 250); p.g.scale(0.66, 0.66); fxTruck(p); },
 ];
 const COLS = 9, W = 1080 / COLS, H = W * 5 / 3;
 export const Sheet: React.FC = () => {
