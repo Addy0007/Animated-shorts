@@ -102,6 +102,7 @@ Each transition gets a whoosh in the mix, peaking on the cut.
   - **Push in about 25 %** (6-13 % a second) in most shots, **and travel sideways** (12-20 % of the frame width a second). Never `{ drift: 1 }` with a 5 % push: that reads as a still.
   - **`look` and `az` go opposite ways** (look right = `az` falls). The same way, they cancel out and the picture stands still.
   - Scale the numbers with `d`: closer shots need a smaller `look` shift. Shots over 2.5 s need a bigger move or a second one. Change direction from shot to shot.
+  - Learned in the test draft: travel TOWARDS an off-centre hero (away from them cuts the head). Two subjects, or a gag at the side: push about 12-20 %, a third of the sideways travel, both in frame on the last frame. Shots under 1 s: 10 % push, a third of the travel.
   - Exceptions: shots with text to read (push only, no sideways travel) and the hold before the punchline.
   - Smooth only: no shake or wobble, people still snap and hold, and the blur limits stay. `npm run frame` must not report early camera moves, heads cut or faces behind captions.
   - Put `at` on the word that matters. Keep `pushK` for tension and `makeKicks` for a hard hit.
