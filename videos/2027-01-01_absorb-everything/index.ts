@@ -11,7 +11,7 @@ const video: VideoDef = {
   scene,
   words,
   captions: { emphasis: ["absorbed", "everything", "zero", "never", "blood", "brown", "yellow", "toilet"] },
-  coverFrame: 12,
+  coverFrame: 1034,
   qa: {
     shots: SHOTS.map(({ id, a, b }) => ({ id, a, b: Math.min(b, TOTAL) })),
     xfade: SHOTS.filter((s) => XFADE[s.id]).map((s) => [s.a - XFADE[s.id] / 2, s.a + XFADE[s.id] / 2] as [number, number]),
