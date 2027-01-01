@@ -77,7 +77,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 2. **Script** ~3.1-3.5 words/s with pauses (185-210 a minute; user decision 2027-01-01, replaces 2.8), so **~95-155 words for 30-45 s**. Get there with fewer pauses, not a faster voice (skill, section 1). Over ~155 words means two parts. Beats: hook (absurd fact, first 2 s) → setting → escalation (3-4 beats) →
    snap → a deadpan contrast or punchline (vary the form every video: "Luckily… / Unluckily…" is only one option, and
    should be rare; check the last few scripts so no wording repeats) → one idea via an analogy → consequence → callback twist that loops to the
-   start. Never narrate what the viewer already sees. Get the user's approval.
+   start. Never narrate what the viewer already sees. **Grade the opening first** (skill, section 1: action, face, doubt, new device, mute test). Get the user's approval.
 3. **Voice** → `words.json`. Everything is timed to it (frame = word onset × 30; reactions land 0-3 f before the word).
 4. **Picture**: `scene/story.ts` shots + cameras, `world.ts` set (the template street, or a library set; dress it, no bare walls), `cast.ts`, light and weather in `AIR`.
    Keep faces and key action inside `SAFE` (format.ts) and above the caption line. Check with `npm run frame`, then `npm run still`.

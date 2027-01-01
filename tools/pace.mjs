@@ -24,4 +24,9 @@ T(total - (words.at(-1)?.e ?? 0) <= 1.3, "tail after last word", (total - (words
 if (S.blurAt) { let n = 0; for (let f = 0; f < S.TOTAL; f++) if (S.blurAt(f) > 1) n++; T(n / S.TOTAL <= 0.05, "motion-blurred frames", ((100 * n) / S.TOTAL).toFixed(1) + " %", "user dislikes blur: max 5 %, drop FAST windows or transitions"); }
 if (S.DOF) { const m = Math.max(...S.DOF.map((d) => d.cInf)); T(m <= 4, "background softness", m, "cInf max 4: the set must stay readable"); }
 const wpm = words.length / ((words.at(-1)?.e ?? 60) / 60); T(wpm >= 180 && wpm <= 215, "voice pace", wpm.toFixed(0) + " wpm", "185-210: cut pauses or add words, never speed up the voice");
-console.log(`\n${slug}: ${len.length} shots\n${out.join("\n")}\n\n  ${len.map((l, i) => S.SHOTS[i].id + ":" + "#".repeat(Math.max(1, Math.round(l * 4)))).join("\n  ")}\n`);
+// the opening must not repeat the form of the last five shorts (user decision 2027-01-01). Only the wording is compared: judge the idea yourself
+const opener = (d) => { const f = path.join(dir, d, "voice/script.txt"); return fs.existsSync(f) ? fs.readFileSync(f, "utf8").trim().split("\n")[0] : ""; };
+const form = (l) => { const w = l.toLowerCase().replace(/[^a-z0-9 ]/g, "").split(" "); return /^(in|on)$/.test(w[0]) && /^\d{4}$/.test(w[1]) ? "in <year>" : /^(you|i)$/.test(w[0]) ? w[0] : w.slice(0, 2).join(" "); };
+const mine = opener(folder), last = fs.readdirSync(dir).filter((d) => /^\d{4}-\d\d-\d\d_/.test(d) && d < folder && opener(d)).sort().slice(-5);
+if (mine) { const same = last.filter((d) => form(opener(d)) === form(mine)); T(!same.length, "new opening", `"${form(mine)}..."`, `same opening as ${same.map((d) => d.slice(11)).join(", ")}: find another`); }
+console.log(`\n${slug}: ${len.length} shots\n${out.join("\n")}\n\n  ${len.map((l, i) => S.SHOTS[i].id + ":" + "#".repeat(Math.max(1, Math.round(l * 4)))).join("\n  ")}\n${mine ? `\n  last openings:\n${last.map((d) => `    ${d.slice(11)}: ${opener(d)}`).join("\n")}\n  this one: ${mine}\n` : ""}`);

@@ -22,6 +22,18 @@ One row per shot: time · what the viewer must look at · who does what (verb) �
 reframe before 2 s. No establishing shot, no title card, nobody simply standing in a room.
 (The hotline video opened on a kid in a living room; it should have opened on the red phone screaming.)
 
+**Grade the opening before animating anything (user decision, 2027-01-01).** Take the first sentence and the picture of second 0 (who, how close, doing what), and write
+the answers in script.md. Any "no": rewrite the line or the picture first, and show the user both versions.
+1. **Already happening?** Frame 0 is in the middle of an action, with something to lose. Best form: a person doing something absurd or risky, as a statement
+   ("He ate forty burgers and sold his toilet"), not a question or a fact about a topic.
+2. **A face close to the camera** within the first second?
+3. **Does someone doubt, laugh at or challenge the hero** within 3 seconds? A smirk or a raised eyebrow counts.
+4. **New device?** Compare with the last five shorts (`npm run pace` lists them). The same form again ("What if...", "You...", a date, "A or B?") counts as a no, even if it worked
+   before. Half of the first 16 shorts open with "What if": keep that for the title. Facts stay true: never invent an event for the hook.
+5. **Mute test:** show frames 0, 15 and 30 without captions or sound. Is it clear what is happening and what is at stake? If not, change the picture, not the words.
+
+Evidence is thin (31 shorts of one other channel, self-reported). As soon as the user shares their own YouTube "stayed to watch" numbers, grade against those instead.
+
 **Rhythm:** average 1.8-3.2 s per shot, but never even. **One or two long shots of 4-5 s per video** (user decision, 2027-01-01), the rest 3.6 s at most: the breather
 between fast talking and a moving camera. Put them on the wow shot, or on the scene that explains the idea, never on the hook. A long shot needs a new pose or event
 halfway and a bigger push (`travel(..., { from: d / 0.6 })`); it is never a pause. Cluster quick cuts (0.7-1.2 s) as it builds, then HOLD (about 0.5 s of
