@@ -9,7 +9,7 @@ Project: `~/Desktop/Work/my-shorts` (its `CLAUDE.md` has the pipeline, commands 
 short should LOOK and MOVE. Living examples: `videos/_lab/index.ts` (`npm run draft -- motion-lab`: acting, transitions)
 and `videos/_lab/look.ts` (`look-lab`: light, weather, impacts, calm camera). Older videos are not models, except sun-vanished and santa-hotline for pacing.
 
-**The model for every new video: `videos/2027-01-01_eleven-days-awake/`** (user approved the draft, 2027-01-01: "this is good, use this same type of thing").
+**The model for every new video: `videos/2027-01-01_eleven-days-awake/`** (user approved draft 1 and draft 2, 2027-01-01; draft 2 added weight, touching hands and a hero who wears out).
 Open its `scene/story.ts`, `cast.ts`, `world.ts` and `audio/mix.py` before starting, and copy the structure, never the story, jokes, sets or tune. What it does:
 - **Story:** one true, absurd human story told through one hero with a clear want: hook -> surprising win -> the test he fails -> deadpan payoff -> quiet ending.
 - **Numbers:** 195 words a minute, 11 shots, 2.2 s on average, one 4.2 s long shot, 3 designed transitions, 3 drops, loudness range 1.6 LU, darkest shot 46/255.
@@ -86,6 +86,16 @@ act(out, cam, t, 50, COLONEL, "col", at, HERO, { talk: lipsync(words, 5.1, 6.4) 
   Blank face + stillness is the joke when something goes wrong: no big gesture there.
 - **Props in hands** (clipboard, phone): card at chest to hip height, below the chin. Short characters (`TOON`) need it lower (y 0.5) and smaller (0.36) than adults (y 0.72, 0.42).
 - **People and furniture:** whoever stands by a bed or table stands in front of it or beside it, never inside its box; someone lying down touches the surface. Check with a still of the landing.
+- **Weight (user approved, 2027-01-01; every fall, jump, landing or heavy lift):** a small move the other way first, a slow start that speeds up, a clear contact point that
+  he pivots on, then 1-2 bounces, each smaller, and stillness. Never slide or float someone into the end pose with one eased curve. Feet stay on the floor until something
+  lifts them; the impact sound lands on the contact frame; the camera follows so that head and landing place stay in frame. A bounce after a landing is not wobble; it
+  ends within about 0.35 s. Example: `plank()` in eleven-days-awake `cast.ts`. `npm run wobble` does not see `roll` or moved positions: view every 3rd frame of the move.
+- **Hands really touch things (user approved, 2027-01-01; every time someone uses an object):** the hand is ON the object, and the object answers on the same frame (a button goes
+  down, a line gets written, a lid opens). Writing needs a pencil that follows the line; holding needs fingers over the edge. No hand hovering near a prop, no arm that ends in the
+  air. Examples: flipper buttons (shot 4) and `fxLog` with a sleeve colour (shot 2). Check a full-size still of every contact.
+- **The hero changes when the story changes them (user approved, 2027-01-01):** only when it fits (tired, older, richer, hurt, dirty). Show it on the body in 3-4 steps, never all at once, and never
+  backwards unless the story goes back in time. Tired or wrecked: `worn: 0..1` on the outfit, one value per shot (`WORN` in the same `cast.ts`). Same clothes and colours, so they
+  stay recognisable. Someone the story does not change keeps one look.
 - `perform()` drives front-view humans. Animals, vehicles, props and side views: use `track()` / `spring()` / `windup()` from
   the same file for the same feel. No linear moves, no value that jumps.
 
@@ -156,7 +166,7 @@ A track that is equally loud everywhere is wallpaper. Contrast makes a joke land
 1. `npm run pace` and `npm run frame` (heads cut, faces behind captions, early camera moves, shot sizes), then stills of every shot at full size: focus, hands, crop, eyeline, veil edges.
 2. `npm run draft`, then look at the MOTION: tile consecutive frames of each key action
    (`ffmpeg -i draft.mp4 -vf "select='between(n,A,B)',scale=300:-1,tile=7x3" -fps_mode vfr -frames:v 1 x.jpg`).
-   Look for pops (a pose or face that changes in one frame), dead shots (tiles all alike) and hands lost on a dark ground.
+   Look for pops (a pose or face that changes in one frame), dead shots (tiles all alike) and hands lost on a dark ground. Falls: wind-up, contact, bounce, still? Hands: touching the object?
 3. First 2 s and last 1 s side by side: would you stay, and does it loop?
 4. Ask of each shot "what if I delete it?" If nothing is lost, delete it.
 Say honestly what was only seen as frames, and that audio was not heard.

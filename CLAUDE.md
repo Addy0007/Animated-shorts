@@ -91,6 +91,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 - **Real light sources in frame**: string lights, screens, lamps, fire, windows (`hdr()`, `glow()`, `pool()`, `Lights`).
 - **Contrast of colours**: the hero's clothes must pop against the wall (yellow on teal, not blue on dark blue).
 - **Characters act**: `perform()` beats for every human (skill section 2), a clear new pose every 1-1.5 s for the hero, the others hold still. Never arms down.
+- **Weight and touch** (user approved, 2027-01-01): falls and landings wind up, speed up, hit and bounce; hands are on the object and it reacts. When the story changes the hero (tired, hurt, older), their look changes step by step (`worn` on the outfit). Details: skill section 2.
 - **No wobble** (user rule, 2026-12-27): people snap into a pose and hold it. `npm run wobble` must pass; the final render refuses to start otherwise. Never use `--wobbly` without the user's OK.
 - **Real shadows** under everyone who stands on a floor, and one clear mood per scene (`AIR`). **At least one dark shot per video** (skill, section 4).
 - **~2-3 s per shot, plus one or two long shots of 4-5 s**; the camera lands softly, then makes one clear push + sideways move through most of the shot (`travel()` in the template; skill, section 4), never a dead frame; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
