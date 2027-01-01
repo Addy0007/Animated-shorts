@@ -27,11 +27,11 @@ stillness, idle only) right before the punchline. **Ending:** the last shot matc
 gesture) and the voice ends within 1 s of the end, so the replay is seamless.
 Check with `npm run pace -- <slug>`; fix or justify every LOOK line.
 
-**Narration (user decision, 2027-01-01: faster, for every new video):** 185-210 words a minute from first to last word, pauses included.
+**Narration (user approved the test draft at 189, 2027-01-01; for every new video):** about 190, range 185-210 words a minute from first to last word, pauses included.
 - The voice is already quick enough (about 215-240 while it speaks): **remove pauses and write more words, never raise the voice speed.** Older shorts lost 8-17 s each to silence.
 - About 95-115 words for 30 s, 140-155 for 45 s. Over ~155: two parts.
 - Write connected sentences of 9-18 words, with a 2-5 word punch between them, not a row of fragments. Open about a third of them with So / But / And / Then.
-- Voice with `KOKORO_GAPS=0.15,0.25 npm run voice -- <slug> adam`. A new line in script.txt is a longer pause: start one only at a real beat.
+- `npm run voice` already uses the short pauses (0.15 s between sentences, 0.25 s between lines). A new line in script.txt is a longer pause: start one only at a real beat.
 - No gap over 0.5 s, except ONE before the punchline (1 s at most). Every shot is spoken over, silent acting shots included: at most one shot without words.
 
 ## 2. Acting: `src/engine/perform.ts` (never `person()` with a bare expression)
@@ -97,8 +97,8 @@ Each transition gets a whoosh in the mix, peaking on the cut.
   the question. Never change the colours.
 
 ### Light, weather and the travelling camera (light and weather example: `npm run draft -- look-lab`; its camera is the old calm one)
-- **Camera (user decision, 2027-01-01: livelier, for every new video):** still `settled()`, but the move must be seen. Starting point for a 1.5-2.5 s shot, L = its length in s:
-  `settled({ look: [x - 0.25, y, z], az: 0.15, d: 5 }, { look: [x + 0.25, y + 0.1, z], az: -0.15, d: 3.75 }, t0, t1, { hold: 0.3, dur: 0.6 * L, drift: 0.5 })`
+- **Camera (user approved the test draft, 2027-01-01; for every new video):** use `travel(look, az, el, d, dir, t0, t1, { from, at })` from the template's story.ts.
+  It is `settled()` with the approved settings: lands softly, pushes in, travels sideways, `look` and `az` already opposed. Approved example: `~/Desktop/Work/Vids/motion-test/2027-01-01_new-voice-and-camera.mp4`.
   - **Push in about 25 %** (6-13 % a second) in most shots, **and travel sideways** (12-20 % of the frame width a second). Never `{ drift: 1 }` with a 5 % push: that reads as a still.
   - **`look` and `az` go opposite ways** (look right = `az` falls). The same way, they cancel out and the picture stands still.
   - Scale the numbers with `d`: closer shots need a smaller `look` shift. Shots over 2.5 s need a bigger move or a second one. Change direction from shot to shot.

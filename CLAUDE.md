@@ -6,7 +6,7 @@ Read this file instead of exploring the code. Only open engine files when a chan
 
 ## The bar (user decision, 2026-12-27)
 The ten videos up to 2026-12-26 stay as they are: do not re-render or fix them. **Every video from now on is made in the rich style:**
-- `cast: "rich"`, real shadows, a mood per scene, `settled()` cameras, sound with 2-4 music drops. `npm run new` sets all of this up: keep it on.
+- `cast: "rich"`, real shadows, a mood per scene, `travel()` cameras (user approved 2027-01-01), sound with 2-4 music drops. `npm run new` sets all of this up: keep it on.
 - **Models to learn from:** the template, `look-lab`, `motion-lab`; for pacing, sun-vanished and santa-hotline. Never copy the pacing, sets or mixes of
   the other eight: first cut after 3.3-8 s, bare walls, flat music.
 - Before a final render: `npm run wobble`, `npm run pace`, `npm run frame` and the mix report have no unexplained LOOK line (`npm run render` prints pace and frame again).
@@ -24,7 +24,7 @@ The ten videos up to 2026-12-26 stay as they are: do not re-render or fix them. 
 - **Do not refactor the engine for a single video.** Per-video work lives in `videos/<folder>/`. Change `src/engine/`
   only for a real bug or a feature every video gets, and re-check the emu-war stills afterwards.
 - "Just do it" once the script is approved. Save (commit) after every step; push to GitHub when a video is done.
-- Account/channel: **toonout.shorts** (Instagram + YouTube); profile pictures in ~/Desktop/Work/Vids/branding/. No on-video branding unless asked. Voice: clear and brisk (the user found the old 0.9 speed too slow, 2026-12-25). Kokoro (tools/voice/kokoro_tts.py): `npm run voice -- <slug> adam` for most videos (speed 1.0), `nicole` for whisper/spooky ones (speed 1.15); pauses are built in (0.2 s between sentences, 0.4 s between script lines, so start a new line only at a real beat; new videos use `KOKORO_GAPS=0.15,0.25`), and the dead air Kokoro adds is trimmed. Delete voice/voice.wav before re-voicing. Karen -r 160 is only a fallback. The user will upgrade audio later.
+- Account/channel: **toonout.shorts** (Instagram + YouTube); profile pictures in ~/Desktop/Work/Vids/branding/. No on-video branding unless asked. Voice: clear and brisk (the user found the old 0.9 speed too slow, 2026-12-25). Kokoro (tools/voice/kokoro_tts.py): `npm run voice -- <slug> adam` for most videos (speed 1.0), `nicole` for whisper/spooky ones (speed 1.15); pauses are built in (0.15 s between sentences, 0.25 s between script lines, so start a new line only at a real beat), and the dead air Kokoro adds is trimmed. Delete voice/voice.wav before re-voicing. Karen -r 160 is only a fallback. The user will upgrade audio later.
 
 **How a short must look and move: `.claude/skills/toonout-short/SKILL.md` (the `toonout-short` skill). Read it before writing a shot list, animating or reviewing.**
 
@@ -92,7 +92,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 - **Characters act**: `perform()` beats for every human (skill section 2), a clear new pose every 1-1.5 s for the hero, the others hold still. Never arms down.
 - **No wobble** (user rule, 2026-12-27): people snap into a pose and hold it. `npm run wobble` must pass; the final render refuses to start otherwise. Never use `--wobbly` without the user's OK.
 - **Real shadows** under everyone who stands on a floor, and one clear mood per scene (`AIR`).
-- **~2-3 s per shot**; the camera lands softly, then makes one clear push + sideways move through most of the shot (`settled` with the settings in the skill, section 4), never a dead frame; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
+- **~2-3 s per shot**; the camera lands softly, then makes one clear push + sideways move through most of the shot (`travel()` in the template; skill, section 4), never a dead frame; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
 - **Text only as short `fxShout` lettering** (1-2 words, a few times); no boxes, never repeat the caption.
 - **No visible blur** (user rule, 2026-12-26): text and acting faces always sharp (`pin()` for all on-screen text), motion blur max 5 % of frames, background softness `cInf` max 4. `npm run pace` checks it; details in the skill, section 3.
 - Look at stills at full size before the draft, then at the draft in motion.

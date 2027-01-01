@@ -6,6 +6,7 @@
 #    | Karen or any other macOS voice -> macOS say (rate = 3rd arg, default 160).
 #  - Then whisper.cpp finds the words and align.py snaps them to the exact script -> voice/words.json (captions + cues).
 set -e
+export KOKORO_GAPS=${KOKORO_GAPS:-0.15,0.25}  # pauses between sentences, lines (user approved 2027-01-01; was 0.2,0.4)
 ROOT=${0:A:h:h:h}
 SLUG=$1; VOICE=${2:-adam}; RATE=${3:-160}
 DIR=$(ls -d $ROOT/videos/*_$SLUG | tail -1)/voice

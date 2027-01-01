@@ -17,9 +17,16 @@ export const SHOTS: ShotDef[] = [
 export const XFADE: Record<number, number> = {};
 export const { shotAt, layersAt } = makeTimeline(SHOTS, XFADE);
 
+/** the standard move (user approved 2027-01-01; skill, section 4): lands softly, pushes in about 25 % and travels sideways through most of the shot.
+ *  p = look at the end of the push, az = middle angle round the hero, d = distance in metres at the end, t0..t1 = the shot in s.
+ *  dir = 1 right / -1 left, TOWARDS an off-centre hero; 0 = push only (text to read); +-0.35 = two subjects or a shot under 1 s.
+ *  from = start distance (default d / 0.75); at = second the move starts (the word that matters) */
+export const travel = (p: V3, az: number, el: number, d: number, dir: number, t0: number, t1: number, x: { from?: number; at?: number; dur?: number } = {}): Key => {
+  const d0 = x.from ?? d / 0.75, h = 0.05 * d0 * dir, L = (k: number): V3 => [p[0] + Math.cos(az) * k, p[1], p[2] - Math.sin(az) * k];
+  return settled({ look: L(-h), az: az + 0.15 * dir, el, d: d0 }, { look: L(h), az: az - 0.15 * dir, el, d }, t0, t1, { hold: 0.3, dur: x.dur ?? 0.6 * (t1 - t0), drift: 0.5, at: x.at });
+};
 export const CAMS: Record<number, Key[]> = {
-  // lands softly, then ONE clear push + sideways move through most of the shot (settings: toonout-short skill, section 4; `at` = the word that matters). az = round the hero, d = distance in metres
-  1: [settled({ look: [0, 1.15, -0.8], az: 0.95, el: 0.06, d: 5.6 }, { look: [0, 1.35, -0.8], az: 0.85, d: 3.4 }, 0, TOTAL / FPS)],
+  1: [travel([0, 1.35, -0.8], 0.9, 0.06, 3.7, 1, 0, TOTAL / FPS)],
 };
 export const KICKS: [number, number][] = [];
 /** transition INTO a shot, 3-5 per video, e.g. { 4: { kind: "whip", dir: 1 }, 9: { kind: "into" } } */
