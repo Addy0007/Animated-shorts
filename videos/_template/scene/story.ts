@@ -18,7 +18,7 @@ export const XFADE: Record<number, number> = {};
 export const { shotAt, layersAt } = makeTimeline(SHOTS, XFADE);
 
 export const CAMS: Record<number, Key[]> = {
-  // the calm shot: lands settled, ONE move (put `at` on the word that matters), slow drift. az = round the hero, d = distance in metres
+  // lands softly, then ONE clear push + sideways move through most of the shot (settings: toonout-short skill, section 4; `at` = the word that matters). az = round the hero, d = distance in metres
   1: [settled({ look: [0, 1.15, -0.8], az: 0.95, el: 0.06, d: 5.6 }, { look: [0, 1.35, -0.8], az: 0.85, d: 3.4 }, 0, TOTAL / FPS)],
 };
 export const KICKS: [number, number][] = [];

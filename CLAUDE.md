@@ -14,7 +14,7 @@ The ten videos up to 2026-12-26 stay as they are: do not re-render or fix them. 
   cast falls back to classic with a warning: stop and tell the user, do not render.
 
 ## Rules (from the user)
-- Format: 9:16, 1080x1920 @ 30 fps; final export 1440x2560. **Target 30-45 s, hard max 60 s. If the story needs more, split it into Part 1 / Part 2 (each 30-45 s, Part 1 ends on a cliffhanger, Part 2 opens with a one-line recap); never push the voice past the default speed to fit.**
+- Format: 9:16, 1080x1920 @ 30 fps; final export 1440x2560. **Target 30-45 s, hard max 60 s. If the story needs more, split it into Part 1 / Part 2 (each 30-45 s, Part 1 ends on a cliffhanger, Part 2 opens with a one-line recap); never push the voice past the default speed to fit (faster narration = fewer pauses, skill section 1).**
 - English only. Burned-in word-by-word captions: yes (engine/Captions.tsx), 72 px (58 got lost on busy sets; user approved +25% on 2026-12-26) and low (CAPTION_Y 1400).
 - Niches: what-if, history, educational, science, psychology. Jokes are researched, real facts. Story, characters and
   voice are always our own; never copy or name the style-reference channel (../cartoon-3d-short/references).
@@ -24,7 +24,7 @@ The ten videos up to 2026-12-26 stay as they are: do not re-render or fix them. 
 - **Do not refactor the engine for a single video.** Per-video work lives in `videos/<folder>/`. Change `src/engine/`
   only for a real bug or a feature every video gets, and re-check the emu-war stills afterwards.
 - "Just do it" once the script is approved. Save (commit) after every step; push to GitHub when a video is done.
-- Account/channel: **toonout.shorts** (Instagram + YouTube); profile pictures in ~/Desktop/Work/Vids/branding/. No on-video branding unless asked. Voice: clear and brisk (the user found the old 0.9 speed too slow, 2026-12-25). Kokoro (tools/voice/kokoro_tts.py): `npm run voice -- <slug> adam` for most videos (speed 1.0), `nicole` for whisper/spooky ones (speed 1.15); pauses are built in (0.2 s between sentences, 0.4 s between script lines, so put each beat on its own line), and the dead air Kokoro adds is trimmed. Delete voice/voice.wav before re-voicing. Karen -r 160 is only a fallback. The user will upgrade audio later.
+- Account/channel: **toonout.shorts** (Instagram + YouTube); profile pictures in ~/Desktop/Work/Vids/branding/. No on-video branding unless asked. Voice: clear and brisk (the user found the old 0.9 speed too slow, 2026-12-25). Kokoro (tools/voice/kokoro_tts.py): `npm run voice -- <slug> adam` for most videos (speed 1.0), `nicole` for whisper/spooky ones (speed 1.15); pauses are built in (0.2 s between sentences, 0.4 s between script lines, so start a new line only at a real beat; new videos use `KOKORO_GAPS=0.15,0.25`), and the dead air Kokoro adds is trimmed. Delete voice/voice.wav before re-voicing. Karen -r 160 is only a fallback. The user will upgrade audio later.
 
 **How a short must look and move: `.claude/skills/toonout-short/SKILL.md` (the `toonout-short` skill). Read it before writing a shot list, animating or reviewing.**
 
@@ -74,7 +74,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 ## Making a video (pipeline)
 1. **Topic**: one surprising true story (or what-if / science idea) that is visual, with an everyday analogy.
    Facts with sources at the top of script.md; mark anything unverified.
-2. **Script** ~2.8 words/s with pauses, so **~85-120 words for 30-45 s** (the emu-war script, 207 words at 3.2 words/s, was too long and too fast). Over ~120 words means two parts. Beats: hook (absurd fact, first 2 s) → setting → escalation (3-4 beats) →
+2. **Script** ~3.1-3.5 words/s with pauses (185-210 a minute; user decision 2027-01-01, replaces 2.8), so **~95-155 words for 30-45 s**. Get there with fewer pauses, not a faster voice (skill, section 1). Over ~155 words means two parts. Beats: hook (absurd fact, first 2 s) → setting → escalation (3-4 beats) →
    snap → a deadpan contrast or punchline (vary the form every video: "Luckily… / Unluckily…" is only one option, and
    should be rare; check the last few scripts so no wording repeats) → one idea via an analogy → consequence → callback twist that loops to the
    start. Never narrate what the viewer already sees. Get the user's approval.
@@ -92,7 +92,7 @@ tools/                  short.mjs (pipeline), registry.mjs, voice/, audio/, shor
 - **Characters act**: `perform()` beats for every human (skill section 2), a clear new pose every 1-1.5 s for the hero, the others hold still. Never arms down.
 - **No wobble** (user rule, 2026-12-27): people snap into a pose and hold it. `npm run wobble` must pass; the final render refuses to start otherwise. Never use `--wobbly` without the user's OK.
 - **Real shadows** under everyone who stands on a floor, and one clear mood per scene (`AIR`).
-- **~2-3 s per shot**; the camera lands still, makes one move, then drifts (`settled`), never a dead frame; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
+- **~2-3 s per shot**; the camera lands softly, then makes one clear push + sideways move through most of the shot (`settled` with the settings in the skill, section 4), never a dead frame; mix close-up / wide / low angle / overhead. One wow shot (vista) per video.
 - **Text only as short `fxShout` lettering** (1-2 words, a few times); no boxes, never repeat the caption.
 - **No visible blur** (user rule, 2026-12-26): text and acting faces always sharp (`pin()` for all on-screen text), motion blur max 5 % of frames, background softness `cInf` max 4. `npm run pace` checks it; details in the skill, section 3.
 - Look at stills at full size before the draft, then at the draft in motion.

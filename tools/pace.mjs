@@ -21,5 +21,5 @@ T(trans >= 2 && trans <= 6, "designed transitions", trans, "3-5 with a reason (w
 T(total - (words.at(-1)?.e ?? 0) <= 1.3, "tail after last word", (total - (words.at(-1)?.e ?? 0)).toFixed(1) + " s", "end within ~1 s so it loops");
 if (S.blurAt) { let n = 0; for (let f = 0; f < S.TOTAL; f++) if (S.blurAt(f) > 1) n++; T(n / S.TOTAL <= 0.05, "motion-blurred frames", ((100 * n) / S.TOTAL).toFixed(1) + " %", "user dislikes blur: max 5 %, drop FAST windows or transitions"); }
 if (S.DOF) { const m = Math.max(...S.DOF.map((d) => d.cInf)); T(m <= 4, "background softness", m, "cInf max 4: the set must stay readable"); }
-const wpm = words.length / ((words.at(-1)?.e ?? 60) / 60); T(wpm >= 145 && wpm <= 190, "voice pace", wpm.toFixed(0) + " wpm", "145-190");
+const wpm = words.length / ((words.at(-1)?.e ?? 60) / 60); T(wpm >= 180 && wpm <= 215, "voice pace", wpm.toFixed(0) + " wpm", "185-210: cut pauses or add words, never speed up the voice");
 console.log(`\n${slug}: ${len.length} shots\n${out.join("\n")}\n\n  ${len.map((l, i) => S.SHOTS[i].id + ":" + "#".repeat(Math.max(1, Math.round(l * 4)))).join("\n  ")}\n`);

@@ -27,6 +27,13 @@ stillness, idle only) right before the punchline. **Ending:** the last shot matc
 gesture) and the voice ends within 1 s of the end, so the replay is seamless.
 Check with `npm run pace -- <slug>`; fix or justify every LOOK line.
 
+**Narration (user decision, 2027-01-01: faster, for every new video):** 185-210 words a minute from first to last word, pauses included.
+- The voice is already quick enough (about 215-240 while it speaks): **remove pauses and write more words, never raise the voice speed.** Older shorts lost 8-17 s each to silence.
+- About 95-115 words for 30 s, 140-155 for 45 s. Over ~155: two parts.
+- Write connected sentences of 9-18 words, with a 2-5 word punch between them, not a row of fragments. Open about a third of them with So / But / And / Then.
+- Voice with `KOKORO_GAPS=0.15,0.25 npm run voice -- <slug> adam`. A new line in script.txt is a longer pause: start one only at a real beat.
+- No gap over 0.5 s, except ONE before the punchline (1 s at most). Every shot is spoken over, silent acting shots included: at most one shot without words.
+
 ## 2. Acting: `src/engine/perform.ts` (never `person()` with a bare expression)
 Write beats, not poses. The engine adds a small wind-up, arcs, a clean stop, late hat / hair and blinks.
 ```ts
@@ -84,14 +91,20 @@ Each transition gets a whoosh in the mix, peaking on the cut.
   darkens a busy set behind the hero (`src/library/environments/depth.ts`). Not both in every shot.
 - Hero's colour must be the opposite of the set's (yellow on teal). One accent colour, kept for the thing that matters.
 - If someone grabs or points at an object, the object is fully in frame.
-- Camera: still when the shot lands, one move, then a slow drift (`settled`, below); push in on tension, pull back on reveals. Never move the camera and the hero big together.
+- Camera: lands softly, then one clear travelling move that fills most of the shot (`settled`, below); push in on tension, pull back on reveals. On the hero's big pose change, let the camera only drift.
 - Words on screen: 1-2 as `fxShout`, 3 times at most. Captions (72 px, springy) are automatic: leave their band clear.
 - **Mascot `TOON`** (red cap, orange shirt: the profile picture): put them in every video as witness, victim or the one who asks
   the question. Never change the colours.
 
-### Light, weather and the calm camera (living example: `npm run draft -- look-lab`)
-- **Camera:** `settled(a, b, t0, t1, { at })`: the shot lands still for 0.45 s so the eye finds the face, makes ONE move, then drifts. Put `at`
-  on the word that matters. Keep `pushK` for tension and `makeKicks` for a hard hit.
+### Light, weather and the travelling camera (light and weather example: `npm run draft -- look-lab`; its camera is the old calm one)
+- **Camera (user decision, 2027-01-01: livelier, for every new video):** still `settled()`, but the move must be seen. Starting point for a 1.5-2.5 s shot, L = its length in s:
+  `settled({ look: [x - 0.25, y, z], az: 0.15, d: 5 }, { look: [x + 0.25, y + 0.1, z], az: -0.15, d: 3.75 }, t0, t1, { hold: 0.3, dur: 0.6 * L, drift: 0.5 })`
+  - **Push in about 25 %** (6-13 % a second) in most shots, **and travel sideways** (12-20 % of the frame width a second). Never `{ drift: 1 }` with a 5 % push: that reads as a still.
+  - **`look` and `az` go opposite ways** (look right = `az` falls). The same way, they cancel out and the picture stands still.
+  - Scale the numbers with `d`: closer shots need a smaller `look` shift. Shots over 2.5 s need a bigger move or a second one. Change direction from shot to shot.
+  - Exceptions: shots with text to read (push only, no sideways travel) and the hold before the punchline.
+  - Smooth only: no shake or wobble, people still snap and hold, and the blur limits stay. `npm run frame` must not report early camera moves, heads cut or faces behind captions.
+  - Put `at` on the word that matters. Keep `pushK` for tension and `makeKicks` for a hard hit.
 - **Shadows on** (`AIR[id].shadows`) in every shot with a floor. Sun to the side or past the hero; never flat from behind the camera.
 - **One mood per scene**, changed only when the story changes. Weather needs a reason; one weather video in three at most.
 - **An impact is a chain:** cause, 2-4 frames, reaction, dust, silence. `boom` + `withShake` + face. Once per video, or it stops counting.
