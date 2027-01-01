@@ -7,7 +7,8 @@ Read this file instead of exploring the code. Only open engine files when a chan
 ## The bar (user decision, 2026-12-27)
 The ten videos up to 2026-12-26 stay as they are: do not re-render or fix them. **Every video from now on is made in the rich style:**
 - `cast: "rich"`, real shadows, a mood per scene, `travel()` cameras (user approved 2027-01-01), sound with 2-4 music drops. `npm run new` sets all of this up: keep it on.
-- **Models to learn from:** the template, `look-lab`, `motion-lab`; for pacing, sun-vanished and santa-hotline. Never copy the pacing, sets or mixes of
+- **The model for every new video (user approved, 2027-01-01): `videos/2027-01-01_eleven-days-awake/`** (see the top of the skill). Copy its structure and style, not its story, sets or tune; real videos run 30-45 s, it is a 24 s test.
+- **Also learn from:** the template, `look-lab`, `motion-lab`; for pacing, sun-vanished and santa-hotline. Never copy the pacing, sets or mixes of
   the other eight: first cut after 3.3-8 s, bare walls, flat music.
 - Before a final render: `npm run wobble`, `npm run pace`, `npm run frame` and the mix report have no unexplained LOOK line (`npm run render` prints pace and frame again).
 - `src/library/characters/rich.local.ts` draws the rich cast. It is private and git-ignored: never commit, paste or upload it. If it is missing the

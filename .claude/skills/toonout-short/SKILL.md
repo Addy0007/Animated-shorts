@@ -9,6 +9,14 @@ Project: `~/Desktop/Work/my-shorts` (its `CLAUDE.md` has the pipeline, commands 
 short should LOOK and MOVE. Living examples: `videos/_lab/index.ts` (`npm run draft -- motion-lab`: acting, transitions)
 and `videos/_lab/look.ts` (`look-lab`: light, weather, impacts, calm camera). Older videos are not models, except sun-vanished and santa-hotline for pacing.
 
+**The model for every new video: `videos/2027-01-01_eleven-days-awake/`** (user approved the draft, 2027-01-01: "this is good, use this same type of thing").
+Open its `scene/story.ts`, `cast.ts`, `world.ts` and `audio/mix.py` before starting, and copy the structure, never the story, jokes, sets or tune. What it does:
+- **Story:** one true, absurd human story told through one hero with a clear want: hook -> surprising win -> the test he fails -> deadpan payoff -> quiet ending.
+- **Numbers:** 195 words a minute, 11 shots, 2.2 s on average, one 4.2 s long shot, 3 designed transitions, 3 drops, loudness range 1.6 LU, darkest shot 46/255.
+- **Three places, three colours:** warm orange room, purple neon arcade, blue night bedroom. Each place has its own palette, mood and music; the hero's clothes pop in all three.
+- **Small cast, clear jobs:** hero, doubting friend(s), one expert. The same outfits all the way through; 1-3 people per shot.
+- It is a 24 s test: real videos still run 30-45 s. Its known flaws are listed in its notes.md: do not copy those.
+
 The rule behind all others: **the viewer decides in 2 seconds, then again at every shot.** Each shot shows one idea, somebody
 acts it out, and something changes before the eye gets bored.
 
@@ -74,6 +82,10 @@ act(out, cam, t, 50, COLONEL, "col", at, HERO, { talk: lipsync(words, 5.1, 6.4) 
 - One hero moves big; others react 2-4 frames later and smaller. Never everybody in sync.
 - Someone quoted on screen lip-syncs: `lipsync(words, from, to)`. The narrator does not.
 - Land the action on the word (0-3 frames early), using voice/words.json.
+- **The expression tells the story** (approved model): give the hero a new face at each story beat, and the reverse face to the person opposite (he grins, the expert goes smug -> nervous -> shock).
+  Blank face + stillness is the joke when something goes wrong: no big gesture there.
+- **Props in hands** (clipboard, phone): card at chest to hip height, below the chin. Short characters (`TOON`) need it lower (y 0.5) and smaller (0.36) than adults (y 0.72, 0.42).
+- **People and furniture:** whoever stands by a bed or table stands in front of it or beside it, never inside its box; someone lying down touches the surface. Check with a still of the landing.
 - `perform()` drives front-view humans. Animals, vehicles, props and side views: use `track()` / `spring()` / `windup()` from
   the same file for the same feel. No linear moves, no value that jumps.
 
@@ -106,6 +118,9 @@ Each transition gets a whoosh in the mix, peaking on the cut.
 - Hero's colour must be the opposite of the set's (yellow on teal). One accent colour, kept for the thing that matters.
 - If someone grabs or points at an object, the object is fully in frame.
 - Camera: lands softly, then one clear travelling move that fills most of the shot (`settled`, below); push in on tension, pull back on reveals. On the hero's big pose change, let the camera only drift.
+- **Words and numbers that belong to the scene are written in the set** (blackboard, clock, screen, sign) and change on the word, so `fxShout` stays rare. Never put an `fxShout` over other lettering.
+  Keep them inside the frame at the END of the push too. `fxShout` draws "..." as boxes: letters, digits and ! only.
+- Side characters: whole head in frame on the last frame of the push, and no face at caption height (a short person close to the lens lands there: move them back).
 - Words on screen: 1-2 as `fxShout`, 3 times at most. Captions (72 px, springy) are automatic: leave their band clear.
 - **Mascot `TOON`** (red cap, orange shirt: the profile picture): put them in every video as witness, victim or the one who asks
   the question. Never change the colours.
