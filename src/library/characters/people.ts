@@ -23,6 +23,8 @@ export type Outfit = {
   glasses?: boolean; tie?: string; scarf?: string;
   /** glowing wrist watch in this screen colour, on the screen-right arm (watchL: left arm); cuff: sleeves that hide the wrists; torn: the sleeve of this arm is ripped open */
   watch?: string; watchL?: boolean; cuff?: boolean; torn?: "L" | "R";
+  /** rich only: how worn out he is, 0 fresh .. 1 wrecked: eye bags, hair standing up, crumpled stained clothes. Raise it from shot to shot */
+  worn?: number;
 };
 type P2 = [number, number];
 
@@ -633,13 +635,32 @@ const richAt = (p: Pen, x: number, y: number, s: number, fn: (g: CanvasRendering
   if (r) { g.translate(r[1] + (r[3] ?? 0), r[2] + (r[4] ?? 0)); g.rotate(r[0]); g.translate(-r[1], -r[2]); }
   g.translate(x, y); g.scale(s, s); fn(g); g.restore();
 };
+/** the marks of a bad week, in rich head units (radius 100). part: hair behind the head / bags under the eyes (drawn before the face) */
+const wornHead = (g: CanvasRenderingContext2D, h: RichHead, part: "hair" | "bags") => {
+  const k = clamp(h.o.worn ?? 0, 0, 1), a = h.yaw * 0.95; if (!k) return; g.save(); g.lineJoin = g.lineCap = "round"; g.strokeStyle = INK;
+  if (part === "hair") { if (!h.o.hat || h.o.hat === "hair") for (const [deg, len, bend] of [[-58, 30, -16], [-31, 44, 12], [-9, 34, -14], [17, 50, 16], [43, 36, -12], [66, 26, 14]]) { // tufts that no comb can save
+    const t = rad(deg) + a * 0.5, l = len * k, P = (r: number, side: number): P2 => [Math.sin(t) * r + Math.cos(t) * side, -Math.cos(t) * r + Math.sin(t) * side], [b0, b1, tip] = [P(98, -19), P(98, 19), P(114 + l, bend)], m0 = P(112 + l * 0.4, -9), m1 = P(112 + l * 0.4, 11);
+    g.beginPath(); g.moveTo(...b0); g.quadraticCurveTo(...m0, ...tip); g.quadraticCurveTo(...m1, ...b1); g.closePath(); g.lineWidth = 12; g.stroke(); g.fillStyle = h.o.hair ?? "#4c352c"; g.fill(); } }
+  else for (const s of [-1, 1]) { const x = s * 28 * Math.cos(a) + 101 * Math.sin(a), y = (h.act?.fy ?? 0) + 2, w = 19 * clamp(Math.cos(a + s * 0.27), 0.3, 1), d = 13 + 8 * k;
+    g.beginPath(); g.moveTo(x - w, y + 22); g.bezierCurveTo(x - w * 0.8, y + 24 + d, x + w * 0.8, y + 24 + d, x + w, y + 22); g.closePath(); g.fillStyle = `rgba(122,84,150,${0.2 + 0.32 * k})`; g.fill();
+    g.beginPath(); g.moveTo(x - w * 0.72, y + 32 + 3 * k); g.quadraticCurveTo(x, y + 30 + d, x + w * 0.72, y + 32 + 3 * k); g.lineWidth = 3.2; g.globalAlpha = 0.35 + 0.5 * k; g.stroke(); g.globalAlpha = 1; }
+  g.restore();
+};
+/** creases, a coffee stain and a shirt tail that hangs out, over the body drawn from the neck down */
+const wornBody = (g: CanvasRenderingContext2D, o: Outfit, h: number, w: number) => {
+  const k = clamp(o.worn ?? 0, 0, 1); if (!k) return; g.save(); g.lineCap = g.lineJoin = "round"; g.strokeStyle = INK;
+  if (k > 0.5) { g.beginPath(); g.moveTo(w * 0.3, h * 0.84); g.lineTo(w * 0.34, h * 0.96); g.quadraticCurveTo(w * 0.62, h * 1.05, w * 0.94, h * 0.93); g.lineTo(w * 0.97, h * 0.84); g.fillStyle = mix(o.jacket, "#ffffff", 0.82); g.fill(); g.lineWidth = 6; g.beginPath(); g.moveTo(w * 0.31, h * 0.87); g.lineTo(w * 0.34, h * 0.96); g.quadraticCurveTo(w * 0.62, h * 1.05, w * 0.94, h * 0.93); g.stroke(); }
+  g.fillStyle = `rgba(122,74,36,${0.75 * k})`; for (const [x, y, r] of [[-0.34, 0.42, 15], [-0.2, 0.5, 8], [-0.4, 0.55, 5]]) { g.beginPath(); g.ellipse(w * x, h * y, r * (0.5 + 0.5 * k), r * 1.15 * (0.5 + 0.5 * k), 0.3, 0, 7); g.fill(); }
+  g.globalAlpha = 0.75 * k; g.lineWidth = 4; for (const [x0, y0, x1, y1] of [[-0.82, 0.3, -0.5, 0.36], [0.85, 0.38, 0.48, 0.47], [-0.86, 0.68, -0.44, 0.64], [0.84, 0.66, 0.56, 0.61]]) { g.beginPath(); g.moveTo(w * x0, h * y0); g.quadraticCurveTo(w * (x0 + x1) / 2, h * (y0 + 0.05), w * x1, h * y1); g.stroke(); }
+  g.restore();
+};
 /** head, beard, hat and face of the rich look; the classic hats sit on it too */
 const richHead = (p: Pen, R: RichPainter, h: RichHead, H: Blob, cx: number, hc: number, ow: number, side: boolean) => {
   const s = H.a / 101, o = h.o, L = h.light, T = thickAngle(L); h.rot = p.rot ? p.rot[0] : 0;
-  hatBehind(p, o, H, cx, hc, L, T, ow, side); richAt(p, cx, hc, s, (g) => R.head(g, h)); if (o.beard) beard(p, H, cx, hc, o.beard, ow, side ? 0.25 * H.a : 0);
+  hatBehind(p, o, H, cx, hc, L, T, ow, side); if (o.worn) richAt(p, cx, hc, s, (g) => wornHead(g, h, "hair")); richAt(p, cx, hc, s, (g) => R.head(g, h)); if (o.beard) beard(p, H, cx, hc, o.beard, ow, side ? 0.25 * H.a : 0);
   let own = false; richAt(p, cx, hc, s, (g) => { own = R.hat(g, h); });
   if (!own && o.hat && o.hat !== "hair") hatOn(p, o, blobPts(cx, hc - h.hatUp * s, { ...H, asym: 0, rot: 0 }), { ...H, asym: 0, rot: 0 }, cx, hc - h.hatUp * s, L, h.seed, 0, side, h.drag);
-  richAt(p, cx, hc, s, (g) => R.face(g, h));
+  richAt(p, cx, hc, s, (g) => { if (o.worn) wornHead(g, h, "bags"); R.face(g, h); });
 };
 const richSkin = (c: string) => mix(c, "#fff3dc", 0.4);
 
@@ -780,7 +801,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   for (const a of arms) if (!a.front) drawArm(a);
   // torso / dress: shaded fill -> clothing clipped to it -> thick-thin ink ring
   const ry = 0.42 * look + 0.28 * facing;
-  if (RICH) { const s = H.a / 101, top = chin - 0.02 * HH; richAt(p, tcx, top, s, (g) => RICH!.body(g, { o, h: ((dress ? sole - 0.35 * HH : torsoBot) - top) / s, w: (0.93 * T.a) / s, yaw: 0.5 * ry, light })); }
+  if (RICH) { const s = H.a / 101, top = chin - 0.02 * HH; const bh = ((dress ? sole - 0.35 * HH : torsoBot) - top) / s, bw = (0.93 * T.a) / s; richAt(p, tcx, top, s, (g) => { RICH!.body(g, { o, h: bh, w: bw, yaw: 0.5 * ry, light }); if (o.worn) wornBody(g, o, bh, bw); }); }
   else if (dress) {
     const D: Blob = { a: 0.5 * W * 0.98, b: 0.5 * ((sole - 0.35 * HH) - (chin - 0.2 * HH)), nTop: 2.0, nBot: 3.0, egg: 0.35, asym: 0.03 * facing, rot: 0, noise: 0.006, seed: seed + 9 };
     const dp = blobPts(300, sole - 0.35 * HH - D.b, D);

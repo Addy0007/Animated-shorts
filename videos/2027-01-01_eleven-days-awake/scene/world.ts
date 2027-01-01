@@ -19,7 +19,7 @@ const panel = (g: THREE.Group, key: string, o: V3, x: number, y: number, z: numb
 /** the blackboard: the day count, or the number he says */
 const board = (num?: string) => (c: CanvasRenderingContext2D) => {
   c.fillStyle = "#23483f"; c.fillRect(0, 0, 512, 320); c.fillStyle = "#fff6dc"; c.textAlign = "center"; c.strokeStyle = "#ffd98a"; c.lineWidth = 11; c.lineCap = "round";
-  if (num) { c.fillStyle = num === "65" ? "#ffb08a" : "#fff6dc"; c.font = `900 126px "Arial Black", Arial`; c.fillText(num, 160, 145); c.fillStyle = "#ffd98a"; c.font = `900 58px "Arial Black", Arial`; c.fillText("- 7", 348, 130); return; }
+  if (num) { c.fillStyle = num === "65" ? "#ffb08a" : "#fff6dc"; c.font = `900 126px "Arial Black", Arial`; c.fillText(num, num === "65" ? 256 : 160, 145); if (num === "65") return; c.fillStyle = "#ffd98a"; c.font = `900 58px "Arial Black", Arial`; c.fillText("- 7", 348, 130); return; }
   c.font = `900 92px "Arial Black", Arial`; c.fillText("DAY 11", 256, 112);
   for (let i = 0; i < 11; i++) { const s = Math.floor(i / 5), x = 120 + s * 125 + (i % 5) * 20; c.beginPath(); if (i % 5 === 4) { c.moveTo(x - 92, 250); c.lineTo(x - 6, 180); } else { c.moveTo(x, 175); c.lineTo(x, 255); } c.stroke(); }
 };

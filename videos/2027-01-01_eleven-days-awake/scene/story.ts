@@ -35,13 +35,13 @@ export const CAMS: Record<number, Key[]> = {
   1: [travel(o(DEN, 0.12, 1.32, -0.6), 0.05, 0.0, 2.9, 0.5, ...c(1), { from: 3.9 })],                 // hook: eyes held open, friend leans in
   2: [travel(o(DEN, 0.05, 1.12, -0.9), -0.1, 0.02, 3.7, -0.6, ...c(2), { from: 4.8 })],               // two friends write
   3: [travel(o(DEN, 0, 1.3, -0.9), 0.1, 0.04, 5.0, 0.4, ...c(3), { from: 6.4 })],                     // the whole project
-  4: [travel(o(ARC, 0, 1.05, -0.6), 0.16, 0.13, 4.3, 0.6, ...c(4), { from: 6.2, at: 6.6 })],          // pinball
+  4: [travel(o(ARC, -0.2, 1.05, -0.6), 0.16, 0.13, 4.5, 0.35, ...c(4), { from: 6.2, at: 6.6 })],          // pinball
   5: [travel(o(ARC, -0.5, 1.3, -0.8), -0.12, -0.04, 2.9, -0.35, ...c(5), { from: 3.4 })],             // he wins
   6: [travel(o(DEN, -0.1, 1.3, -0.8), -0.06, 0.02, 3.9, -0.5, ...c(6), { from: 6.4, at: ASK, dur: 2.2 })], // long shot: the question
   7: [travel(o(DEN, -0.3, 1.45, -0.8), 0.04, 0.0, 3.6, 0, ...c(7), { from: 4.5 })],                  // the numbers fall (text: push only)
   8: [travel(o(DEN, -0.45, 1.36, -0.8), -0.05, 0.0, 2.3, 0.3, ...c(8), { from: 3.0, at: 16.3, dur: 1.5 })], // nothing behind the eyes
   9: [travel(o(BED, 0, 1.3, -0.1), 0.04, 0.02, 3.3, 0, ...c(9), { from: 4.2 })],                      // the clock (text: push only)
-  10: [travel(o(BED, -0.38, 1.05, -1.1), -0.06, 0.07, 5.7, 0, ...c(10), { from: 6.9 })],              // falls into bed
+  10: [settled({ look: o(BED, -0.72, 1.05, -1.1), az: -0.06, el: 0.07, d: 6.9 }, { look: o(BED, -0.12, 1.05, -1.1), az: -0.04, el: 0.07, d: 5.9 }, ...c(10), { hold: 0.3, dur: 0.8, drift: 0.5, at: 20.95 })], // falls into bed: the camera follows the fall
   11: [travel(o(BED, 0.62, 1.0, -1.7), 0.06, 0.2, 5.1, 0, ...c(11), { from: 6.6 })],                // asleep, still being written down
 };
 export const KICKS: [number, number][] = [];

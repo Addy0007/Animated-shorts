@@ -16,8 +16,11 @@
 | 10 | 20.6 | falls into bed | night, darkest |
 | 11 | 22.1 | asleep; the friend still writes it down | night |
 
+## Draft 2 (2027-01-01): weight, a hero who changes, hands that touch. WAITING for the user's approval; not in the skill yet
+- Shot 10: `plank()` in cast.ts: sways back, feet stay on the floor until he hits the bed edge, pivots on it, lands, bounces twice.
+- Outfit field `worn` 0..1 (people.ts, rich only): eye bags, hair standing up, creases, coffee stain, shirt tail. Day 10 = 0.35, day 11 = 0.6-0.9, night = 1.
+- Shot 4: a flipper button under each hand, pressed on the hits. Logs: an arm with a pencil writes each line (`fxLog`).
+- Shot 8: the board shows only "65" (the "- 7" was cut by the frame edge).
+
 ## Known flaws (do not copy)
-- Shot 8: "- 7" on the board is cut by the frame edge.
-- Shot 10: he floats up and turns onto the bed instead of tipping over with weight.
-- Shot 4: his hands do not clearly touch the table.
-- Nobody walks or speaks on screen; the hero looks the same on day 11 as on day 1 except for his expression.
+- Nobody walks or speaks on screen.
