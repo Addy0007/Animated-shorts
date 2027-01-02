@@ -24,6 +24,7 @@ Status: scripting → voice → picture → sound → rendered → posted
 | 15 | 2026-12-31 | Seat 14A Got the Same Note (Part 2) | mystery | `2026-12-31_seat-14b-2` | rendered | - | - |
 | 16 | 2027-01-01 | What If Your Body Absorbed Everything You Eat? | what-if | `2027-01-01_absorb-everything` | rendered | - | - |
 | 17 | 2027-01-01 | He Stayed Awake for 11 Days | science | `2027-01-01_eleven-days-awake` | scripting | - | - |
+| 18 | 2027-01-02 | What If You Zoomed In Until Your Fingers Touched? | what-if | `2027-01-02_fingers-never-touch` | rendered | - | - |
 <!-- new rows above this line -->
 
 ## Idea backlog (not made yet)

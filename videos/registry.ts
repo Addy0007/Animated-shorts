@@ -17,5 +17,6 @@ import v13 from "./2026-12-30_seat-14b-1";
 import v14 from "./2026-12-31_seat-14b-2";
 import v15 from "./2027-01-01_absorb-everything";
 import v16 from "./2027-01-01_eleven-days-awake";
+import v17 from "./2027-01-02_fingers-never-touch";
 
-export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16];
+export const VIDEOS: VideoDef[] = [v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12, v13, v14, v15, v16, v17];

@@ -54,6 +54,11 @@ Several speakers in one video: `voice/cast.txt` + `tools/voice/dialogue.py` (`a+
 `fxBigEyes(yellow 0..1, look)` full-frame eyes, `fxBottle`, `fxAura` (soft glow), `fxNoToilet` (dashed outline), `crumb`, `mixHex(a, b, u)`. Microbes: `critter` (deepsea.ts). `baby({ text: null })` = no watch.
 Sets: `gutCity(root, o)` neon villi city, `door(0..1)` shuts the EXIT, `exit(false)` hides it, `update(t)` twinkles; `kitchen`, `bathroom`, `nursery` (root, origin), plus `shell()`, `dayWindow()`, `checker()`.
 
+## Zooming into a touch: `characters/tiny.ts` + `environments/microworld.ts` (first used: fingers-never-touch)
+`fxFingers(press)` two fists, index fingers tip to tip, held in front of a chest; `fxTips(press, nerve)` the same tips huge (pin it); `fxCloudlet(rgb, v)` SOFT electron cloud + `fxAtomFace(mood, look)`
+(put together by `atom()` in the video's cast.ts, `sq` squeezes it); `fxBrain(open, happy)` brain on a red phone, `fxBill` $100, `fxPalm` SOFT slap print.
+Sets: `skinRange` (skin mountains + a second range hanging above, `MEET` / `MISS` peaks), `diveTunnel` (cells, molecules, nothing; `update(z)`), `atomVoid` (dark space, glowing floor). `pow()` impact star: cast.ts of the video.
+
 ## Attention lab — `characters/lab.ts`
 | Name | What | First video |
 |---|---|---|

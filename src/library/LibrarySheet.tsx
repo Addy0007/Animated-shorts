@@ -2,6 +2,7 @@
 import React, { useEffect, useRef } from "react";
 import { AbsoluteFill, continueRender, delayRender } from "remotion";
 import { Pen, bodyFront, bodySide, FARMER, GUNNER, MAJOR } from "./characters/people";
+import { fxAtomFace, fxBill, fxBrain, fxCloudlet, fxFingers, fxTips } from "./characters/tiny";
 import { emuSide, emuFront, rabbit, pigeon, fxTick, fxTally } from "./characters/animals";
 import { fxShout, fxTag, fxMark, fxPhone, fxRadio } from "./characters/labels";
 import { fxFlag } from "./characters/flags";
@@ -41,6 +42,8 @@ const CELLS: Cell[] = [
   (p) => { p.g.translate(0, 250); p.g.scale(0.43, 0.43); fxWatch(p, { text: "23:59", label: "LEFT", loose: true }); }, (p) => { p.g.translate(0, 220); p.g.scale(0.85, 0.85); baby(p, { wake: 1 }); }, (p) => { p.g.translate(50, 300); fxBurger(p); },
   (p) => bodyFront(p, MAYA, { mode: "stand", expr: "nervous", seed: 3 }), (p) => bodyFront(p, GREY, { mode: "stand", expr: "smile", seed: 4 }), (p) => { p.g.translate(50, 200); p.g.scale(0.5, 0.5); fxNote14(p, MAYA.jacket); }, (p) => { p.g.translate(20, 60); p.g.scale(0.4, 0.4); p.g.beginPath(); p.g.rect(0, 500, 1400, 1300); p.g.clip(); fxBuckle(p, MAYA.jacket, 1); },
   (p) => { p.g.translate(50, 200); fxToilet(p, "sad"); }, (p) => { p.g.translate(0, 200); cell(p, { c: "#8a5028", mood: "proud", stache: true, cane: true, suitcase: "#a8683a", hat: "#6a3a1e" }); }, (p) => { p.g.translate(0, 250); p.g.scale(0.66, 0.66); fxTruck(p); },
+  (p) => { p.g.translate(0, 350); p.g.scale(0.6, 0.6); fxFingers(p); }, (p) => { p.g.translate(0, 300); p.g.scale(0.3, 0.3); fxTips(p, 0.3); }, (p) => { p.g.translate(0, 150); fxCloudlet(p, "70,190,255"); p.g.translate(100, 150); fxAtomFace(p, "grumpy"); },
+  (p) => { p.g.translate(0, 180); p.g.scale(0.74, 0.74); fxBrain(p, 1, true); }, (p) => { p.g.translate(80, 400); fxBill(p); },
 ];
 const COLS = 9, W = 1080 / COLS, H = W * 5 / 3;
 export const Sheet: React.FC = () => {
